@@ -35,6 +35,17 @@
 .pt.risk{border-color:var(--bad);box-shadow:0 0 0 2px light-dark(rgba(162,59,59,.15),rgba(240,154,154,.15))}
 .skypill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--brass-bg);color:var(--brass)}
 @media (prefers-reduced-motion:reduce){.sky img{transition:none}}
+.ref{display:grid;gap:8px;margin-top:14px}
+.ref .rw{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.ref .rw.no{opacity:.55}
+.ref .nm b{display:block;font-weight:500;font-size:14px;line-height:1.2}.ref .nm span{font-size:12px;color:var(--ink2)}
+.trk{position:relative;height:14px;border-radius:7px;background:var(--slate-bg)}
+.trk .band{position:absolute;top:0;bottom:0;background:rgba(201,164,74,.45);border-radius:7px}
+.trk .mk{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.ok{font-size:13px;font-weight:500;text-align:center;border-radius:999px;padding:2px 0}
+.ok.y{background:light-dark(#DDEFE3,#1E3A2B);color:var(--good)}.ok.n{background:light-dark(#F6E0E0,#3A1E1E);color:var(--bad)}
+.score .rw{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.5em}
+.score .bar{height:16px;border-radius:8px;background:var(--slate-bg);overflow:hidden}.score .bar i{display:block;height:100%;background:var(--gold)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:0;transition:opacity .08s}
 #city{position:fixed;left:0;right:0;bottom:0;height:22vh;min-height:120px;pointer-events:none;z-index:0;color:var(--city);transition:color 1.5s}
@@ -46,11 +57,11 @@
 .wrap{position:relative;z-index:1}
 body{transition:background 1.5s}
 :root{--city:light-dark(rgba(27,42,94,.14),rgba(0,0,0,.35))}
-body[data-wx=rain]{--city:#0E1630;background:linear-gradient(180deg,#2A3550 0%,#3C4A66 55%,#56627B 100%)}
+body[data-wx=rain]{background:#1B2A5E;--city:#0E1630;background:linear-gradient(180deg,#2A3550 0%,#3C4A66 55%,#56627B 100%)}
 body[data-wx=rain] .hero h1,body[data-wx=rain] .hero .eyebrow,body[data-wx=storm] .hero h1{color:#EEF2FB}
-body[data-wx=cloudy]{--city:#3B4766;background:linear-gradient(180deg,#9AA7BE 0%,#C2CAD8 55%,#DCE1EA 100%)}
-body[data-wx=sun]{--city:rgba(160,122,30,.35);background:radial-gradient(900px 600px at 90% 0%,rgba(255,224,150,.95),transparent 65%),linear-gradient(180deg,#8EC5F2 0%,#BFE0FA 50%,#FFF3D9 100%)}
-body[data-wx=night]{--city:#05081A;background:radial-gradient(700px 500px at 85% 5%,rgba(220,230,255,.18),transparent 60%),linear-gradient(180deg,#070C24 0%,#101B45 60%,#1D2A5E 100%)}
+body[data-wx=cloudy]{background:#1B2A5E;--city:#3B4766;background:linear-gradient(180deg,#9AA7BE 0%,#C2CAD8 55%,#DCE1EA 100%)}
+body[data-wx=sun]{background:#1B2A5E;--city:rgba(160,122,30,.35);background:radial-gradient(900px 600px at 90% 0%,rgba(255,224,150,.95),transparent 65%),linear-gradient(180deg,#8EC5F2 0%,#BFE0FA 50%,#FFF3D9 100%)}
+body[data-wx=night]{background:#1B2A5E;--city:#05081A;background:radial-gradient(700px 500px at 85% 5%,rgba(220,230,255,.18),transparent 60%),linear-gradient(180deg,#070C24 0%,#101B45 60%,#1D2A5E 100%)}
 body[data-wx=night] .hero h1,body[data-wx=night] .hero .eyebrow{color:#EEF2FB}
 #banner{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s}
 #banner.on{opacity:1}
@@ -59,9 +70,56 @@ body[data-wx=night] .hero h1,body[data-wx=night] .hero .eyebrow{color:#EEF2FB}
 #banner b{display:block;font-family:"Cinzel","Noto Serif Thai",serif;font-size:clamp(40px,9vw,88px);line-height:1.05}
 #banner span{font-family:"Noto Serif Thai",serif;font-size:clamp(20px,4vw,32px)}
 @media (prefers-reduced-motion:reduce){#sun svg{animation:none}}
+
+/* ---- weather strips ---- */
+#sun,#moon{display:none!important}
+#strips{position:fixed;top:-10%;bottom:-10%;left:-20%;right:-20%;display:flex;transform:skewX(-14deg);z-index:0;pointer-events:none;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
+#strips>div{flex:1 1 0;position:relative;overflow:hidden;border-right:3px solid rgba(255,255,255,.55);transition:flex-grow 1.4s cubic-bezier(.7,0,.2,1),border-width 1.4s}
+#strips>div>i{position:absolute;inset:0 -40%;transform:skewX(14deg);transition:transform 1.4s}
+.s-storm>i{background:radial-gradient(60% 40% at 50% 20%,rgba(150,110,255,.55),transparent 70%),linear-gradient(180deg,#14092E,#33206B 50%,#0F0826)}
+.s-storm>i::after{content:"";position:absolute;left:46%;top:8%;width:60px;height:220px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 220'%3E%3Cpath d='M38 0L12 96h18L8 220 52 82H32L48 0z' fill='%23F1EBFF'/%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 0 14px #B9A2FF);animation:bolt 5s steps(1) infinite}
+@keyframes bolt{0%,88%,100%{opacity:0}89%,91%{opacity:1}90%{opacity:.2}}
+.s-rain>i{background:repeating-linear-gradient(100deg,rgba(220,230,255,.16) 0 1px,transparent 1px 10px),linear-gradient(180deg,#0E1830,#273A62 60%,#46597F);background-size:200px 400px,100% 100%;animation:pour 1.2s linear infinite}
+@keyframes pour{to{background-position:-60px 400px,0 0}}
+.s-night>i{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 50%,#fff,transparent),radial-gradient(1px 1px at 35% 65%,#fff,transparent),radial-gradient(1.2px 1.2px at 70% 80%,#fff,transparent),radial-gradient(40px 40px at 62% 14%,#F4F1E2 45%,transparent 50%),linear-gradient(180deg,#060A22,#132056 70%,#22306A)}
+.s-cloudy>i{background:radial-gradient(45% 18% at 30% 30%,rgba(255,255,255,.9),transparent 70%),radial-gradient(50% 16% at 70% 55%,rgba(255,255,255,.75),transparent 70%),radial-gradient(40% 14% at 40% 80%,rgba(255,240,220,.6),transparent 70%),linear-gradient(180deg,#3E5C97,#7E9AC9 55%,#E9C9A0)}
+.s-sunset>i{background:radial-gradient(20% 12% at 50% 72%,#FFF1B8,#FFC46B 50%,transparent 75%),linear-gradient(180deg,#4B2F86,#C24F7C 38%,#F2894A 62%,#FBC66A 78%,#F59A3C)}
+.s-sunny>i{background:radial-gradient(28% 18% at 70% 18%,#FFFFFF,rgba(255,250,220,.7) 40%,transparent 70%),radial-gradient(40% 10% at 30% 75%,rgba(255,255,255,.85),transparent 70%),linear-gradient(180deg,#2E8BE0,#7CC3F4 55%,#D8F0FF)}
+body[data-strip] #strips{transform:skewX(0)}
+body[data-strip] #strips>div{flex-grow:0;border-right-width:0}
+body[data-strip] #strips>div>i{transform:none}
+body[data-strip=storm] #strips .s-storm,body[data-strip=rain] #strips .s-rain,body[data-strip=night] #strips .s-night,body[data-strip=cloudy] #strips .s-cloudy,body[data-strip=sunny] #strips .s-sunny{flex-grow:1}
+body{background:#1B2A5E}
+body[data-wx]{background:#1B2A5E}
+/* text over strips */
+.hero h1,.hero .eyebrow{color:#fff!important;text-shadow:0 2px 18px rgba(10,15,40,.55)}
+nav .btn.sm{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.9);color:#1B2A5E}
+#status{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.wrap>p.note:last-child{color:rgba(255,255,255,.85)}.wrap>p.note:last-child a{color:#fff}
+/* glass sheets that match the weather */
+.card{position:relative;overflow:hidden;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);box-shadow:0 30px 60px -30px rgba(10,20,50,.6);animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.card>*{position:relative;z-index:1}
+.card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(240px 240px at var(--mx,-300px) var(--my,-300px),rgba(255,255,255,.45),transparent 70%)}
+.card::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:0;pointer-events:none;background:linear-gradient(104deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-14deg);animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-60%}100%{left:130%}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#play>.card:nth-child(2){animation-delay:.08s}#play>.card:nth-child(3){animation-delay:.16s}
+.map{border:2px solid rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(27,42,94,.1)}
+body[data-strip=storm],body[data-strip=rain],body[data-strip=night]{--paper:rgba(12,18,44,.55);--solid:rgba(255,255,255,.08);--ink:#F1F4FB;--ink2:#C3CDE6;--line:rgba(255,255,255,.16);--brass-bg:rgba(201,164,74,.22);--slate-bg:rgba(143,176,230,.2);--slate:#A9C2F0;--brass:#E6C877}
+body[data-strip=storm] .card,body[data-strip=rain] .card,body[data-strip=night] .card{background:rgba(12,18,44,.5);border-color:rgba(255,255,255,.18);color:var(--ink)}
+body[data-strip=rain] .card::before,body[data-strip=storm] .card::before{background:radial-gradient(3px 4px at 12% 20%,rgba(255,255,255,.5),transparent),radial-gradient(2px 3px at 70% 35%,rgba(255,255,255,.45),transparent),radial-gradient(4px 5px at 40% 70%,rgba(255,255,255,.4),transparent),radial-gradient(2px 3px at 85% 80%,rgba(255,255,255,.5),transparent),radial-gradient(3px 4px at 25% 90%,rgba(255,255,255,.35),transparent);background-size:180px 160px;animation:drip 6s linear infinite}
+@keyframes drip{to{background-position:0 160px}}
+body[data-strip=storm] .card{box-shadow:0 0 0 1px rgba(185,162,255,.35),0 0 40px -6px rgba(140,100,255,.45)}
+body[data-strip=sunny] .card{border-color:rgba(255,226,150,.95);box-shadow:0 0 0 1px rgba(255,210,120,.6),0 26px 60px -24px rgba(255,160,40,.55)}
+body[data-strip=sunny] .card::after{background:linear-gradient(104deg,transparent,rgba(255,236,170,.75),transparent)}
+body[data-strip=cloudy] .card{background:rgba(240,244,250,.7);border-color:rgba(255,255,255,.7)}
+body[data-strip=night] .card::before{background:radial-gradient(1px 1px at 15% 25%,#fff,transparent),radial-gradient(1px 1px at 75% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 60%,#fff,transparent),radial-gradient(1px 1px at 30% 80%,#fff,transparent);background-size:220px 180px;opacity:.7}
+body[data-strip=storm] .btn.main,body[data-strip=rain] .btn.main,body[data-strip=night] .btn.main{background:#F1F4FB;color:#1B2A5E}
+@media (prefers-reduced-motion:reduce){#strips,#strips>div,#strips>div>i{transition:none}.s-rain>i,.s-storm>i::after,.card,.card::after,.card::before{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="strips" aria-hidden="true"><div class="s-storm"><i></i></div><div class="s-rain"><i></i></div><div class="s-night"><i></i></div><div class="s-cloudy"><i></i></div><div class="s-sunset"><i></i></div><div class="s-sunny"><i></i></div></div>
 <canvas id="fx" aria-hidden="true"></canvas><div id="flash" aria-hidden="true"></div>
 <div id="sun" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><radialGradient id="sg"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".35" stop-color="#FFD978"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="100" fill="url(#sg)"/><g stroke="#FFE3A0" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="100" y1="22" x2="100" y2="6" transform="rotate(0 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(20 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(40 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(60 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(80 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(100 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(120 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(140 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(160 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(180 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(200 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(220 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(240 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(260 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(280 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(300 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(320 100 100)"/><line x1="100" y1="22" x2="100" y2="6" transform="rotate(340 100 100)"/></g><circle cx="100" cy="100" r="34" fill="#FFE79A"/></svg></div>
 <div id="moon" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#F1F4FF" opacity=".15"/><path d="M62 14a36 36 0 1 0 24 58 30 30 0 1 1-24-58z" fill="#F3F1E6"/></svg></div>
@@ -105,6 +163,7 @@ body[data-wx=night] .hero h1,body[data-wx=night] .hero .eyebrow{color:#EEF2FB}
           <div class="e"><span>EDGE รู้แค่</span><b id="vEdge" style="font-family:'Noto Serif Thai',serif;font-size:clamp(22px,5vw,34px);white-space:normal;margin-top:8px">—</b><p class="note" style="margin:6px 0 0">จากรูปของคุณ</p></div>
           <div class="c" id="vBox"><span>CLOUD ตอบกลับ</span><div id="vIco" style="height:48px;margin-top:6px"></div><b id="vAdvice" style="font-family:'Noto Serif Thai',serif;font-size:clamp(22px,5vw,34px);white-space:normal">กำลังคิด…</b></div>
         </div>
+        <div id="vRef" class="ref"></div>
         <ol id="vWhy" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px"></ol>
         <p class="note center" id="vMs" style="margin:10px 0 0"></p>
         <div id="mmap" class="map" style="margin-top:12px"></div>
@@ -121,6 +180,7 @@ body[data-wx=night] .hero h1,body[data-wx=night] .hero .eyebrow{color:#EEF2FB}
       </div>
     </div>
     <div class="card"><div id="bmap" class="map"></div><p class="note" id="wxTime" style="margin:8px 0 0;text-align:right"></p></div>
+    <div class="card" id="scoreCard" style="display:none"><h2 style="font-family:Cinzel,'Noto Serif Thai',serif">Forecast Referee</h2><p class="sub" style="margin-bottom:12px">หน่วยงานไหนตรงกับรูปจริงของเพื่อนมากที่สุด</p><div class="ref score" id="score"></div></div>
     <div class="tray" id="tray"></div>
     <details class="card" style="margin-top:18px"><summary class="note" style="cursor:pointer">ผู้นำเสนอ</summary>
       <div class="row" style="margin-top:10px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูล</button></div><span id="pinErr" class="err"></span>
@@ -236,7 +296,7 @@ async function onPhoto(e,source){
   const side=Math.max(3,Math.round(140*Math.sqrt(payload.sent_bytes/f.size)));$('sq').style.width=side+'px';$('sq').style.height=side+'px';
   $('after').classList.remove('hide');
   await sleep(900);$('cloudView').classList.remove('hide');
-  $('vEdge').textContent=source==='gallery'?r.label+' (รูปเก่า)':r.label;$('vAdvice').textContent='กำลังคิด…';$('vIco').innerHTML='';$('vWhy').innerHTML='';$('vMs').textContent='';
+  $('vEdge').textContent=source==='gallery'?r.label+' (รูปเก่า)':r.label;$('vAdvice').textContent='กำลังคิด…';$('vIco').innerHTML='';$('vWhy').innerHTML='';$('vMs').textContent='';$('vRef').innerHTML='';
   if(!mmap&&window.L){mmap=L.map('mmap',{zoomControl:false,attributionControl:false}).setView(CENTER,9);tiles().addTo(mmap)}
   if(!miniOn){miniOn=true;stream(drawMini)}
   setTimeout(()=>{mmap?.invalidateSize();drawMini()},80);
@@ -246,7 +306,7 @@ async function onPhoto(e,source){
     const res=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({id:uid})});
     const v=await res.json();if(!res.ok)throw 0;
     const rt=(performance.now()-t0)/1000;
-    $('vAdvice').textContent=v.advice;setWeather(v.level,v.rain);banner(v.level,v.advice);$('vIco').innerHTML=ICON[v.level]||'';
+    $('vAdvice').textContent=v.advice;setWeather(v.level,v.rain);banner(v.level,v.advice);v.label=r.label;v.rng=({'ฟ้าใส':[0,40],'มีเมฆ':[30,85],'ครึ้ม ฝนอาจตก':[70,100]})[r.label];$('vRef').innerHTML=refHTML(v);$('vIco').innerHTML=ICON[v.level]||'';
     $('vBox').style.background=v.level==='rain'?'light-dark(#DCE3F5,#22305C)':v.level==='maybe'?'var(--slate-bg)':'var(--brass-bg)';
     $('vWhy').innerHTML=(v.reasons||[]).map((x,i)=>`<li class="row" style="flex-wrap:nowrap;gap:10px;background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:8px 12px"><span class="num" style="width:30px;height:30px;font-size:15px">${i+1}</span><span><span class="note">${esc(x.src)}</span><br>${esc(x.text)}</span></li>`).join('');
     $('vMs').textContent=`Cloud รวมข้อมูลจาก ${v.stations} สถานี + พยากรณ์ แล้วตอบกลับใน ${rt.toFixed(1)} วินาที`;
@@ -282,6 +342,7 @@ async function refreshWx(){
 const rainOf=w=>w?Math.max(0,...(w.pp||[0])):0;
 const risky=d=>{if(d.verdict?.level)return d.verdict.level==='rain';const w=wx[d.id];if(!w)return false;const r=rainOf(w);return r>=60||(d.label==='ครึ้ม ฝนอาจตก'&&r>=50)};
 function draw(){
+  drawScore();
   const n=pts.length,rk=pts.filter(risky);
   {const lv=pts.map(d=>d.verdict?.level).filter(Boolean);if(lv.length){const c=x=>lv.filter(l=>l===x).length;const top=c('rain')*2>=lv.length?'rain':(c('rain')+c('maybe'))*2>=lv.length?'maybe':'clear';const mr=Math.max(0,...pts.map(d=>d.verdict?.rain||0));if(top!==boardWx){boardWx=top;setWeather(top,mr);if(boardOn&&location.hash==='#board')banner(top)}}}
   $('hHead').textContent=n?`${rk.length} / ${n}`:'—';
@@ -310,6 +371,25 @@ $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textConten
 
 if(!sb)setStatus('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
 else sb.rpc('ping').then(({error})=>{if(error)setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true)});
+function refHTML(v){
+  if(!v||!v.models)return'';
+  const R={'ฟ้าใส':[0,40],'มีเมฆ':[30,85],'ครึ้ม ฝนอาจตก':[70,100]};
+  const head=v.judged?'<p class="lbl" style="margin:0">รูปของคุณ (แถบทอง) เทียบกับเมฆที่ 4 หน่วยงานพยากรณ์ (จุด)</p>':'<p class="lbl" style="margin:0">รูปนี้ใช้เป็นกรรมการไม่ได้ (รูปเก่าหรือกลางคืน) Cloud จึงใช้ทุกหน่วยงาน</p>';
+  return head+v.models.map(m=>{const rg=R[v.label||'']||null,tr=(v.trusted||[]).includes(m.id);
+    const band=v.judged&&v.rng?`<div class="band" style="left:${v.rng[0]}%;width:${v.rng[1]-v.rng[0]}%"></div>`:'';
+    return `<div class="rw${tr?'':' no'}"><div class="nm"><b>${esc(m.name)}</b><span>${esc(m.org)} · ฝน ${m.mm??'—'} มม.</span></div>
+    <div class="trk">${band}${m.cc!=null?`<div class="mk" style="left:${m.cc}%"></div>`:''}</div>
+    <div class="ok ${m.agree===true?'y':m.agree===false?'n':''}">${m.agree===true?'✓ ตรง':m.agree===false?'✗':'—'}</div></div>`}).join('');
+}
+function drawScore(){
+  const js=pts.filter(d=>d.verdict?.judged&&d.verdict.models);if(!js.length){$('scoreCard').style.display='none';return}
+  $('scoreCard').style.display='';
+  const by={};js.forEach(d=>d.verdict.models.forEach(m=>{const b=by[m.id]||(by[m.id]={name:m.name,org:m.org,y:0,n:0});if(m.agree===true)b.y++;if(m.agree!=null)b.n++}));
+  const rows=Object.values(by).sort((a,b)=>b.y/(b.n||1)-a.y/(a.n||1));const top=rows[0];
+  $('score').innerHTML=rows.map(r=>`<div class="rw"><div class="nm"><b>${esc(r.name)}${r===top&&r.y?' 👑':''}</b><span>${esc(r.org)}</span></div><div class="bar"><i style="width:${r.n?r.y/r.n*100:0}%"></i></div><div style="text-align:right;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600">${r.y}/${r.n}</div></div>`).join('');
+}
+
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
 /* ---------- weather scenes ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fx=$('fx'),ctx=fx.getContext('2d');let W=0,H=0,parts=[],kind='none',fxOn=false,lastFlash=0,intensity=1;
@@ -338,7 +418,7 @@ function frame(t){
 }
 function setWeather(level,rain){
   const k=level?sceneOf(level):'none';intensity=rain>=80?1.6:rain>=60?1.2:1;
-  document.body.dataset.wx=k==='none'?'':k;$('sun').classList.toggle('on',k==='sun');$('moon').classList.toggle('on',k==='night');
+  document.body.dataset.wx=k==='none'?'':k;if(k==='none')delete document.body.dataset.strip;else document.body.dataset.strip=k==='rain'?(intensity>1.2?'storm':'rain'):k==='sun'?'sunny':k;$('sun').classList.toggle('on',k==='sun');$('moon').classList.toggle('on',k==='night');
   if(k===kind&&fxOn)return;kind=k;seed();ctx.clearRect(0,0,W,H);
   if(reduce||k==='none'){fxOn=false;return}
   if(!fxOn){fxOn=true;requestAnimationFrame(frame)}
