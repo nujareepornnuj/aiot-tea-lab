@@ -47,7 +47,6 @@
     <div id="play" class="hide">
       <div id="drive" role="button" tabindex="0" aria-label="แตะเพื่อเบรก">
         <canvas id="cv"></canvas>
-        <video id="vid" src="drive.mp4" muted loop playsinline preload="auto" style="display:none"></video>
         <div class="hud"><span id="hE" class="e on">EDGE</span><span id="hC" class="c">CLOUD</span></div>
         <div id="wait"><i></i>รอคำสั่งเบรกจาก Cloud…</div>
         <div id="msg"><b>แตะเพื่อออกรถ</b><span>แมวโผล่เมื่อไร แตะเบรกทันที</span></div>
@@ -133,7 +132,6 @@ function startRound(){
   clearTimeout(G.timer);G.timer=setTimeout(()=>{if(G.state!=='drive')return;G.catOn=true;G.catZ=catDist();G.appearAt=performance.now();G.state='cat'},1600+Math.random()*2200);
 }
 async function tap(){
-  if(vid&&vid.paused&&vid.readyState<2){vid.load()}try{vid.muted=true;const p=vid.play();if(p)p.then(()=>{if(!(G.state==='drive'||G.state==='cat'))vid.pause()}).catch(()=>{})}catch(e){}
   if(G.state==='idle'||G.state==='between'){if(G.state==='between'&&G.mode==='edge'&&G.res.edge.length>=ROUNDS){G.mode='cloud';setMode()}startRound();return}
   if(G.state==='drive'){clearTimeout(G.timer);G.state='between';G.v=0;msg('ยังไม่มีแมว!','อย่าเพิ่งเบรก · แตะเพื่อเริ่มใหม่');return}
   if(G.state!=='cat'||G.tapAt)return;
@@ -181,57 +179,42 @@ function frame(t){
   }
   draw();
 }
-const photo=new Image();photo.src='road.jpg';
-const PH_ROAD=.965,PH_VX=.54,VID_ROAD=.975,VID_VX=.6;const vid=document.getElementById('vid');
-function vidOK(){return vid&&vid.readyState>=2&&vid.videoWidth}
-function syncVid(){if(!vidOK())return;const moving=(G.state==='drive'||G.state==='cat')&&G.v>0;if(moving){const r=Math.max(.1,Math.min(1,G.v/V0));if(Math.abs(vid.playbackRate-r)>.04)vid.playbackRate=r;if(vid.paused)vid.play().catch(()=>{})}else if(!vid.paused)vid.pause()}
+function lg(y0,y1,stops){const g=cx.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+const IMG={road:new Image(),cat:new Image()};IMG.road.src='tealab-road.jpg';IMG.cat.src='tealab-cat.webp';
+const VX=.72,VY=.505,DASH=.79; /* vanishing point & dashboard top, as fractions of the road image */
+const PATH=[[.505,.72],[.55,.65],[.6,.56],[.7,.47],[.79,.5]]; /* road centre x along image rows */
+function roadX(fy){for(let i=1;i<PATH.length;i++){const[a,b]=[PATH[i-1],PATH[i]];if(fy<=b[0]){const t=Math.max(0,(fy-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*t}}return PATH[PATH.length-1][1]}
+function fit(){const im=IMG.road,iw=im.naturalWidth,ih=im.naturalHeight,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;return{iw,ih,sc,dw,dh,ox:(W-dw)/2,oy:Math.min(0,Math.max(H-dh,H*.48-VY*dh))};}
+function zoomLayer(f,z,a){if(a<=0)return;const vx=f.ox+VX*f.dw,vy=f.oy+VY*f.dh;cx.globalAlpha=a;cx.drawImage(IMG.road,vx-(vx-f.ox)*z,vy-(vy-f.oy)*z,f.dw*z,f.dh*z);cx.globalAlpha=1}
 function draw(){
-  syncVid();const useV=vidOK(),src=useV?vid:photo,RY=useV?VID_ROAD:PH_ROAD,RX=useV?VID_VX:PH_VX;
-  const iw=useV?vid.videoWidth:(photo.naturalWidth||1400),ih=useV?vid.videoHeight:(photo.naturalHeight||1050);
-  const sc=Math.max(W/iw,(H*.62)/(ih*RY)),hz=ih*RY*sc,vx=W/2;
-  const zN=3,K=(H-hz)*zN,camH=1.2,y=z=>hz+K/z,s=z=>(K/z)/camH;
-  cx.fillStyle='#9FB3B8';cx.fillRect(0,0,W,H);
-  if(useV||(photo.complete&&photo.naturalWidth)){const zf=useV?1:1.015+.015*Math.sin(G.travel/25),dw=iw*sc*zf,dh=ih*sc*zf,ox=Math.min(0,Math.max(W-dw,vx-iw*RX*sc*zf)),oy=hz-ih*RY*sc*zf;cx.drawImage(src,ox,oy,dw,dh)}
-  const gr=cx.createLinearGradient(0,hz,0,H);gr.addColorStop(0,'#86A266');gr.addColorStop(1,'#4F7A3A');cx.fillStyle=gr;cx.fillRect(0,hz,W,H-hz);
-  const zF=300;
-  const rd=cx.createLinearGradient(0,hz,0,H);rd.addColorStop(0,'#8C8F94');rd.addColorStop(1,'#55585E');cx.fillStyle=rd;
-  cx.beginPath();cx.moveTo(vx-3.6*s(zF),y(zF));cx.lineTo(vx+3.6*s(zF),y(zF));cx.lineTo(vx+3.6*s(zN),H);cx.lineTo(vx-3.6*s(zN),H);cx.fill();
-  cx.strokeStyle='#E7C24A';cx.lineWidth=Math.max(1,3*DPR);cx.beginPath();cx.moveTo(vx+3.3*s(zF),y(zF));cx.lineTo(vx+3.3*s(zN),H);cx.stroke();
-  cx.strokeStyle='#F1EFE8';cx.beginPath();cx.moveTo(vx-3.3*s(zF),y(zF));cx.lineTo(vx-3.3*s(zN),H);cx.stroke();
-  cx.fillStyle='#F3F1EA';const off=G.travel%9;
-  for(let z=9-off;z<200;z+=9){const z2=z+3.5;if(z<zN)continue;cx.beginPath();cx.moveTo(vx-.08*s(z),y(z));cx.lineTo(vx+.08*s(z),y(z));cx.lineTo(vx+.08*s(z2),y(z2));cx.lineTo(vx-.08*s(z2),y(z2));cx.fill()}
-  const seam=cx.createLinearGradient(0,hz-6*DPR,0,hz+10*DPR);seam.addColorStop(0,'rgba(134,162,102,0)');seam.addColorStop(1,'rgba(134,162,102,.0)');
-  const poff=G.travel%25;
-  for(let z=25-poff;z<160;z+=25){if(z<zN)continue;for(const sd of[-1,1]){const px=vx+sd*5.5*s(z),ph=.9*s(z),pw=Math.max(1,.15*s(z));cx.fillStyle='#F2F0EA';cx.fillRect(px-pw/2,y(z)-ph,pw,ph);cx.fillStyle='#D9534F';cx.fillRect(px-pw/2,y(z)-ph,pw,ph*.25)}}
-  if(G.catOn&&G.catZ>0){
-    let cz=Math.max(G.catZ,zN),fx=0,fy=0,rot=0;
-    if(G.catFly){const k=Math.min(1,(performance.now()-G.catFly)/700);fx=k*W*.5;fy=-k*H*.4;rot=k*6}
-    drawCat(vx+.4*s(cz)+fx,y(cz)+fy,s(cz)*.55,rot,G.state==='end'&&!G.catFly);
-  }
-  const braking=G.brakeAt&&performance.now()>=G.brakeAt&&G.v>0;
-  if(braking){cx.fillStyle='rgba(217,83,79,.10)';cx.fillRect(0,0,W,H)}
-  if(G.flash>0){cx.fillStyle=`rgba(217,83,79,${G.flash*.45})`;cx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-.02)}
-  if(G.catFly){cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2*DPR;cx.beginPath();const ox=W*.5,oy=H*.45;for(let i=0;i<9;i++){const a=i/9*6.28+.3;cx.moveTo(ox,oy);let px=ox,py=oy;for(let j=1;j<4;j++){px+=Math.cos(a+j*.4)*W*.07;py+=Math.sin(a+j*.3)*W*.07;cx.lineTo(px,py)}}cx.stroke()}
-  const bh=H*.085,by=H-bh-12*DPR,bw=W-24*DPR,bx=12*DPR,kmh=G.v*3.6;
-  cx.fillStyle='rgba(11,18,48,.55)';cx.beginPath();cx.roundRect(bx,by,bw,bh,14*DPR);cx.fill();
-  cx.textAlign='left';cx.fillStyle='#F3E8C8';cx.font=`600 ${Math.round(bh*.55)}px Cinzel,serif`;cx.fillText(Math.round(kmh),bx+16*DPR,by+bh*.7);
-  const tw=cx.measureText(String(Math.round(kmh))).width;cx.font=`${Math.round(bh*.26)}px Noto Sans Thai,sans-serif`;cx.fillText('กม./ชม.',bx+22*DPR+tw,by+bh*.66);
-  cx.textAlign='right';cx.fillStyle=braking?'#FF6B66':'rgba(255,255,255,.45)';cx.font=`600 ${Math.round(bh*.34)}px Noto Sans Thai,sans-serif`;cx.fillText(braking?'● กำลังเบรก':'○ เบรก',bx+bw-16*DPR,by+bh*.64);
-  cx.textAlign='center';
-}
-function drawCat(x,yb,sc,rot,happy){
-  cx.save();cx.translate(x,yb);cx.rotate(rot);const u=sc;
-  cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(0,0,u*.42,u*.08,0,0,6.28);cx.fill();
-  cx.strokeStyle='#E08A2E';cx.lineWidth=u*.09;cx.lineCap='round';cx.beginPath();cx.moveTo(u*.25,-u*.12);cx.quadraticCurveTo(u*.6,-u*.25,u*.45,-u*.62);cx.stroke();
-  cx.fillStyle='#F2A541';cx.beginPath();cx.ellipse(0,-u*.32,u*.32,u*.34,0,0,6.28);cx.fill();
-  cx.fillStyle='#FBE3BE';cx.beginPath();cx.ellipse(0,-u*.25,u*.17,u*.22,0,0,6.28);cx.fill();
-  cx.fillStyle='#F2A541';cx.beginPath();cx.arc(0,-u*.78,u*.27,0,6.28);cx.fill();
-  cx.beginPath();cx.moveTo(-u*.25,-u*.9);cx.lineTo(-u*.2,-u*1.12);cx.lineTo(-u*.06,-u*.98);cx.fill();cx.beginPath();cx.moveTo(u*.25,-u*.9);cx.lineTo(u*.2,-u*1.12);cx.lineTo(u*.06,-u*.98);cx.fill();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(-u*.1,-u*.8,u*.07,0,6.28);cx.arc(u*.1,-u*.8,u*.07,0,6.28);cx.fill();
-  cx.fillStyle='#1B2A5E';cx.beginPath();cx.arc(-u*.1,-u*.79,u*.04,0,6.28);cx.arc(u*.1,-u*.79,u*.04,0,6.28);cx.fill();
-  cx.fillStyle='#E06A7A';cx.beginPath();cx.arc(0,-u*.7,u*.025,0,6.28);cx.fill();
-  if(happy){cx.strokeStyle='#1B2A5E';cx.lineWidth=u*.02;cx.beginPath();cx.arc(-u*.03,-u*.67,u*.03,0,Math.PI);cx.arc(u*.03,-u*.67,u*.03,0,Math.PI);cx.stroke()}
+  const now=performance.now();
+  if(!IMG.road.complete||!IMG.road.naturalWidth){cx.fillStyle=lg(0,H,[[0,'#1F1442'],[.5,'#4B2C7A'],[1,'#17302F']]);cx.fillRect(0,0,W,H);return}
+  const f=fit(),hz=f.oy+VY*f.dh,dashY=f.oy+DASH*f.dh;
+  /* forward motion: two zoom layers toward the vanishing point, cross-faded */
+  const p=(G.travel/22)%1,ZR=.22;
+  cx.save();cx.beginPath();cx.rect(0,0,W,dashY);cx.clip();
+  zoomLayer(f,1+ZR*.5,1);
+  [p,(p+.5)%1].forEach(q=>zoomLayer(f,1+ZR*q,Math.sin(Math.PI*q)));
+  /* cat on the road */
+  if(G.catOn&&G.catZ>0&&IMG.cat.complete&&IMG.cat.naturalWidth){
+    const zN=3,K=(dashY-hz-H*.03)*zN,cz=Math.max(G.catZ,zN),cy=hz+K/cz,cxp=f.ox+roadX((cy-f.oy)/f.dh)*f.dw,h=Math.max(16*DPR,(K/cz)*1.35),w=h*IMG.cat.naturalWidth/IMG.cat.naturalHeight;
+    let fx=0,fy=0,rot=0;if(G.catFly){const k=Math.min(1,(now-G.catFly)/700);fx=k*W*.5;fy=-k*H*.45;rot=k*6}
+    const bob=G.state==='end'&&!G.catFly?Math.sin(now/180)*h*.03:0;
+    cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(cxp,cy,w*.38,h*.05,0,0,6.28);if(!G.catFly)cx.fill();
+    cx.save();cx.translate(cxp+fx,cy+fy-h/2+bob);cx.rotate(rot);cx.drawImage(IMG.cat,-w/2,-h/2,w,h);cx.restore()}
   cx.restore();
+  /* static dashboard */
+  cx.drawImage(IMG.road,0,DASH*f.ih,f.iw,(1-DASH)*f.ih,f.ox,dashY,f.dw,f.dh*(1-DASH));
+  const braking=G.brakeAt&&now>=G.brakeAt&&G.v>0;
+  if(braking){cx.fillStyle='rgba(217,83,79,.12)';cx.fillRect(0,0,W,H)}
+  if(G.flash>0){cx.fillStyle=`rgba(217,83,79,${G.flash*.45})`;cx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-.02)}
+  if(G.catFly){cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2*DPR;cx.beginPath();const ox=W*.5,oy=H*.45;for(let i=0;i<9;i++){const a=i/9*6.28+.3;cx.moveTo(ox,oy);let px=ox,py=oy;for(let j=1;j<4;j++){px+=Math.cos(a+j*.4)*W*.07;py+=Math.sin(a+j*.3)*W*.07;cx.lineTo(px,py)}}cx.stroke()}
+  const bh=H*.07,by=H-bh-10*DPR,bw=W*.7,bx=(W-bw)/2,kmh=G.v*3.6;
+  cx.fillStyle='rgba(15,8,30,.6)';cx.beginPath();cx.roundRect(bx,by,bw,bh,bh/2);cx.fill();
+  cx.textAlign='left';cx.fillStyle='#F3E8C8';cx.font=`600 ${Math.round(bh*.55)}px Cinzel,serif`;cx.fillText(Math.round(kmh),bx+18*DPR,by+bh*.7);
+  const tw=cx.measureText(String(Math.round(kmh))).width;cx.font=`${Math.round(bh*.26)}px Noto Sans Thai,sans-serif`;cx.fillText('กม./ชม.',bx+24*DPR+tw,by+bh*.66);
+  cx.textAlign='right';cx.fillStyle=braking?'#FF6B66':'rgba(255,255,255,.5)';cx.font=`600 ${Math.round(bh*.34)}px Noto Sans Thai,sans-serif`;cx.fillText(braking?'● กำลังเบรก':'○ เบรก',bx+bw-18*DPR,by+bh*.64);
+  cx.textAlign='center';
 }
 
 /* ---------- board ---------- */
