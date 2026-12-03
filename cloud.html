@@ -72,8 +72,13 @@
         </div>
       </div>
       <div class="card hide" id="cloudView">
-        <div class="duel" style="margin-bottom:12px"><div class="e"><span>YOU SEE</span><b style="font-size:40px">1 จุด</b></div><div class="c"><span>CLOUD SEES</span><b style="font-size:40px" id="nAll">—</b></div></div>
-        <div id="mmap" class="map"></div>
+        <div class="duel">
+          <div class="e"><span>EDGE รู้แค่</span><b id="vEdge" style="font-family:'Noto Serif Thai',serif;font-size:clamp(22px,5vw,34px);white-space:normal;margin-top:8px">—</b><p class="note" style="margin:6px 0 0">จากรูปของคุณ</p></div>
+          <div class="c" id="vBox"><span>CLOUD ตอบกลับ</span><div id="vIco" style="height:48px;margin-top:6px"></div><b id="vAdvice" style="font-family:'Noto Serif Thai',serif;font-size:clamp(22px,5vw,34px);white-space:normal">กำลังคิด…</b></div>
+        </div>
+        <ol id="vWhy" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px"></ol>
+        <p class="note center" id="vMs" style="margin:10px 0 0"></p>
+        <div id="mmap" class="map" style="margin-top:12px"></div>
       </div>
       <p class="center"><button id="leave" class="sm">เปลี่ยนชื่อหรือจุด</button></p>
     </div>
@@ -101,6 +106,8 @@
 {
 const sb=window.supabase?supabase.createClient('https://asxzljiumakkhyarwluo.supabase.co','sb_publishable_ZdUMBPn9TkTQyEXKVBSTZw_5gsMgXWI',{auth:{persistSession:false}}):null;
 const CENTER=[9.14,99.33];
+const KEY='sb_publishable_ZdUMBPn9TkTQyEXKVBSTZw_5gsMgXWI',FN='https://asxzljiumakkhyarwluo.supabase.co/functions/v1/sky-advice';
+const ICON={rain:'<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#2F55A0" stroke-width="2.5" aria-hidden="true"><path d="M6 24a18 18 0 0 1 36 0z" fill="#2F55A0" fill-opacity=".15"/><path d="M24 24v14a4 4 0 0 1-8 0"/><path d="M24 6v2"/></svg>',maybe:'<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#2F55A0" stroke-width="2.5" aria-hidden="true"><path d="M14 34h20a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0 1 18z"/><path d="M20 40l-1 3M28 40l-1 3"/></svg>',clear:'<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#A07A1E" stroke-width="2.5" aria-hidden="true"><circle cx="24" cy="24" r="8" fill="#C9A44A" fill-opacity=".3"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M11 37l3.5-3.5M33.5 14.5L37 11"/></svg>'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kb=b=>b==null?'—':b<1024?Math.round(b)+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
@@ -199,13 +206,25 @@ async function onPhoto(e,source){
   $('bPhoto').textContent=kb(f.size);$('bSent').textContent=kb(payload.sent_bytes);
   const side=Math.max(3,Math.round(140*Math.sqrt(payload.sent_bytes/f.size)));$('sq').style.width=side+'px';$('sq').style.height=side+'px';
   $('after').classList.remove('hide');
-  await sleep(1400);$('cloudView').classList.remove('hide');
+  await sleep(900);$('cloudView').classList.remove('hide');
+  $('vEdge').textContent=source==='gallery'?r.label+' (รูปเก่า)':r.label;$('vAdvice').textContent='กำลังคิด…';$('vIco').innerHTML='';$('vWhy').innerHTML='';$('vMs').textContent='';
   if(!mmap&&window.L){mmap=L.map('mmap',{zoomControl:false,attributionControl:false}).setView(CENTER,9);tiles().addTo(mmap)}
   if(!miniOn){miniOn=true;stream(drawMini)}
   setTimeout(()=>{mmap?.invalidateSize();drawMini()},80);
+  $('cloudView').scrollIntoView({behavior:'smooth',block:'start'});
+  const t0=performance.now();
+  try{
+    const res=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({id:uid})});
+    const v=await res.json();if(!res.ok)throw 0;
+    const rt=(performance.now()-t0)/1000;
+    $('vAdvice').textContent=v.advice;$('vIco').innerHTML=ICON[v.level]||'';
+    $('vBox').style.background=v.level==='rain'?'light-dark(#DCE3F5,#22305C)':v.level==='maybe'?'var(--slate-bg)':'var(--brass-bg)';
+    $('vWhy').innerHTML=(v.reasons||[]).map((x,i)=>`<li class="row" style="flex-wrap:nowrap;gap:10px;background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:8px 12px"><span class="num" style="width:30px;height:30px;font-size:15px">${i+1}</span><span><span class="note">${esc(x.src)}</span><br>${esc(x.text)}</span></li>`).join('');
+    $('vMs').textContent=`Cloud รวมข้อมูลจาก ${v.stations} สถานี + พยากรณ์ แล้วตอบกลับใน ${rt.toFixed(1)} วินาที`;
+  }catch(err){$('vAdvice').textContent='ติดต่อ Cloud ไม่ได้';}
 }
 function drawMini(){
-  $('nAll').textContent=pts.length+' จุด';if(!mmap)return;const seen=new Set();
+  if(!mmap)return;const seen=new Set();
   pts.forEach(d=>{if(d.lat==null)return;seen.add(d.id);const col=SKYCOL[d.label]||'#9AA6C2',mine=d.id===uid;
     const opt={radius:mine?12:9,color:mine?'#C9A44A':'#fff',weight:mine?4:2,fillColor:col,fillOpacity:.95};
     if(mmarks[d.id])mmarks[d.id].setLatLng([d.lat,d.lon]).setStyle(opt);else mmarks[d.id]=L.circleMarker([d.lat,d.lon],opt).addTo(mmap).bindTooltip(esc(d.name),{permanent:true,direction:'top',offset:[0,-8]})});
@@ -232,7 +251,7 @@ async function refreshWx(){
   }catch(e){setStatus('ดึงพยากรณ์ไม่ได้',true)}finally{wxBusy=false}
 }
 const rainOf=w=>w?Math.max(0,...(w.pp||[0])):0;
-const risky=d=>{const w=wx[d.id];if(!w)return false;const r=rainOf(w);return r>=60||(d.label==='ครึ้ม ฝนอาจตก'&&r>=50)};
+const risky=d=>{if(d.verdict?.level)return d.verdict.level==='rain';const w=wx[d.id];if(!w)return false;const r=rainOf(w);return r>=60||(d.label==='ครึ้ม ฝนอาจตก'&&r>=50)};
 function draw(){
   const n=pts.length,rk=pts.filter(risky);
   $('hHead').textContent=n?`${rk.length} / ${n}`:'—';
@@ -250,6 +269,7 @@ function draw(){
     return `<div class="pt${risky(d)?' risk':''}"><h3>${esc(d.name)}</h3><p class="pl">${esc(d.place)}</p>
     <span class="skypill" style="background:${d.label?'var(--brass-bg)':'var(--slate-bg)'}">${d.label?'📷 '+esc(d.label):'รอรูป'}</span>${d.source==='gallery'?' <span class="note">รูปเก่า</span>':''}
     ${w?` <span class="note">· เมฆ ${esc(w.cc)}% · ${esc(w.t)}°</span>`:''}
+    ${d.verdict?`<p style="margin:8px 0 0;font-family:'Noto Serif Thai',serif;font-size:17px">☁ ${esc(d.verdict.advice)}</p>`:''}
     <div class="rain">${[0,1,2].map(i=>`<div><i style="height:${pp[i]??0}%"></i><span>+${i+1}ชม. ${pp[i]??'—'}%</span></div>`).join('')}</div></div>`}).join('');
 }
 $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
