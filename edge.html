@@ -47,6 +47,7 @@
     <div id="play" class="hide">
       <div id="drive" role="button" tabindex="0" aria-label="แตะเพื่อเบรก">
         <canvas id="cv"></canvas>
+        <video id="vid" src="drive.mp4" muted loop playsinline preload="auto" style="display:none"></video>
         <div class="hud"><span id="hE" class="e on">EDGE</span><span id="hC" class="c">CLOUD</span></div>
         <div id="wait"><i></i>รอคำสั่งเบรกจาก Cloud…</div>
         <div id="msg"><b>แตะเพื่อออกรถ</b><span>แมวโผล่เมื่อไร แตะเบรกทันที</span></div>
@@ -132,6 +133,7 @@ function startRound(){
   clearTimeout(G.timer);G.timer=setTimeout(()=>{if(G.state!=='drive')return;G.catOn=true;G.catZ=catDist();G.appearAt=performance.now();G.state='cat'},1600+Math.random()*2200);
 }
 async function tap(){
+  if(vid&&vid.paused&&vid.readyState<2){vid.load()}try{vid.muted=true;const p=vid.play();if(p)p.then(()=>{if(!(G.state==='drive'||G.state==='cat'))vid.pause()}).catch(()=>{})}catch(e){}
   if(G.state==='idle'||G.state==='between'){if(G.state==='between'&&G.mode==='edge'&&G.res.edge.length>=ROUNDS){G.mode='cloud';setMode()}startRound();return}
   if(G.state==='drive'){clearTimeout(G.timer);G.state='between';G.v=0;msg('ยังไม่มีแมว!','อย่าเพิ่งเบรก · แตะเพื่อเริ่มใหม่');return}
   if(G.state!=='cat'||G.tapAt)return;
@@ -180,13 +182,16 @@ function frame(t){
   draw();
 }
 const photo=new Image();photo.src='road.jpg';
-const PH_ROAD=.965,PH_VX=.54;
+const PH_ROAD=.965,PH_VX=.54,VID_ROAD=.975,VID_VX=.6;const vid=document.getElementById('vid');
+function vidOK(){return vid&&vid.readyState>=2&&vid.videoWidth}
+function syncVid(){if(!vidOK())return;const moving=(G.state==='drive'||G.state==='cat')&&G.v>0;if(moving){const r=Math.max(.1,Math.min(1,G.v/V0));if(Math.abs(vid.playbackRate-r)>.04)vid.playbackRate=r;if(vid.paused)vid.play().catch(()=>{})}else if(!vid.paused)vid.pause()}
 function draw(){
-  const iw=photo.naturalWidth||1400,ih=photo.naturalHeight||1050;
-  const sc=Math.max(W/iw,(H*.62)/(ih*PH_ROAD)),hz=ih*PH_ROAD*sc,vx=W/2;
+  syncVid();const useV=vidOK(),src=useV?vid:photo,RY=useV?VID_ROAD:PH_ROAD,RX=useV?VID_VX:PH_VX;
+  const iw=useV?vid.videoWidth:(photo.naturalWidth||1400),ih=useV?vid.videoHeight:(photo.naturalHeight||1050);
+  const sc=Math.max(W/iw,(H*.62)/(ih*RY)),hz=ih*RY*sc,vx=W/2;
   const zN=3,K=(H-hz)*zN,camH=1.2,y=z=>hz+K/z,s=z=>(K/z)/camH;
   cx.fillStyle='#9FB3B8';cx.fillRect(0,0,W,H);
-  if(photo.complete&&photo.naturalWidth){const zf=1.015+.015*Math.sin(G.travel/25),dw=iw*sc*zf,dh=ih*sc*zf,ox=vx-iw*PH_VX*sc*zf,oy=hz-ih*PH_ROAD*sc*zf;cx.drawImage(photo,ox,oy,dw,dh)}
+  if(useV||(photo.complete&&photo.naturalWidth)){const zf=useV?1:1.015+.015*Math.sin(G.travel/25),dw=iw*sc*zf,dh=ih*sc*zf,ox=Math.min(0,Math.max(W-dw,vx-iw*RX*sc*zf)),oy=hz-ih*RY*sc*zf;cx.drawImage(src,ox,oy,dw,dh)}
   const gr=cx.createLinearGradient(0,hz,0,H);gr.addColorStop(0,'#86A266');gr.addColorStop(1,'#4F7A3A');cx.fillStyle=gr;cx.fillRect(0,hz,W,H-hz);
   const zF=300;
   const rd=cx.createLinearGradient(0,hz,0,H);rd.addColorStop(0,'#8C8F94');rd.addColorStop(1,'#55585E');cx.fillStyle=rd;
