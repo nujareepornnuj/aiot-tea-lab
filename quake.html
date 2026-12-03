@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quake Net · Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+.hits{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--solid)}
+.hits li button{width:100%;border:0;border-radius:0;justify-content:flex-start;text-align:left;font-size:14px;min-height:44px;line-height:1.3;padding:8px 14px;border-bottom:1px solid var(--line)}
+#seis{width:100%;height:150px;display:block;border-radius:16px;background:light-dark(#F4F6FB,#121A3A)}
+.meter{height:14px;border-radius:7px;background:var(--slate-bg);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#D9534F);transition:width .08s}
+.sent{display:none;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--brass-bg);font-size:15px}.sent.on{display:block;animation:pop .4s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--solid);border:1px solid var(--line);font-size:14px}
+.feed li.n{animation:pop .4s}
+#bmap{height:420px}#jmap{height:240px}
+.status{font-family:"Cinzel","Noto Serif Thai",serif;font-size:clamp(40px,8vw,84px);line-height:1;font-weight:600}
+.status.ok{color:var(--good)}
+#count{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:rgba(10,18,45,.6);color:#fff;font-family:"Cinzel",serif;font-size:min(40vw,260px);font-weight:700}
+#count.on{display:grid}
+#alarm{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,rgba(217,83,79,.25),rgba(140,20,20,.7));transition:opacity .3s}
+body.quake #alarm{opacity:1;animation:flash 1s steps(2) infinite}
+@keyframes flash{50%{opacity:.6}}
+body.quake .wrap{animation:shake .35s linear infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-7px,3px) rotate(-.4deg)}50%{transform:translate(6px,-4px) rotate(.3deg)}75%{transform:translate(-4px,5px)}100%{transform:translate(0,0)}}
+#banner{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:10;opacity:0;transition:opacity .4s}
+#banner.on{opacity:1}
+#banner div{text-align:center;padding:28px 36px;border-radius:28px;background:rgba(80,10,10,.75);color:#fff;max-width:90vw}
+#banner b{display:block;font-family:"Cinzel",serif;font-size:clamp(40px,10vw,96px);line-height:1.05;letter-spacing:.04em}
+#banner span{font-family:"Noto Serif Thai",serif;font-size:clamp(18px,4vw,30px)}
+.pulse{animation:pulse 1.2s ease-out}
+@keyframes pulse{0%{filter:drop-shadow(0 0 0 #D9534F)}40%{filter:drop-shadow(0 0 14px #D9534F)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){body.quake .wrap,body.quake #alarm{animation:none}}
+</style>
+</head>
+<body>
+<div id="alarm" aria-hidden="true"></div>
+<div id="count" aria-live="assertive"></div>
+<div id="banner" aria-live="assertive"><div><b>EARTHQUAKE</b><span id="bnS"></span></div></div>
+<div class="wrap">
+  <header class="hero" style="grid-template-columns:1fr;margin-bottom:10px"><div><p class="eyebrow">Activity B</p><h1>Quake Net</h1></div></header>
+  <nav class="row" style="margin-bottom:16px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">จอผล</a></nav>
+  <p id="status" class="note" aria-live="polite"></p>
+
+  <section id="vDevice">
+    <div id="join" class="card" style="max-width:620px;margin:0 auto 18px">
+      <div class="field"><input id="nick" maxlength="20" placeholder="ชื่อของคุณ" aria-label="ชื่อเล่น" style="font-size:18px"></div>
+      <div class="field"><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="คุณอยู่ใกล้ที่ไหน เช่น วัดท่าร้อน" aria-label="ค้นหาจุดสังเกต"><button id="qBtn">ค้นหา</button></div><ul class="hits hide" id="hits"></ul></div>
+      <div id="jmap" class="map"></div>
+      <div class="row" style="justify-content:space-between;margin:8px 0 12px"><span class="note">📍 <b id="placeOut">แตะแผนที่หรือค้นหา</b></span><button id="gps" class="sm">ตำแหน่งตอนนี้</button></div>
+      <label class="row note" style="gap:10px;margin-bottom:14px;flex-wrap:nowrap"><input id="ok" type="checkbox">ยินยอมให้ใช้ชื่อเล่น จุดสังเกต และสัญญาณการสั่นในคลาส แล้วลบทิ้งหลังเลิกคลาส</label>
+      <button class="main" id="joinBtn">เข้าร่วมเครือข่าย</button> <span id="joinErr" class="err"></span>
+    </div>
+
+    <div id="play" class="hide" style="max-width:620px;margin:0 auto">
+      <div class="card">
+        <p class="note center" id="meLine" style="margin:0 0 10px"></p>
+        <div id="armBox" class="center"><button class="main" id="arm" style="min-height:64px;font-size:20px;padding:0 34px">เปิดเซ็นเซอร์</button><p class="note" style="margin:8px 0 0">iPhone จะถามขออนุญาตใช้ตัววัดการเคลื่อนไหว ให้กดอนุญาต</p></div>
+        <div id="live" class="hide">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="pill edge">EDGE · มือถือฟังการสั่นเอง</span><span class="note" id="rate"></span></div>
+          <canvas id="seis" aria-label="กราฟการสั่นของมือถือเครื่องนี้"></canvas>
+          <div class="meter"><i id="lvl"></i></div>
+          <div class="sent" id="sent"></div>
+          <p class="center" style="margin:12px 0 0"><button class="sm" id="fake">ไม่มีเซ็นเซอร์? กดจำลองการสั่น</button></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="duel">
+          <div class="e"><span>EDGE รู้แค่</span><b id="dE" style="font-family:'Noto Serif Thai',serif;font-size:clamp(20px,4.6vw,30px);white-space:normal;margin-top:8px">ยังนิ่งอยู่</b></div>
+          <div class="c"><span>CLOUD เห็น</span><b id="dC" style="font-family:'Noto Serif Thai',serif;font-size:clamp(20px,4.6vw,30px);white-space:normal;margin-top:8px">—</b></div>
+        </div>
+        <div class="bw" style="display:flex;justify-content:center;gap:28px;margin-top:16px;align-items:flex-end">
+          <div class="center"><i id="bRawSq" style="display:block;width:120px;height:120px;margin:0 auto 6px;border-radius:6px;background:repeating-linear-gradient(45deg,var(--slate-bg) 0 8px,light-dark(#C8D6EF,#2A3A6E) 8px 16px)"></i><b id="bRaw" style="font-family:'Cormorant Garamond',serif;font-size:24px">0 B</b><br><span class="note">ข้อมูลดิบในมือถือ</span></div>
+          <div class="center"><i id="bSentSq" style="display:block;width:3px;height:3px;margin:0 auto 6px;border-radius:2px;background:var(--gold)"></i><b id="bSent" style="font-family:'Cormorant Garamond',serif;font-size:24px">0 B</b><br><span class="note">ส่งขึ้น Cloud</span></div>
+        </div>
+      </div>
+      <p class="center"><button id="leave" class="sm">เปลี่ยนชื่อหรือจุด</button></p>
+    </div>
+  </section>
+
+  <section id="vBoard" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><p class="lbl">สถานะเครือข่าย</p><p class="status ok" id="hStat">ปกติ</p><p class="sub" id="hSub"></p></div>
+        <div class="row"><button class="main" id="go" style="min-height:60px;font-size:18px">นับ 3-2-1 แล้วเขย่า</button><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div></div>
+      </div>
+    </div>
+    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>เครื่องในเครือข่าย <span id="cnt" class="note"></span></h2></div><div id="bmap" class="map"></div></div>
+      <div class="card"><h2 style="margin-bottom:10px">สัญญาณที่ส่งเข้า Cloud</h2><ul class="feed" id="feed"><li class="note">ยังไม่มีสัญญาณ</li></ul>
+        <h3 style="margin:16px 0 8px">ประวัติการแจ้งเตือน</h3><ul class="feed" id="alerts"><li class="note">ยังไม่เคยแจ้งเตือน</li></ul></div>
+    </div>
+    <details class="card"><summary class="note" style="cursor:pointer">ผู้นำเสนอ</summary>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูล</button></div><span id="pinErr" class="err"></span>
+      <p class="note" style="margin:8px 0 0">Cloud ประกาศแผ่นดินไหวเมื่อเครื่องอย่างน้อยครึ่งหนึ่งของที่ออนไลน์ (ขั้นต่ำ 2 เครื่อง) สั่นภายใน 4 วินาทีเดียวกัน</p>
+    </details>
+  </section>
+  <p class="note" style="margin-top:18px">แนวคิดเดียวกับเครือข่าย MyShake ของ UC Berkeley · ใช้เพื่อสาธิต ไม่ใช่ระบบเตือนภัยจริง · แผนที่: © OpenStreetMap contributors</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const sb=window.supabase?supabase.createClient('https://asxzljiumakkhyarwluo.supabase.co','sb_publishable_ZdUMBPn9TkTQyEXKVBSTZw_5gsMgXWI',{auth:{persistSession:false}}):null;
+const CENTER=[9.14,99.33];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=b=>b<1024?Math.round(b)+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+const r3=v=>Math.round(v*1000)/1000;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const setStatus=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'err':'note'};
+const tiles=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'});
+const tm=d=>new Date(d).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+let uid=store.get('quake-id'),me=null,place=null,jmap=null,jpin=null,bmap=null,boardOn=false,devOn=false;
+let devs=[],events=[],alerts=[];
+
+function route(){
+  const b=location.hash==='#board';
+  $('vDevice').classList.toggle('hide',b);$('vBoard').classList.toggle('hide',!b);
+  $('swap').href=b?'#':'#board';$('swap').textContent=b?'เข้าร่วม':'จอผล';
+  if(b&&!boardOn){boardOn=true;startBoard()}
+  if(!b&&!devOn){devOn=true;startDevice()}
+  setTimeout(()=>{jmap?.invalidateSize();bmap?.invalidateSize()},60);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- shared realtime ---------- */
+let streamOn=false;const subs=[];
+async function stream(fn){subs.push(fn);if(streamOn)return fn('init');streamOn=true;
+  const [d,e,a]=await Promise.all([sb.from('quake_devices').select('*'),sb.from('quake_events').select('*').order('id',{ascending:false}).limit(30),sb.from('quake_alerts').select('*').order('id',{ascending:false}).limit(10)]);
+  devs=d.data||[];events=e.data||[];alerts=a.data||[];subs.forEach(f=>f('init'));
+  sb.channel('quake').on('postgres_changes',{event:'*',schema:'public',table:'quake_devices'},p=>{
+      if(p.eventType==='DELETE')devs=devs.filter(x=>x.id!==p.old.id);else{const i=devs.findIndex(x=>x.id===p.new.id);if(i<0)devs.push(p.new);else devs[i]=p.new}subs.forEach(f=>f('dev'))})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'quake_events'},p=>{events.unshift(p.new);events=events.slice(0,30);subs.forEach(f=>f('event',p.new))})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'quake_alerts'},p=>{alerts.unshift(p.new);subs.forEach(f=>f('alert',p.new))})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'quake_events'},()=>{events=[];subs.forEach(f=>f('wipe'))})
+    .subscribe();
+}
+const online=()=>devs.filter(d=>Date.now()-new Date(d.last_seen).getTime()<2*3600e3);
+const recent=()=>{const ids=new Set(events.filter(e=>Date.now()-new Date(e.created_at).getTime()<4000).map(e=>e.device_id));return ids.size};
+
+/* ---------- alarm ---------- */
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.08,actx.currentTime);
+  for(let i=0;i<6;i++){o.frequency.setValueAtTime(i%2?660:880,actx.currentTime+i*.25)}o.start();o.stop(actx.currentTime+1.5)}catch(e){}}
+function alarm(a){
+  const lag=a.first_at?((new Date(a.created_at)-new Date(a.first_at))/1000):null;
+  $('bnS').textContent=`${a.devices} จาก ${a.total} เครื่องสั่นพร้อมกัน`+(lag!=null?` · Cloud ตัดสินใน ${lag.toFixed(1)} วินาที`:'');
+  document.body.classList.add('quake');$('banner').classList.add('on');beep();
+  if(navigator.vibrate)try{navigator.vibrate([300,120,300,120,600])}catch(e){}
+  setTimeout(()=>{document.body.classList.remove('quake');$('banner').classList.remove('on')},4500);
+}
+
+/* ---------- device: join ---------- */
+function pick(lat,lon,label){
+  place={lat:r3(lat),lon:r3(lon),label:(label||`จุดบนแผนที่ (${r3(lat)}, ${r3(lon)})`).slice(0,80)};
+  $('placeOut').textContent=place.label;
+  if(jpin)jpin.setLatLng([lat,lon]);else jpin=L.circleMarker([lat,lon],{radius:10,color:'#1B2A5E',fillColor:'#C9A44A',fillOpacity:.9}).addTo(jmap);
+  jmap.setView([lat,lon],Math.max(jmap.getZoom(),14));
+}
+async function search(){
+  const q=$('q').value.trim();if(!q)return;const ul=$('hits');ul.classList.remove('hide');ul.innerHTML='<li class="note" style="padding:10px 14px">กำลังค้นหา…</li>';
+  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=th&q='+encodeURIComponent(q))).json();
+    if(!r.length){ul.innerHTML='<li class="note" style="padding:10px 14px">ไม่พบ · แตะบนแผนที่แทนได้</li>';return}
+    ul.innerHTML='';r.forEach(h=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=h.display_name;
+      b.onclick=()=>{pick(+h.lat,+h.lon,h.name||h.display_name.split(',')[0]);ul.classList.add('hide')};li.appendChild(b);ul.appendChild(li)});
+  }catch(e){ul.innerHTML='<li class="err" style="padding:10px 14px">ค้นหาไม่ได้ · แตะบนแผนที่แทน</li>'}
+}
+$('qBtn').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+$('gps').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>pick(p.coords.latitude,p.coords.longitude,null),()=>$('joinErr').textContent='ไม่ได้รับอนุญาตตำแหน่ง',{timeout:10000})};
+async function startDevice(){
+  if(window.L){jmap=L.map('jmap').setView(CENTER,10);tiles().addTo(jmap);jmap.on('click',e=>pick(e.latlng.lat,e.latlng.lng,null))}
+  if(uid&&sb){const {data}=await sb.from('quake_devices').select('*').eq('id',uid).maybeSingle();if(data){me=data;enter()}}
+}
+$('joinBtn').onclick=async()=>{
+  const nick=$('nick').value.trim();$('joinErr').textContent='';
+  if(!nick){$('joinErr').textContent='ใส่ชื่อก่อน';return}
+  if(!place){$('joinErr').textContent='เลือกจุดก่อน';return}
+  if(!$('ok').checked){$('joinErr').textContent='ติ๊กยินยอมก่อน';return}
+  if(!sb){$('joinErr').textContent='เชื่อมต่อไม่ได้';return}
+  uid=uid||crypto.randomUUID();me={id:uid,name:nick,place:place.label,lat:place.lat,lon:place.lon};
+  const {error}=await sb.from('quake_devices').upsert({...me,last_seen:new Date().toISOString()});
+  if(error){$('joinErr').textContent='บันทึกไม่สำเร็จ';return}
+  store.set('quake-id',uid);enter();
+};
+let hb=0;
+function enter(){
+  $('join').classList.add('hide');$('play').classList.remove('hide');$('meLine').textContent=`${me.name} · ${me.place}`;
+  sb.from('quake_devices').update({last_seen:new Date().toISOString()}).eq('id',uid);
+  clearInterval(hb);hb=setInterval(()=>{if(!document.hidden)sb.from('quake_devices').update({last_seen:new Date().toISOString()}).eq('id',uid)},30000);
+  stream(onDevStream);
+}
+$('leave').onclick=()=>{store.del('quake-id');location.hash='';location.reload()};
+function onDevStream(kind,row){
+  const n=recent(),tot=online().length;
+  $('dC').textContent=n?`${n} จาก ${tot} เครื่องสั่นอยู่`:`${tot} เครื่องออนไลน์ · ยังนิ่ง`;
+  if(kind==='alert')alarm(row);
+}
+setInterval(()=>{if(streamOn&&!$('play').classList.contains('hide'))onDevStream('tick')},1000);
+
+/* ---------- device: edge sensing ---------- */
+const TH=8,DEB=2500;let samples=0,rawBytes=0,sentBytes=0,lastTrig=-1e9,grav=null,buf=new Array(160).fill(0),peakWin=[],armed=false;
+const cv=$('seis'),cx=cv.getContext('2d');
+function drawSeis(){
+  const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio;cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(201,164,74,.35)';cx.setLineDash([4,6]);cx.beginPath();const ty=H/2-(TH/25)*H/2;cx.moveTo(0,ty);cx.lineTo(W,ty);cx.moveTo(0,H-ty);cx.lineTo(W,H-ty);cx.stroke();cx.setLineDash([]);
+  cx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--ink')||'#1B2A5E';cx.lineWidth=2*devicePixelRatio;cx.beginPath();
+  buf.forEach((v,i)=>{const x=i/(buf.length-1)*W,y=H/2-Math.max(-1,Math.min(1,v/25))*H/2;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+}
+function feed(mag,signed){
+  samples++;rawBytes+=24;buf.push(signed);buf.shift();
+  const now=performance.now();peakWin.push([now,mag]);while(peakWin.length&&now-peakWin[0][0]>250)peakWin.shift();
+  const pk=Math.max(...peakWin.map(p=>p[1]));$('lvl').style.width=Math.min(100,pk/20*100)+'%';
+  if(pk>=TH&&now-lastTrig>DEB){lastTrig=now;trigger(pk)}
+}
+async function trigger(pk){
+  const body={device_id:uid,peak:Math.round(Math.min(200,pk)*10)/10},bytes=JSON.stringify(body).length;sentBytes+=bytes;
+  $('dE').textContent='เครื่องนี้สั่น! แต่แผ่นดินไหวหรือแค่ทำหล่น?';
+  const s=$('sent');s.textContent=`ส่งสัญญาณขึ้น Cloud แล้ว · ${bytes} B · แรงสั่น ${body.peak} m/s²`;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');
+  const {error}=await sb.from('quake_events').insert(body);if(error)setStatus('ส่งสัญญาณไม่สำเร็จ',true);
+  setTimeout(()=>{if(performance.now()-lastTrig>3500)$('dE').textContent='ยังนิ่งอยู่'},4000);
+}
+function onMotion(e){
+  let a=e.acceleration,x,y,z;
+  if(a&&a.x!=null){x=a.x;y=a.y;z=a.z}
+  else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;grav=grav?{x:grav.x*.9+g.x*.1,y:grav.y*.9+g.y*.1,z:grav.z*.9+g.z*.1}:{x:g.x,y:g.y,z:g.z};x=g.x-grav.x;y=g.y-grav.y;z=g.z-grav.z}
+  const m=Math.sqrt(x*x+y*y+z*z);lastMotion=performance.now();feed(m,(x+y+z)/1.7);
+}
+let lastMotion=0;function idle(){buf.push(0);buf.shift();$('lvl').style.width='0%'}
+let raf=0;function loop(){drawSeis();$('bRaw').textContent=kb(rawBytes);$('bSent').textContent=kb(sentBytes);
+  const side=rawBytes?Math.max(3,Math.round(120*Math.sqrt(sentBytes/rawBytes))):3;$('bSentSq').style.width=$('bSentSq').style.height=side+'px';raf=requestAnimationFrame(loop)}
+let rateN=0;setInterval(()=>{if(armed){$('rate').textContent=`${samples-rateN} ค่า/วินาที`;rateN=samples}},1000);
+$('arm').onclick=async()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+    try{const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){setStatus('ไม่ได้รับอนุญาต ใช้ปุ่มจำลองการสั่นแทนได้',true)}}catch(e){setStatus('ขออนุญาตไม่สำเร็จ ใช้ปุ่มจำลองแทนได้',true)}}
+  window.addEventListener('devicemotion',onMotion);armed=true;
+  $('armBox').classList.add('hide');$('live').classList.remove('hide');loop();
+  setInterval(()=>{if(performance.now()-lastMotion>300)idle()},50);
+};
+$('fake').onclick=()=>{let i=0;const t=setInterval(()=>{const v=(Math.random()*2-1)*22;lastMotion=performance.now();feed(Math.abs(v)+6,v);if(++i>20)clearInterval(t)},30)};
+
+/* ---------- board ---------- */
+let marks={};
+async function startBoard(){
+  if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:120,height:120,colorDark:'#1B2A5E',colorLight:'#ffffff'});
+  if(window.L){bmap=L.map('bmap').setView(CENTER,10);tiles().addTo(bmap)}
+  stream(onBoard);
+  setInterval(()=>drawBoard(),1000);
+}
+let fitDone=false;
+function onBoard(kind,row){
+  if(kind==='event'){const m=marks[row.device_id];if(m){m.setStyle({color:'#D9534F',fillColor:'#D9534F',radius:20});setTimeout(()=>m.setStyle({color:'#fff',fillColor:'#C9A44A',radius:11}),1500)}}
+  if(kind==='alert')alarm(row);
+  drawBoard();
+}
+function drawBoard(){
+  const on=online(),n=recent();$('cnt').textContent=`· ${on.length} เครื่องออนไลน์`;
+  const need=Math.max(2,Math.ceil(on.length*.5)),hot=alerts[0]&&Date.now()-new Date(alerts[0].created_at).getTime()<8000;
+  $('hStat').textContent=hot?'แผ่นดินไหว!':n?`${n} / ${on.length} สั่น`:'ปกติ';$('hStat').className='status'+(hot?'':n?'':' ok');$('hStat').style.color=hot?'var(--bad)':'';
+  $('hSub').textContent=hot?`${alerts[0].devices} เครื่องใน ${(alerts[0].places||[]).length} จุดสั่นพร้อมกัน`:n===1?'สั่นแค่เครื่องเดียว · Cloud ยังไม่เชื่อว่าเป็นแผ่นดินไหว':n?`ต้องสั่นพร้อมกันอย่างน้อย ${need} เครื่อง`:`Cloud ประกาศเมื่อสั่นพร้อมกัน ≥ ${need} เครื่องภายใน 4 วินาที`;
+  if(bmap){const seen=new Set();devs.forEach(d=>{if(d.lat==null)return;seen.add(d.id);
+      if(!marks[d.id])marks[d.id]=L.circleMarker([d.lat,d.lon],{radius:11,color:'#fff',weight:3,fillColor:'#C9A44A',fillOpacity:.95}).addTo(bmap).bindTooltip(esc(d.name),{permanent:true,direction:'top',offset:[0,-10]});
+      else marks[d.id].setLatLng([d.lat,d.lon])});
+    Object.keys(marks).forEach(id=>{if(!seen.has(id)){marks[id].remove();delete marks[id]}});
+    const ll=devs.filter(d=>d.lat!=null).map(d=>[d.lat,d.lon]);if(ll.length&&!fitDone){bmap.fitBounds(ll,{padding:[50,50],maxZoom:13});fitDone=ll.length>1}}
+  const name=id=>{const d=devs.find(x=>x.id===id);return d?`${d.name} · ${d.place||''}`:'?'};
+  $('feed').innerHTML=events.length?events.slice(0,12).map((e,i)=>`<li${i===0&&Date.now()-new Date(e.created_at).getTime()<3000?' class="n"':''}><span>${esc(name(e.device_id))}</span><span class="note">${esc(e.peak)} m/s² · ${tm(e.created_at)}</span></li>`).join(''):'<li class="note">ยังไม่มีสัญญาณ</li>';
+  $('alerts').innerHTML=alerts.length?alerts.map(a=>`<li><span>⚠ ${esc(a.devices)} จาก ${esc(a.total)} เครื่อง · ${esc((a.places||[]).join(', '))}</span><span class="note">${tm(a.created_at)}</span></li>`).join(''):'<li class="note">ยังไม่เคยแจ้งเตือน</li>';
+}
+$('go').onclick=()=>{const c=$('count');let k=3;c.textContent=k;c.classList.add('on');const t=setInterval(()=>{k--;if(k>0)c.textContent=k;else if(k===0)c.textContent='เขย่า!';else{clearInterval(t);c.classList.remove('on')}},900)};
+$('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
+  if(!p){$('pinErr').textContent='ใส่ PIN';return}
+  if($('wipe').dataset.ask!=='1'){$('wipe').dataset.ask='1';$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';return}
+  $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูล';
+  const {data}=await sb.rpc('wipe_all',{p});if(data){devs=[];events=[];alerts=[];drawBoard();setStatus('ลบแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
+
+if(!sb)setStatus('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
+else sb.rpc('ping').then(({error})=>{if(error)setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true)});
+route();
+}
+</script>
+</body>
+</html>
