@@ -133,7 +133,7 @@ body[data-strip=storm] .btn.main,body[data-strip=rain] .btn.main,body[data-strip
   <section id="vDevice">
     <div id="join" class="card" style="max-width:620px;margin:0 auto 18px">
       <div class="field"><input id="nick" maxlength="20" placeholder="ชื่อของคุณ" aria-label="ชื่อเล่น" style="font-size:18px"></div>
-      <div class="field"><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="คุณอยู่ใกล้ที่ไหน เช่น วัดท่าร้อน" aria-label="ค้นหาจุดสังเกต"><button id="qBtn">ค้นหา</button></div><ul class="hits hide" id="hits"></ul></div>
+      <div class="field"><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="ที่ไหนก็ได้ทั่วโลก เช่น วัดท่าร้อน, Tokyo Tower" aria-label="ค้นหาจุดสังเกต"><button id="qBtn">ค้นหา</button></div><ul class="hits hide" id="hits"></ul></div>
       <div id="jmap" class="map"></div>
       <div class="row" style="justify-content:space-between;margin:8px 0 12px"><span class="note">📍 <b id="placeOut">แตะแผนที่หรือค้นหา</b></span><button id="gps" class="sm">ตำแหน่งตอนนี้</button></div>
       <label class="row note" style="gap:10px;margin-bottom:14px;flex-wrap:nowrap"><input id="ok" type="checkbox">ยินยอมให้ใช้ชื่อเล่น จุดสังเกต และผลท้องฟ้าในคลาส ไม่ส่งรูป และลบทิ้งหลังเลิกคลาส</label>
@@ -252,7 +252,7 @@ function pick(lat,lon,label){
 }
 async function search(){
   const q=$('q').value.trim();if(!q)return;const ul=$('hits');ul.classList.remove('hide');ul.innerHTML='<li class="note" style="padding:10px 14px">กำลังค้นหา…</li>';
-  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=th&countrycodes=th&viewbox=98.3,10.4,100.3,8.3&bounded=1&q='+encodeURIComponent(q))).json();
+  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=th&q='+encodeURIComponent(q))).json();
     if(!r.length){ul.innerHTML='<li class="note" style="padding:10px 14px">ไม่พบ · แตะบนแผนที่แทนได้</li>';return}
     ul.innerHTML='';r.forEach(h=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=h.display_name;
       b.onclick=()=>{pick(+h.lat,+h.lon,h.name||h.display_name.split(',')[0]);ul.classList.add('hide')};li.appendChild(b);ul.appendChild(li)});
@@ -306,7 +306,7 @@ async function onPhoto(e,source){
     const res=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({id:uid})});
     const v=await res.json();if(!res.ok)throw 0;
     const rt=(performance.now()-t0)/1000;
-    $('vAdvice').textContent=v.advice;setWeather(v.level,v.rain);banner(v.level,v.advice);v.label=r.label;v.rng=({'ฟ้าใส':[0,40],'มีเมฆ':[30,85],'ครึ้ม ฝนอาจตก':[70,100]})[r.label];$('vRef').innerHTML=refHTML(v);$('vIco').innerHTML=ICON[v.level]||'';
+    $('vAdvice').textContent=v.advice;dayOverride=v.is_day==null?null:!!v.is_day;if(v.level==='clear'&&sceneOf('clear')==='night'){v.advice='ฟ้าโปร่ง ไม่มีฝน';$('vAdvice').textContent=v.advice}setWeather(v.level,v.rain);banner(v.level,v.advice);v.label=r.label;v.rng=({'ฟ้าใส':[0,40],'มีเมฆ':[30,85],'ครึ้ม ฝนอาจตก':[70,100]})[r.label];$('vRef').innerHTML=refHTML(v);$('vIco').innerHTML=ICON[v.level]||'';
     $('vBox').style.background=v.level==='rain'?'light-dark(#DCE3F5,#22305C)':v.level==='maybe'?'var(--slate-bg)':'var(--brass-bg)';
     $('vWhy').innerHTML=(v.reasons||[]).map((x,i)=>`<li class="row" style="flex-wrap:nowrap;gap:10px;background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:8px 12px"><span class="num" style="width:30px;height:30px;font-size:15px">${i+1}</span><span><span class="note">${esc(x.src)}</span><br>${esc(x.text)}</span></li>`).join('');
     $('vMs').textContent=`Cloud รวมข้อมูลจาก ${v.stations} สถานี + พยากรณ์ แล้วตอบกลับใน ${rt.toFixed(1)} วินาที`;
@@ -344,7 +344,7 @@ const risky=d=>{if(d.verdict?.level)return d.verdict.level==='rain';const w=wx[d
 function draw(){
   drawScore();
   const n=pts.length,rk=pts.filter(risky);
-  {const lv=pts.map(d=>d.verdict?.level).filter(Boolean);if(lv.length){const c=x=>lv.filter(l=>l===x).length;const top=c('rain')*2>=lv.length?'rain':(c('rain')+c('maybe'))*2>=lv.length?'maybe':'clear';const mr=Math.max(0,...pts.map(d=>d.verdict?.rain||0));if(top!==boardWx){boardWx=top;setWeather(top,mr);if(boardOn&&location.hash==='#board')banner(top)}}}
+  {const lv=pts.map(d=>d.verdict?.level).filter(Boolean);if(lv.length){const c=x=>lv.filter(l=>l===x).length;const top=c('rain')*2>=lv.length?'rain':(c('rain')+c('maybe'))*2>=lv.length?'maybe':'clear';const mr=Math.max(0,...pts.map(d=>d.verdict?.rain||0));if(top!==boardWx){boardWx=top;dayOverride=null;setWeather(top,mr);if(boardOn&&location.hash==='#board')banner(top)}}}
   $('hHead').textContent=n?`${rk.length} / ${n}`:'—';
   $('hSub').textContent=rk.length?rk.map(d=>d.place).join(' · '):(n?'ยังไม่มีจุดเสี่ยง':'สแกน QR เพื่อเข้าร่วม');
   const ph=pts.reduce((a,d)=>a+(d.photo_bytes||0),0),se=pts.reduce((a,d)=>a+(d.sent_bytes||0),0);
@@ -396,7 +396,8 @@ const fx=$('fx'),ctx=fx.getContext('2d');let W=0,H=0,parts=[],kind='none',fxOn=f
 function sizeFx(){W=fx.width=innerWidth*devicePixelRatio;H=fx.height=innerHeight*devicePixelRatio}
 addEventListener('resize',sizeFx);sizeFx();
 const isNight=()=>{const h=new Date().getHours();return h>=18||h<6};
-function sceneOf(level){return level==='rain'?'rain':level==='maybe'?'cloudy':(isNight()?'night':'sun')}
+let dayOverride=null;
+function sceneOf(level){const night=dayOverride===null?isNight():!dayOverride;return level==='rain'?'rain':level==='maybe'?'cloudy':(night?'night':'sun')}
 function seed(){
   parts=[];const d=devicePixelRatio;
   if(kind==='rain'){for(let i=0;i<Math.round(260*intensity);i++)parts.push({x:Math.random()*W,y:Math.random()*H,l:(14+Math.random()*22)*d,v:(14+Math.random()*10)*d})}
