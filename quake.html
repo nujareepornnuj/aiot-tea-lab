@@ -86,8 +86,8 @@ body.quake .wrap{animation:shake .35s linear infinite}
   <section id="vBoard" class="hide">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <div><p class="lbl">สถานะเครือข่าย</p><p class="status ok" id="hStat">ปกติ</p><p class="sub" id="hSub"></p></div>
-        <div class="row"><button class="main" id="go" style="min-height:60px;font-size:18px">นับ 3-2-1 แล้วเขย่า</button><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div></div>
+        <div><p class="lbl">สถานะเครือข่าย</p><p class="status ok" id="hStat">ปกติ</p><p class="sub" id="hSub"></p><p id="mission" style="margin:8px 0 0;font-size:17px"></p></div>
+        <div class="row"><button class="main" id="go" style="min-height:60px;font-size:18px">ภารกิจทีม 10 วินาที</button><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div></div>
       </div>
     </div>
     <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
@@ -257,7 +257,7 @@ async function startBoard(){
 let fitDone=false;
 function onBoard(kind,row){
   if(kind==='event'){const m=marks[row.device_id];if(m){m.setStyle({color:'#D9534F',fillColor:'#D9534F',radius:20});setTimeout(()=>m.setStyle({color:'#fff',fillColor:'#C9A44A',radius:11}),1500)}}
-  if(kind==='alert')alarm(row);
+  if(kind==='alert'){alarm(row);if(mission&&mission.done==null&&row.id!==mission.last)mission.done=(Date.now()-mission.t0)/1000}
   drawBoard();
 }
 function drawBoard(){
@@ -274,7 +274,13 @@ function drawBoard(){
   $('feed').innerHTML=events.length?events.slice(0,12).map((e,i)=>`<li${i===0&&Date.now()-new Date(e.created_at).getTime()<3000?' class="n"':''}><span>${esc(name(e.device_id))}</span><span class="note">${esc(e.peak)} m/s² · ${tm(e.created_at)}</span></li>`).join(''):'<li class="note">ยังไม่มีสัญญาณ</li>';
   $('alerts').innerHTML=alerts.length?alerts.map(a=>`<li><span>⚠ ${esc(a.devices)} จาก ${esc(a.total)} เครื่อง · ${esc((a.places||[]).join(', '))}</span><span class="note">${tm(a.created_at)}</span></li>`).join(''):'<li class="note">ยังไม่เคยแจ้งเตือน</li>';
 }
-$('go').onclick=()=>{const c=$('count');let k=3;c.textContent=k;c.classList.add('on');const t=setInterval(()=>{k--;if(k>0)c.textContent=k;else if(k===0)c.textContent='เขย่า!';else{clearInterval(t);c.classList.remove('on')}},900)};
+let mission=null;
+$('go').onclick=()=>{const c=$('count');let k=3;c.textContent=k;c.classList.add('on');const t=setInterval(()=>{k--;if(k>0)c.textContent=k;else if(k===0)c.textContent='เขย่า!';else{clearInterval(t);c.classList.remove('on');startMission()}},900)};
+function startMission(){mission={t0:Date.now(),done:null,last:alerts[0]?.id||0};const tick=setInterval(()=>{if(!mission){clearInterval(tick);return}
+  const left=Math.max(0,10-(Date.now()-mission.t0)/1000);
+  if(mission.done!=null){$('mission').innerHTML=`<b style="color:var(--good)">ภารกิจสำเร็จ!</b> ทีมทำให้ Cloud ประกาศได้ใน ${mission.done.toFixed(1)} วินาที`;clearInterval(tick);setTimeout(()=>{mission=null},6000);return}
+  if(left<=0){$('mission').innerHTML='<b style="color:var(--bad)">หมดเวลา</b> · สั่นพร้อมกันไม่พอ ลองใหม่อีกครั้ง';clearInterval(tick);mission=null;return}
+  $('mission').innerHTML=`ภารกิจ: ช่วยกันเขย่าให้ Cloud ประกาศแผ่นดินไหว · เหลือ <b style="font-family:Cinzel,serif;font-size:28px">${left.toFixed(1)}</b> วินาที`},100)}
 $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
   if(!p){$('pinErr').textContent='ใส่ PIN';return}
   if($('wipe').dataset.ask!=='1'){$('wipe').dataset.ask='1';$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';return}

@@ -3,82 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tap in Time · Edge</title>
+<title>Don't Hit the Cat · Edge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-#stage{width:100%;max-width:520px;display:block;margin:0 auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;filter:drop-shadow(0 24px 30px rgba(27,42,94,.25))}
-#orb{transition:fill .08s}
-.steps{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
-.steps span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;font-family:"Cinzel",serif;letter-spacing:.06em;font-size:14px;opacity:.45}
-.steps span.on{opacity:1}
-.steps .e.on{background:var(--brass-bg);color:var(--brass)}.steps .c.on{background:var(--slate-bg);color:var(--slate)}
-.dots{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
-.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
-.dots i.d{background:var(--gold)}.dots.cl i.d{background:var(--slate)}
-.prow{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.prow .lane{height:34px;margin:3px 0}.prow .lane .car{width:40px;height:24px;top:5px}.prow .lane .tag{font-size:16px}
-@media (prefers-reduced-motion:reduce){#orb{transition:none}.lane .car{transition:none}}
+#drive{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#0B1230;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;cursor:pointer;box-shadow:0 30px 60px -30px rgba(10,20,50,.7)}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.hud span{font-family:"Cinzel",serif;letter-spacing:.06em;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hud span.on.e{background:#C9A44A;color:#1B2A5E}.hud span.on.c{background:#8FB0E6;color:#0B1230}
+#msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;color:#fff;pointer-events:none;width:88%}
+#msg b{display:block;font-family:"Cinzel","Noto Serif Thai",serif;font-size:clamp(30px,8vw,52px);line-height:1.1;text-shadow:0 3px 20px rgba(0,0,0,.6)}
+#msg span{font-family:"Noto Serif Thai",serif;font-size:clamp(15px,3.6vw,20px);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#wait{position:absolute;right:14px;top:52px;display:none;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(11,18,48,.75);color:#CFE0FF;font-size:13px}
+#wait.on{display:flex}
+#wait i{width:10px;height:10px;border-radius:50%;background:#8FB0E6;animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+#drive.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-10px,5px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
+.score{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.score i{font-style:normal;font-size:22px;opacity:.25}.score i.ok{opacity:1}.score i.bad{opacity:1;filter:grayscale(1)}
+.prow{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.cats{font-size:20px;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){#drive.shake{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero" style="grid-template-columns:1fr;margin-bottom:10px">
-    <div><p class="eyebrow">Activity A</p><h1>Tap in Time</h1></div>
-  </header>
+  <header class="hero" style="grid-template-columns:1fr;margin-bottom:10px"><div><p class="eyebrow">Activity A</p><h1>Don't Hit the Cat</h1></div></header>
   <nav class="row" style="margin-bottom:16px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">จอผล</a></nav>
   <p id="status" class="note" aria-live="polite"></p>
 
   <section id="vDevice">
     <div id="join" class="card center" style="max-width:520px;margin:0 auto 18px">
-      <h2>ชื่อของคุณ</h2>
+      <h2>ชื่อคนขับ</h2>
       <div class="field" style="margin:14px 0"><input id="nick" maxlength="20" placeholder="ก้อง" aria-label="ชื่อเล่น" style="text-align:center;font-size:20px"></div>
       <label class="row note" style="gap:10px;margin-bottom:16px;justify-content:center;flex-wrap:nowrap;text-align:left"><input id="ok" type="checkbox">ยินยอมให้ใช้ชื่อเล่นและผลเกมในคลาส แล้วลบทิ้งหลังเลิกคลาส</label>
-      <button class="main" id="joinBtn">เริ่มเกม</button>
+      <button class="main" id="joinBtn">ขึ้นรถ</button>
       <p id="joinErr" class="err"></p>
     </div>
 
-    <div id="play" class="card hide" style="max-width:620px;margin:0 auto 18px">
-      <div class="steps"><span class="e on"><span class="num">1</span>EDGE</span><span class="c"><span class="num">2</span>CLOUD</span></div>
-      <svg id="stage" viewBox="0 0 400 300" role="button" aria-label="แตะเมื่อวงกลมเปลี่ยนเป็นสีทอง" tabindex="0">
-        <g id="cloudIco" opacity="0"><path d="M318 74h46a14 14 0 0 0 0-28 19 19 0 0 0-36-4 15 15 0 0 0-10 32z" fill="#fff" stroke="#9BB4DE" stroke-width="2"/><text x="341" y="94" text-anchor="middle" font-family="Cinzel,serif" font-size="11" fill="#2F55A0">SINGAPORE</text></g>
-        <path id="wire" d="M240 120 Q300 60 330 70" fill="none" stroke="#2F55A0" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
-        <circle cx="160" cy="150" r="132" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".7"/>
-        <circle id="orb" cx="160" cy="150" r="120" fill="var(--tea)"/>
-        <g id="burst" opacity="0"><circle cx="160" cy="150" r="120" fill="none" stroke="var(--gold)" stroke-width="6"/></g>
-        <text id="orbTxt" x="160" y="160" text-anchor="middle" fill="#FFFFFF" font-size="26" font-family="Noto Serif Thai,serif">แตะ</text>
-        <circle id="packet" r="7" fill="#C9A44A" opacity="0"/>
-      </svg>
-      <div class="lane" aria-hidden="true"><div class="stopline"></div><svg class="car" id="car" viewBox="0 0 52 32" style="left:0"></svg></div>
-      <div class="dots" id="dots"></div>
+    <div id="play" class="hide">
+      <div id="drive" role="button" tabindex="0" aria-label="แตะเพื่อเบรก">
+        <canvas id="cv"></canvas>
+        <div class="hud"><span id="hE" class="e on">EDGE</span><span id="hC" class="c">CLOUD</span></div>
+        <div id="wait"><i></i>รอคำสั่งเบรกจาก Cloud…</div>
+        <div id="msg"><b>แตะเพื่อออกรถ</b><span>แมวโผล่เมื่อไร แตะเบรกทันที</span></div>
+      </div>
+      <div class="score" id="score"></div>
     </div>
 
-    <div id="result" class="card hide" style="max-width:620px;margin:0 auto 18px">
-      <div class="duel"><div class="e"><span>EDGE</span><b id="rE">—</b></div><div class="c"><span>CLOUD</span><b id="rC">—</b></div></div>
-      <div style="margin-top:14px">
-        <div class="lane"><div class="stopline"></div><svg class="car" id="cE" viewBox="0 0 52 32"></svg><span class="tag" id="mE" style="color:var(--brass)"></span></div>
-        <div class="lane"><div class="stopline"></div><svg class="car" id="cC" viewBox="0 0 52 32"></svg><span class="tag" id="mC" style="color:var(--slate)"></span></div>
-        <p class="note center" style="margin:6px 0 0">ระยะที่รถ 60 กม./ชม. วิ่งต่อก่อนเริ่มเบรก</p>
+    <div id="result" class="card hide" style="max-width:560px;margin:18px auto">
+      <div class="duel">
+        <div class="e"><span>EDGE</span><b id="rE">—</b><p class="note" id="rE2" style="margin:4px 0 0"></p></div>
+        <div class="c"><span>CLOUD</span><b id="rC">—</b><p class="note" id="rC2" style="margin:4px 0 0"></p></div>
       </div>
-      <p class="center" style="margin-top:16px"><button class="main" id="again">เล่นอีกครั้ง</button></p>
+      <p class="lesson" id="rWhy"></p>
+      <p class="center" style="margin-top:16px"><button class="main" id="again">ขับอีกรอบ</button></p>
     </div>
   </section>
 
   <section id="vBoard" class="hide">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <div class="duel" style="flex:1 1 420px"><div class="e"><span>EDGE</span><b id="hE">—</b></div><div class="c"><span>CLOUD</span><b id="hC">—</b></div></div>
+        <div class="duel" style="flex:1 1 420px">
+          <div class="e"><span>EDGE · แมวรอด</span><b id="bE">—</b><p class="note" id="bE2" style="margin:4px 0 0"></p></div>
+          <div class="c"><span>CLOUD · แมวรอด</span><b id="bC">—</b><p class="note" id="bC2" style="margin:4px 0 0"></p></div>
+        </div>
         <div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div>
       </div>
-      <div style="margin-top:16px">
-        <div class="lane"><div class="stopline"></div><svg class="car" id="bE" viewBox="0 0 52 32"></svg><span class="tag" id="bmE" style="color:var(--brass)"></span></div>
-        <div class="lane"><div class="stopline"></div><svg class="car" id="bC" viewBox="0 0 52 32"></svg><span class="tag" id="bmC" style="color:var(--slate)"></span></div>
-      </div>
     </div>
-    <div class="card"><div class="row" style="justify-content:space-between"><h2>ผู้เล่น <span id="cnt" class="note"></span></h2></div><div id="list" style="margin-top:8px"></div></div>
+    <div class="card"><h2>คนขับ <span id="cnt" class="note"></span></h2><div id="list" style="margin-top:8px"></div></div>
     <details class="card"><summary class="note" style="cursor:pointer">ผู้นำเสนอ</summary>
       <div class="row" style="margin-top:10px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูล</button></div><span id="pinErr" class="err"></span>
+      <p class="note" style="margin:8px 0 0">รถ 100 กม./ชม. เบรกหน่วง 9 ม./วินาที² · รอบ Cloud แมวโผล่ที่ระยะเบรกของคนขับคนนั้นในรอบ Edge บวก 3 เมตร</p>
     </details>
   </section>
 </div>
@@ -90,14 +89,10 @@ const sb=window.supabase?supabase.createClient('https://asxzljiumakkhyarwluo.sup
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ms=v=>v==null?'—':Math.round(v)+' ms';
-const meters=v=>(v*16.67/1000).toFixed(1)+' ม.';
-const CAR=c=>`<rect x="4" y="10" width="44" height="14" rx="6" fill="${c}"/><path d="M14 10l6-7h12l7 7z" fill="${c}"/><rect x="21" y="5" width="10" height="5" rx="1" fill="#fff" opacity=".7"/><circle cx="14" cy="25" r="5" fill="#1B2A5E"/><circle cx="38" cy="25" r="5" fill="#1B2A5E"/><circle cx="14" cy="25" r="2" fill="#E8D7A6"/><circle cx="38" cy="25" r="2" fill="#E8D7A6"/>`;
-const GOLD='#C9A44A',BLUE='#2F55A0';
-document.querySelectorAll('svg.car').forEach(s=>s.innerHTML=CAR(s.id==='cC'||s.id==='bC'?BLUE:GOLD));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'err':'note'};
 let uid=store.get('tea-a-id'),me=null,boardOn=false;
-function place(car,v,max){const lane=car.parentElement,w=lane.clientWidth-150;car.style.left=(v==null?0:Math.min(1,v/max)*w)+'px'}
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
 
 function route(){
   const b=location.hash==='#board';
@@ -119,78 +114,145 @@ $('joinBtn').onclick=async()=>{
 };
 async function resume(){if(!uid||!sb)return;const {data}=await sb.from('edge_players').select('*').eq('id',uid).maybeSingle();if(data){me=data;startGame()}}
 
-const MAXMS=900;
-let g={phase:'edge',state:'idle',times:[],res:{},t0:0,timer:0,raf:0};
-function orb(fill,txt){$('orb').setAttribute('fill',fill);$('orbTxt').textContent=txt}
-function dots(){$('dots').className='dots'+(g.phase==='cloud'?' cl':'');$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<g.times.length?'d':''}"></i>`).join('')}
-function setPhase(p){
-  g.phase=p;g.times=[];g.state='idle';dots();const c=p==='cloud';
-  document.querySelector('.steps .e').classList.toggle('on',!c);document.querySelector('.steps .c').classList.toggle('on',c);
-  $('cloudIco').setAttribute('opacity',c?1:0);$('wire').setAttribute('opacity',c?.8:0);
-  $('car').innerHTML=CAR(c?BLUE:GOLD);place($('car'),0,MAXMS);orb('var(--tea)','แตะ');
+/* ---------- physics ---------- */
+const V0=100/3.6,DEC=9,BUMPER=1.5,ROUNDS=3,EDGE_D=62;
+const G={mode:'edge',round:0,state:'idle',v:V0,catZ:null,catOn:false,appearAt:0,tapAt:0,brakeAt:null,travel:0,res:{edge:[],cloud:[]},rtts:[],timer:0,crashT:0,catFly:0,last:0,flash:0};
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){DPR=devicePixelRatio||1;W=cv.width=cv.clientWidth*DPR;H=cv.height=cv.clientHeight*DPR}
+addEventListener('resize',size);
+function msg(t,s){$('msg').innerHTML=t?`<b>${esc(t)}</b><span>${esc(s||'')}</span>`:''}
+function dots(){const r=G.res;$('score').innerHTML=['edge','cloud'].map(m=>Array.from({length:ROUNDS},(_,i)=>{const x=r[m][i];return `<i class="${x?(x.safe?'ok':'bad'):''}" title="${m}">${x?(x.safe?'🐈':'💥'):(m==='edge'?'○':'◌')}</i>`}).join('')).join('<i style="opacity:.3">|</i>')}
+
+function startGame(){$('join').classList.add('hide');$('result').classList.add('hide');$('play').classList.remove('hide');
+  G.mode='edge';G.res={edge:[],cloud:[]};G.rtts=[];setMode();dots();G.state='idle';G.v=0;msg('แตะเพื่อออกรถ','แมวโผล่เมื่อไร แตะเบรกทันที');size();if(!G.raf)G.raf=requestAnimationFrame(frame)}
+function setMode(){$('hE').classList.toggle('on',G.mode==='edge');$('hC').classList.toggle('on',G.mode==='cloud')}
+function catDist(){if(G.mode==='edge')return EDGE_D;const rt=med(G.res.edge.map(x=>x.react))||400;const d=V0*rt/1000+V0*V0/(2*DEC)+BUMPER+3;return Math.max(48,Math.min(75,d))}
+function startRound(){
+  G.state='drive';G.v=V0;G.catOn=false;G.catZ=null;G.brakeAt=null;G.tapAt=0;G.catFly=0;G.flash=0;msg('');$('wait').classList.remove('on');
+  clearTimeout(G.timer);G.timer=setTimeout(()=>{if(G.state!=='drive')return;G.catOn=true;G.catZ=catDist();G.appearAt=performance.now();G.state='cat'},1600+Math.random()*2200);
 }
-function startGame(){$('join').classList.add('hide');$('result').classList.add('hide');$('play').classList.remove('hide');setPhase('edge')}
-function drive(){const v=performance.now()-g.t0;place($('car'),v,MAXMS);if(g.state==='go'||g.state==='busy')g.raf=requestAnimationFrame(drive)}
-function packetLoop(start){
-  const p=$('packet'),a=[240,120],b=[330,70];
-  const step=()=>{if(g.state!=='busy'){p.setAttribute('opacity',0);return}
-    const t=((performance.now()-start)%500)/500,k=t<.5?t*2:2-t*2;
-    p.setAttribute('cx',a[0]+(b[0]-a[0])*k);p.setAttribute('cy',a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*30);p.setAttribute('opacity',1);requestAnimationFrame(step)};
-  step();
-}
-function burst(){const b=$('burst');b.style.transformOrigin='160px 150px';b.setAttribute('opacity',1);const an=b.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:0}],{duration:420,easing:'ease-out'});an.onfinish=()=>b.setAttribute('opacity',0)}
-function arm(){g.state='wait';orb('var(--tea)','…');place($('car'),0,MAXMS);g.timer=setTimeout(()=>{g.state='go';g.t0=performance.now();orb('var(--milk)','แตะ!');drive()},1200+Math.random()*2400)}
 async function tap(){
-  if(g.state==='busy'||g.state==='stop')return;
-  if(g.state==='idle'||g.state==='early'){arm();return}
-  if(g.state==='wait'){clearTimeout(g.timer);g.state='early';orb('var(--bad)','เร็วไป');return}
-  if(g.state==='go'){
-    const local=performance.now()-g.t0;let total=local;
-    if(g.phase==='cloud'){g.state='busy';orb('var(--slate)','ส่ง…');packetLoop(performance.now());const t=performance.now();try{await sb.rpc('ping')}catch(e){}total=local+(performance.now()-t)}
-    g.state='stop';cancelAnimationFrame(g.raf);place($('car'),total,MAXMS);burst();
-    g.times.push(total);dots();orb('var(--tea)',Math.round(total)+' ms');
-    if(g.times.length<5){setTimeout(()=>{if(g.state==='stop')g.state='idle'},350);return}
-    const s=[...g.times].sort((x,y)=>x-y);g.res[g.phase]={med:Math.round(s[2]),at:Date.now()};
-    if(g.phase==='edge')setTimeout(()=>setPhase('cloud'),900);else setTimeout(finish,700);
-  }
+  if(G.state==='idle'||G.state==='between'){if(G.state==='between'&&G.mode==='edge'&&G.res.edge.length>=ROUNDS){G.mode='cloud';setMode()}startRound();return}
+  if(G.state==='drive'){clearTimeout(G.timer);G.state='between';G.v=0;msg('ยังไม่มีแมว!','อย่าเพิ่งเบรก · แตะเพื่อเริ่มใหม่');return}
+  if(G.state!=='cat'||G.tapAt)return;
+  G.tapAt=performance.now();
+  if(G.mode==='edge'){G.brakeAt=G.tapAt}
+  else{$('wait').classList.add('on');const t=performance.now();try{await sb.rpc('ping')}catch(e){}const rtt=performance.now()-t;G.rtts.push(rtt);G.brakeAt=performance.now();$('wait').classList.remove('on')}
+}
+function endRound(safe,gap){
+  if(G.state==='end')return;G.state='end';$('wait').classList.remove('on');
+  const react=G.tapAt?G.tapAt-G.appearAt:null,total=G.brakeAt&&G.tapAt?G.brakeAt-G.appearAt:null;
+  G.res[G.mode].push({safe,gap,react,total});dots();
+  if(safe)msg('หยุดทัน!',`เหลือระยะ ${gap.toFixed(1)} ม. · แมวปลอดภัย`);
+  else{msg('ชนแมว!',G.tapAt?(G.mode==='cloud'?'คำสั่งเบรกจาก Cloud มาไม่ทัน':'เบรกช้าไปนิด'):'ไม่ได้เบรกเลย');$('drive').classList.remove('shake');void $('drive').offsetWidth;$('drive').classList.add('shake');G.flash=1;G.catFly=performance.now()}
+  setTimeout(()=>{
+    if(G.mode==='edge'&&G.res.edge.length<ROUNDS||G.mode==='cloud'&&G.res.cloud.length<ROUNDS){G.state='between';msg(safe?'หยุดทัน!':'ชนแมว!','แตะเพื่อไปต่อ')}
+    else if(G.mode==='edge'){G.state='between';msg('รอบ CLOUD','ทุกการเบรก ต้องรอคำสั่งจากเซิร์ฟเวอร์ที่สิงคโปร์ · แตะเพื่อเริ่ม')}
+    else finish();
+  },1500);
 }
 async function finish(){
-  const e=g.res.edge.med,c=g.res.cloud.med,max=Math.max(MAXMS,c*1.1);
+  const E=G.res.edge,C=G.res.cloud,eS=E.filter(x=>x.safe).length,cS=C.filter(x=>x.safe).length;
+  const eM=med(E.map(x=>x.react).filter(v=>v!=null)),cM=med(C.map(x=>x.total).filter(v=>v!=null)),rt=med(G.rtts);
   $('play').classList.add('hide');$('result').classList.remove('hide');
-  $('rE').textContent=ms(e);$('rC').textContent=ms(c);$('mE').textContent=meters(e);$('mC').textContent=meters(c);
-  place($('cE'),0,max);place($('cC'),0,max);setTimeout(()=>{place($('cE'),e,max);place($('cC'),c,max)},120);
-  const {error}=await sb.from('edge_players').update({edge:g.res.edge,cloud:g.res.cloud,updated_at:new Date().toISOString()}).eq('id',uid);
+  $('rE').textContent=`🐈 ${eS}/${ROUNDS}`;$('rC').textContent=`🐈 ${cS}/${ROUNDS}`;
+  $('rE2').textContent=`เบรกหลังเห็นแมว ${ms(eM)}`;$('rC2').textContent=`เบรกจริงหลังเห็นแมว ${ms(cM)}`;
+  $('rWhy').textContent=rt!=null?`มือคุณเร็วเท่าเดิม แต่รอบ Cloud ต้องรอคำสั่งวิ่งไปกลับสิงคโปร์อีก ${Math.round(rt)} ms ที่ 100 กม./ชม. รถวิ่งเพิ่มอีก ${(V0*rt/1000).toFixed(1)} เมตรก่อนเริ่มเบรก`:'';
+  const {error}=await sb.from('edge_players').update({edge:{med:eM,saved:eS,total:ROUNDS},cloud:{med:cM,saved:cS,total:ROUNDS,rtt:rt},updated_at:new Date().toISOString()}).eq('id',uid);
   if(error)setStatus('ส่งผลไม่สำเร็จ',true);
 }
-$('stage').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
-$('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
+$('drive').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+$('drive').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
 $('again').onclick=startGame;
 
+/* ---------- drawing (driver's view) ---------- */
+function frame(t){
+  G.raf=requestAnimationFrame(frame);if(!W)size();
+  const dt=Math.min(.05,(t-(G.last||t))/1000);G.last=t;
+  if(G.state==='drive'||G.state==='cat'){
+    if(G.brakeAt&&performance.now()>=G.brakeAt)G.v=Math.max(0,G.v-DEC*dt);
+    G.travel+=G.v*dt;
+    if(G.catOn){G.catZ-=G.v*dt;
+      if(G.catZ<=BUMPER){endRound(false,0)}
+      else if(G.v===0){endRound(true,G.catZ-BUMPER)}
+      else if(!G.tapAt&&performance.now()-G.appearAt>4000){G.catZ=BUMPER;endRound(false,0)}}
+  }
+  draw();
+}
+const photo=new Image();photo.src='road.jpg';
+const PH_ROAD=.965,PH_VX=.54;
+function draw(){
+  const iw=photo.naturalWidth||1400,ih=photo.naturalHeight||1050;
+  const sc=Math.max(W/iw,(H*.62)/(ih*PH_ROAD)),hz=ih*PH_ROAD*sc,vx=W/2;
+  const zN=3,K=(H-hz)*zN,camH=1.2,y=z=>hz+K/z,s=z=>(K/z)/camH;
+  cx.fillStyle='#9FB3B8';cx.fillRect(0,0,W,H);
+  if(photo.complete&&photo.naturalWidth){const zf=1.015+.015*Math.sin(G.travel/25),dw=iw*sc*zf,dh=ih*sc*zf,ox=vx-iw*PH_VX*sc*zf,oy=hz-ih*PH_ROAD*sc*zf;cx.drawImage(photo,ox,oy,dw,dh)}
+  const gr=cx.createLinearGradient(0,hz,0,H);gr.addColorStop(0,'#86A266');gr.addColorStop(1,'#4F7A3A');cx.fillStyle=gr;cx.fillRect(0,hz,W,H-hz);
+  const zF=300;
+  const rd=cx.createLinearGradient(0,hz,0,H);rd.addColorStop(0,'#8C8F94');rd.addColorStop(1,'#55585E');cx.fillStyle=rd;
+  cx.beginPath();cx.moveTo(vx-3.6*s(zF),y(zF));cx.lineTo(vx+3.6*s(zF),y(zF));cx.lineTo(vx+3.6*s(zN),H);cx.lineTo(vx-3.6*s(zN),H);cx.fill();
+  cx.strokeStyle='#E7C24A';cx.lineWidth=Math.max(1,3*DPR);cx.beginPath();cx.moveTo(vx+3.3*s(zF),y(zF));cx.lineTo(vx+3.3*s(zN),H);cx.stroke();
+  cx.strokeStyle='#F1EFE8';cx.beginPath();cx.moveTo(vx-3.3*s(zF),y(zF));cx.lineTo(vx-3.3*s(zN),H);cx.stroke();
+  cx.fillStyle='#F3F1EA';const off=G.travel%9;
+  for(let z=9-off;z<200;z+=9){const z2=z+3.5;if(z<zN)continue;cx.beginPath();cx.moveTo(vx-.08*s(z),y(z));cx.lineTo(vx+.08*s(z),y(z));cx.lineTo(vx+.08*s(z2),y(z2));cx.lineTo(vx-.08*s(z2),y(z2));cx.fill()}
+  const seam=cx.createLinearGradient(0,hz-6*DPR,0,hz+10*DPR);seam.addColorStop(0,'rgba(134,162,102,0)');seam.addColorStop(1,'rgba(134,162,102,.0)');
+  const poff=G.travel%25;
+  for(let z=25-poff;z<160;z+=25){if(z<zN)continue;for(const sd of[-1,1]){const px=vx+sd*5.5*s(z),ph=.9*s(z),pw=Math.max(1,.15*s(z));cx.fillStyle='#F2F0EA';cx.fillRect(px-pw/2,y(z)-ph,pw,ph);cx.fillStyle='#D9534F';cx.fillRect(px-pw/2,y(z)-ph,pw,ph*.25)}}
+  if(G.catOn&&G.catZ>0){
+    let cz=Math.max(G.catZ,zN),fx=0,fy=0,rot=0;
+    if(G.catFly){const k=Math.min(1,(performance.now()-G.catFly)/700);fx=k*W*.5;fy=-k*H*.4;rot=k*6}
+    drawCat(vx+.4*s(cz)+fx,y(cz)+fy,s(cz)*.55,rot,G.state==='end'&&!G.catFly);
+  }
+  const braking=G.brakeAt&&performance.now()>=G.brakeAt&&G.v>0;
+  if(braking){cx.fillStyle='rgba(217,83,79,.10)';cx.fillRect(0,0,W,H)}
+  if(G.flash>0){cx.fillStyle=`rgba(217,83,79,${G.flash*.45})`;cx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-.02)}
+  if(G.catFly){cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2*DPR;cx.beginPath();const ox=W*.5,oy=H*.45;for(let i=0;i<9;i++){const a=i/9*6.28+.3;cx.moveTo(ox,oy);let px=ox,py=oy;for(let j=1;j<4;j++){px+=Math.cos(a+j*.4)*W*.07;py+=Math.sin(a+j*.3)*W*.07;cx.lineTo(px,py)}}cx.stroke()}
+  const bh=H*.085,by=H-bh-12*DPR,bw=W-24*DPR,bx=12*DPR,kmh=G.v*3.6;
+  cx.fillStyle='rgba(11,18,48,.55)';cx.beginPath();cx.roundRect(bx,by,bw,bh,14*DPR);cx.fill();
+  cx.textAlign='left';cx.fillStyle='#F3E8C8';cx.font=`600 ${Math.round(bh*.55)}px Cinzel,serif`;cx.fillText(Math.round(kmh),bx+16*DPR,by+bh*.7);
+  const tw=cx.measureText(String(Math.round(kmh))).width;cx.font=`${Math.round(bh*.26)}px Noto Sans Thai,sans-serif`;cx.fillText('กม./ชม.',bx+22*DPR+tw,by+bh*.66);
+  cx.textAlign='right';cx.fillStyle=braking?'#FF6B66':'rgba(255,255,255,.45)';cx.font=`600 ${Math.round(bh*.34)}px Noto Sans Thai,sans-serif`;cx.fillText(braking?'● กำลังเบรก':'○ เบรก',bx+bw-16*DPR,by+bh*.64);
+  cx.textAlign='center';
+}
+function drawCat(x,yb,sc,rot,happy){
+  cx.save();cx.translate(x,yb);cx.rotate(rot);const u=sc;
+  cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(0,0,u*.42,u*.08,0,0,6.28);cx.fill();
+  cx.strokeStyle='#E08A2E';cx.lineWidth=u*.09;cx.lineCap='round';cx.beginPath();cx.moveTo(u*.25,-u*.12);cx.quadraticCurveTo(u*.6,-u*.25,u*.45,-u*.62);cx.stroke();
+  cx.fillStyle='#F2A541';cx.beginPath();cx.ellipse(0,-u*.32,u*.32,u*.34,0,0,6.28);cx.fill();
+  cx.fillStyle='#FBE3BE';cx.beginPath();cx.ellipse(0,-u*.25,u*.17,u*.22,0,0,6.28);cx.fill();
+  cx.fillStyle='#F2A541';cx.beginPath();cx.arc(0,-u*.78,u*.27,0,6.28);cx.fill();
+  cx.beginPath();cx.moveTo(-u*.25,-u*.9);cx.lineTo(-u*.2,-u*1.12);cx.lineTo(-u*.06,-u*.98);cx.fill();cx.beginPath();cx.moveTo(u*.25,-u*.9);cx.lineTo(u*.2,-u*1.12);cx.lineTo(u*.06,-u*.98);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(-u*.1,-u*.8,u*.07,0,6.28);cx.arc(u*.1,-u*.8,u*.07,0,6.28);cx.fill();
+  cx.fillStyle='#1B2A5E';cx.beginPath();cx.arc(-u*.1,-u*.79,u*.04,0,6.28);cx.arc(u*.1,-u*.79,u*.04,0,6.28);cx.fill();
+  cx.fillStyle='#E06A7A';cx.beginPath();cx.arc(0,-u*.7,u*.025,0,6.28);cx.fill();
+  if(happy){cx.strokeStyle='#1B2A5E';cx.lineWidth=u*.02;cx.beginPath();cx.arc(-u*.03,-u*.67,u*.03,0,Math.PI);cx.arc(u*.03,-u*.67,u*.03,0,Math.PI);cx.stroke()}
+  cx.restore();
+}
+
+/* ---------- board ---------- */
 let players=[];
 async function startBoard(){
   if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:140,height:140,colorDark:'#1B2A5E',colorLight:'#ffffff'});
-  const {data}=await sb.from('edge_players').select('*');players=data||[];draw();
+  const {data}=await sb.from('edge_players').select('*');players=data||[];draw2();
   sb.channel('a-board').on('postgres_changes',{event:'*',schema:'public',table:'edge_players'},p=>{
     if(p.eventType==='DELETE')players=players.filter(x=>x.id!==p.old.id);
-    else{const i=players.findIndex(x=>x.id===p.new.id);if(i<0)players.push(p.new);else players[i]=p.new}draw()}).subscribe();
-  window.addEventListener('resize',draw);
+    else{const i=players.findIndex(x=>x.id===p.new.id);if(i<0)players.push(p.new);else players[i]=p.new}draw2()}).subscribe();
 }
-function draw(){
-  const done=players.filter(p=>p.edge&&p.cloud);$('cnt').textContent=players.length?`· ${players.length}`:'';
-  const ae=done.length?done.reduce((a,p)=>a+p.edge.med,0)/done.length:null,ac=done.length?done.reduce((a,p)=>a+p.cloud.med,0)/done.length:null;
-  const max=Math.max(MAXMS,...done.map(p=>p.cloud.med*1.1));
-  $('hE').textContent=ms(ae);$('hC').textContent=ms(ac);$('bmE').textContent=ae?meters(ae):'';$('bmC').textContent=ac?meters(ac):'';
-  place($('bE'),ae,max);place($('bC'),ac,max);
-  $('list').innerHTML=players.length?players.map(p=>`<div class="prow"><b style="font-weight:500">${esc(p.name)}</b><div>
-    <div class="lane"><div class="stopline"></div><svg class="car" data-v="${esc(p.edge?.med??'')}" viewBox="0 0 52 32">${CAR(GOLD)}</svg><span class="tag" style="color:var(--brass)">${ms(p.edge?.med)}</span></div>
-    <div class="lane"><div class="stopline"></div><svg class="car" data-v="${esc(p.cloud?.med??'')}" viewBox="0 0 52 32">${CAR(BLUE)}</svg><span class="tag" style="color:var(--slate)">${ms(p.cloud?.med)}</span></div></div></div>`).join(''):'<p class="note">สแกน QR เพื่อเข้าร่วม</p>';
-  $('list').querySelectorAll('svg.car').forEach(c=>place(c,c.dataset.v?+c.dataset.v:null,max));
+function draw2(){
+  const done=players.filter(p=>p.edge?.saved!=null&&p.cloud?.saved!=null);$('cnt').textContent=players.length?`· ${players.length}`:'';
+  const sum=(k,f)=>done.reduce((a,p)=>a+(p[k][f]||0),0);
+  if(done.length){$('bE').textContent=`🐈 ${sum('edge','saved')}/${sum('edge','total')}`;$('bC').textContent=`🐈 ${sum('cloud','saved')}/${sum('cloud','total')}`;
+    const rt=med(done.map(p=>p.cloud.rtt).filter(v=>v!=null));$('bE2').textContent='เบรกทันทีที่แตะ';$('bC2').textContent=rt!=null?`ต้องรอ Cloud เพิ่ม ~${Math.round(rt)} ms`:''}
+  else{$('bE').textContent='—';$('bC').textContent='—';$('bE2').textContent=players.length?'รอคนขับเล่นจบ':'สแกน QR เพื่อเข้าร่วม';$('bC2').textContent=''}
+  const cats=(x)=>x?.saved!=null?'🐈'.repeat(x.saved)+'💥'.repeat((x.total||0)-x.saved):'—';
+  const rank=[...players].sort((a,b)=>((b.edge?.saved??-1)+(b.cloud?.saved??-1))-((a.edge?.saved??-1)+(a.cloud?.saved??-1))||(a.edge?.med??9e9)-(b.edge?.med??9e9));
+  $('list').innerHTML=players.length?`<div class="prow note" style="border-top:0"><span></span><span>EDGE</span><span>CLOUD</span></div>`+rank.map((p,i)=>`<div class="prow"><b style="font-weight:500">${i===0&&p.edge?.saved!=null?'👑 ':(i+1)+'. '}${esc(p.name)}</b><span><span class="cats">${cats(p.edge)}</span><br><span class="note">${ms(p.edge?.med)}</span></span><span><span class="cats">${cats(p.cloud)}</span><br><span class="note">${ms(p.cloud?.med)}</span></span></div>`).join(''):'<p class="note">สแกน QR เพื่อเข้าร่วม</p>';
 }
 $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
   if(!p){$('pinErr').textContent='ใส่ PIN';return}
   if($('wipe').dataset.ask!=='1'){$('wipe').dataset.ask='1';$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';return}
   $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูล';
-  const {data}=await sb.rpc('wipe_all',{p});if(data){players=[];draw();setStatus('ลบแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
+  const {data}=await sb.rpc('wipe_all',{p});if(data){players=[];draw2();setStatus('ลบแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
 
 if(!sb)setStatus('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
 else sb.rpc('ping').then(({error})=>{if(error)setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true)});
