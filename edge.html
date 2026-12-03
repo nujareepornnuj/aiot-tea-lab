@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>กิจกรรม A · แตะให้ทัน (Edge)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 .cupbox{display:grid;place-items:center;padding:8px 0}
 #cup{width:min(78vw,300px);height:min(78vw,300px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 #tea{transition:fill .08s}
+#cup{filter:drop-shadow(0 24px 30px rgba(27,42,94,.28))}
 .rounds{display:flex;gap:8px;justify-content:center;margin:10px 0}
 .rounds span{width:50px;text-align:center;font-size:13px;padding:4px 0;border-radius:8px;background:var(--bg);color:var(--ink2);font-variant-numeric:tabular-nums}
 .step{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:6px;flex-wrap:wrap}
@@ -22,8 +23,20 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div><h1>กิจกรรม A · แตะให้ทัน</h1><p class="sub">งานที่ต้องตอบสนองทันที ควรให้ AI ทำงานที่ไหน · <span class="pill edge">คำตอบ: Edge</span></p></div>
+  <header class="hero">
+    <div><p class="eyebrow">Activity A · Edge</p>
+      <h1>Tap in Time<small>กิจกรรม A · แตะให้ทัน</small></h1>
+      <p class="lead">งานที่ต้องตอบสนองทันที เช่น รถเบรกฉุกเฉิน ควรให้ AI ทำงานที่ไหน · <span class="pill edge">คำตอบ: Edge</span></p></div>
+    <svg class="art ripple" viewBox="0 0 200 200" aria-hidden="true">
+  <defs><radialGradient id="orbA" cx="38%" cy="32%"><stop offset="0" stop-color="#3A4F93"/><stop offset="1" stop-color="#1B2A5E"/></radialGradient></defs>
+  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
+  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
+  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
+  <circle cx="100" cy="100" r="44" fill="url(#orbA)"/>
+  <circle cx="100" cy="100" r="44" fill="none" stroke="#E8D7A6" stroke-width="3"/>
+  <ellipse cx="86" cy="84" rx="14" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 86 84)"/>
+  <text x="100" y="108" text-anchor="middle" font-family="Cinzel,serif" font-size="22" fill="#F3E8C8">EDGE</text>
+</svg>
   </header>
   <nav class="row" style="margin-bottom:14px;gap:8px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">ไปหน้า Dashboard</a></nav>
   <p id="status" class="note" aria-live="polite">กำลังเชื่อมต่อ…</p>
@@ -45,7 +58,8 @@
       <div class="cupbox">
         <svg id="cup" viewBox="0 0 300 300" role="button" aria-label="วงกลม แตะเพื่อเล่น" tabindex="0">
           <circle cx="150" cy="150" r="146" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
-          <circle id="tea" cx="150" cy="150" r="126" fill="var(--tea)"/>
+          <circle cx="150" cy="150" r="136" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".7"/>
+          <circle id="tea" cx="150" cy="150" r="124" fill="var(--tea)"/>
           <text id="cupTxt" x="150" y="160" text-anchor="middle" fill="#FFFFFF" font-size="24" font-family="Noto Serif Thai,serif">แตะเพื่อเริ่ม</text>
         </svg>
       </div>

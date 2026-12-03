@@ -5,27 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIoT Lab · Edge vs Cloud</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div><h1>AIoT Lab</h1><p class="sub">Deployment Strategy: Edge vs. Cloud Trade-offs · ทดลองจริงด้วยมือถือของทุกคน</p></div>
+  <header class="hero">
+    <div><p class="eyebrow">Edge vs. Cloud — one device at a time</p>
+      <h1>AIoT Lab<small>Deployment Strategy</small></h1>
+      <p class="lead">AI ควรคิดบนตัวอุปกรณ์ หรือส่งไปคิดบนเซิร์ฟเวอร์ ลองตัดสินด้วยมือถือของทุกคนในห้อง ผ่าน 2 กิจกรรมที่ให้คำตอบตรงข้ามกัน</p></div>
+    <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+  <g class="drift"><path d="M52 78h70a20 20 0 0 0 0-40 28 28 0 0 0-53-6 22 22 0 0 0-17 46z" fill="#FFFFFF" stroke="#9BB4DE" stroke-width="2"/></g>
+  <g class="drift b" opacity=".85"><path d="M118 104h46a14 14 0 0 0 0-28 19 19 0 0 0-36-4 15 15 0 0 0-10 32z" fill="#EEF3FB" stroke="#9BB4DE" stroke-width="2"/></g>
+  <g fill="none" stroke="#2F55A0" stroke-width="1.6" class="dash"><path d="M30 170L90 70"/><path d="M70 182L92 72"/><path d="M110 176L96 72"/><path d="M150 168L100 72"/><path d="M182 150L104 70"/></g>
+  <g fill="#1B2A5E" stroke="#E8D7A6" stroke-width="2"><circle cx="30" cy="170" r="7"/><circle cx="70" cy="182" r="7"/><circle cx="110" cy="176" r="7"/><circle cx="150" cy="168" r="7"/><circle cx="182" cy="150" r="7"/></g>
+  <text x="88" y="64" text-anchor="middle" font-family="Cinzel,serif" font-size="18" fill="#1B2A5E">CLOUD</text>
+  <circle class="blink" cx="104" cy="70" r="4" fill="#C9A44A"/>
+</svg>
   </header>
-  <div class="card">
-    <p style="margin:0">AI จะทำงาน<b style="font-weight:500">บนตัวอุปกรณ์ (Edge)</b> หรือ<b style="font-weight:500">ส่งไปเซิร์ฟเวอร์ (Cloud)</b> ดี คำตอบขึ้นกับงาน เราจะเทียบด้วย 3 เกณฑ์ คือ Latency (ต้องรอนานแค่ไหน), Bandwidth (ต้องส่งข้อมูลมากแค่ไหน) และ Power (ใครต้องใช้พลังงานคิด)</p>
+  <div class="rule"></div>
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:22px">
+    <div class="stat"><span class="lbl">Latency</span><b>ต้องรอนานแค่ไหน</b></div>
+    <div class="stat"><span class="lbl">Bandwidth</span><b>ต้องส่งข้อมูลมากแค่ไหน</b></div>
+    <div class="stat"><span class="lbl">Power</span><b>ใครต้องใช้พลังงานคิด</b></div>
   </div>
   <div class="grid2">
     <div class="card">
       <div class="row" style="gap:8px"><span class="num">A</span><span class="pill edge">Edge</span></div>
-      <h2 style="margin-top:10px">แตะให้ทัน</h2>
+      <h2 style="margin-top:12px"><span style="font-family:Cinzel,serif;letter-spacing:.03em">Tap in Time</span><br>แตะให้ทัน</h2>
       <p class="sub">เกมแตะให้ทันเมื่อวงกลมเปลี่ยนสี เหมือนรถที่ต้องเบรกฉุกเฉิน เล่น 2 รอบ คือจับเวลาบนมือถือ กับจับเวลาผ่าน Cloud</p>
       <p class="row" style="margin-top:14px"><a class="btn main" href="edge.html">เข้าร่วม</a><a class="btn" href="edge.html#board">Dashboard</a></p>
     </div>
     <div class="card">
       <div class="row" style="gap:8px"><span class="num">B</span><span class="pill cloud">Cloud</span></div>
-      <h2 style="margin-top:10px">ท้องฟ้าสุราษฎร์</h2>
+      <h2 style="margin-top:12px"><span style="font-family:Cinzel,serif;letter-spacing:.03em">Surat Skies</span><br>ท้องฟ้าสุราษฎร์</h2>
       <p class="sub">ทุกคนถ่ายฟ้าตรงที่ตัวเองอยู่ Cloud รวมทุกจุดเข้ากับข้อมูลพยากรณ์ แล้วบอกว่าฝนกำลังมาตรงไหน เหมือนระบบไฟฟ้าทั้งเมือง</p>
       <p class="row" style="margin-top:14px"><a class="btn main" href="cloud.html">เข้าร่วม</a><a class="btn" href="cloud.html#board">Dashboard</a></p>
     </div>
