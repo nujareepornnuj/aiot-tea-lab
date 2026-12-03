@@ -3,114 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>กิจกรรม A · แตะให้ทัน (Edge)</title>
+<title>Tap in Time · Edge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-.cupbox{display:grid;place-items:center;padding:8px 0}
-#cup{width:min(78vw,300px);height:min(78vw,300px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
-#tea{transition:fill .08s}
-#cup{filter:drop-shadow(0 24px 30px rgba(27,42,94,.28))}
-.rounds{display:flex;gap:8px;justify-content:center;margin:10px 0}
-.rounds span{width:50px;text-align:center;font-size:13px;padding:4px 0;border-radius:8px;background:var(--bg);color:var(--ink2);font-variant-numeric:tabular-nums}
-.step{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:6px;flex-wrap:wrap}
-.prow{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em;gap:4px 10px;align-items:center;font-size:14px;padding:10px 0;border-top:1px solid var(--line)}
-.prow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hb{height:12px;border-radius:6px}.hb.e{background:var(--brass)}.hb.c{background:var(--slate)}
-@media (prefers-reduced-motion:reduce){#tea{transition:none}}
+#stage{width:100%;max-width:520px;display:block;margin:0 auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;filter:drop-shadow(0 24px 30px rgba(27,42,94,.25))}
+#orb{transition:fill .08s}
+.steps{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+.steps span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;font-family:"Cinzel",serif;letter-spacing:.06em;font-size:14px;opacity:.45}
+.steps span.on{opacity:1}
+.steps .e.on{background:var(--brass-bg);color:var(--brass)}.steps .c.on{background:var(--slate-bg);color:var(--slate)}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--gold)}.dots.cl i.d{background:var(--slate)}
+.prow{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow .lane{height:34px;margin:3px 0}.prow .lane .car{width:40px;height:24px;top:5px}.prow .lane .tag{font-size:16px}
+@media (prefers-reduced-motion:reduce){#orb{transition:none}.lane .car{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div><p class="eyebrow">Activity A · Edge</p>
-      <h1>Tap in Time<small>กิจกรรม A · แตะให้ทัน</small></h1>
-      <p class="lead">งานที่ต้องตอบสนองทันที เช่น รถเบรกฉุกเฉิน ควรให้ AI ทำงานที่ไหน · <span class="pill edge">คำตอบ: Edge</span></p></div>
-    <svg class="art ripple" viewBox="0 0 200 200" aria-hidden="true">
-  <defs><radialGradient id="orbA" cx="38%" cy="32%"><stop offset="0" stop-color="#3A4F93"/><stop offset="1" stop-color="#1B2A5E"/></radialGradient></defs>
-  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
-  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
-  <circle class="r" cx="100" cy="100" r="80" fill="none" stroke="#C9A44A" stroke-width="2"/>
-  <circle cx="100" cy="100" r="44" fill="url(#orbA)"/>
-  <circle cx="100" cy="100" r="44" fill="none" stroke="#E8D7A6" stroke-width="3"/>
-  <ellipse cx="86" cy="84" rx="14" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 86 84)"/>
-  <text x="100" y="108" text-anchor="middle" font-family="Cinzel,serif" font-size="22" fill="#F3E8C8">EDGE</text>
-</svg>
+  <header class="hero" style="grid-template-columns:1fr;margin-bottom:10px">
+    <div><p class="eyebrow">Activity A</p><h1>Tap in Time</h1></div>
   </header>
-  <nav class="row" style="margin-bottom:14px;gap:8px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">ไปหน้า Dashboard</a></nav>
-  <p id="status" class="note" aria-live="polite">กำลังเชื่อมต่อ…</p>
+  <nav class="row" style="margin-bottom:16px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">จอผล</a></nav>
+  <p id="status" class="note" aria-live="polite"></p>
 
   <section id="vDevice">
-    <div id="join" class="card">
-      <h2>ลงทะเบียน</h2>
-      <p class="sub">มือถือเครื่องนี้จะเป็น "สมองของรถ" ที่ต้องตัดสินใจเบรกให้ทันที</p>
-      <div class="field" style="margin-top:14px"><label class="lbl" for="nick">ชื่อเล่นหรือนามแฝง</label><input id="nick" maxlength="20" placeholder="ก้อง"></div>
-      <div class="field"><label class="lbl" for="sleep">เมื่อคืนนอนกี่ชั่วโมง: <b id="sleepOut">7</b> ชม.</label><input id="sleep" type="range" min="2" max="11" step="0.5" value="7"></div>
-      <label class="row" style="gap:10px;margin-bottom:14px;font-size:15px;flex-wrap:nowrap"><input id="ok" type="checkbox">ยินยอมส่งชื่อเล่น ชั่วโมงนอน และผลเกม เพื่อใช้ในการนำเสนอ และจะลบทั้งหมดหลังเลิกคลาส</label>
-      <button class="main" id="joinBtn">เริ่ม</button> <span id="joinErr" class="err"></span>
+    <div id="join" class="card center" style="max-width:520px;margin:0 auto 18px">
+      <h2>ชื่อของคุณ</h2>
+      <div class="field" style="margin:14px 0"><input id="nick" maxlength="20" placeholder="ก้อง" aria-label="ชื่อเล่น" style="text-align:center;font-size:20px"></div>
+      <label class="row note" style="gap:10px;margin-bottom:16px;justify-content:center;flex-wrap:nowrap;text-align:left"><input id="ok" type="checkbox">ยินยอมให้ใช้ชื่อเล่นและผลเกมในคลาส แล้วลบทิ้งหลังเลิกคลาส</label>
+      <button class="main" id="joinBtn">เริ่มเกม</button>
+      <p id="joinErr" class="err"></p>
     </div>
 
-    <div id="play" class="card hide">
-      <div class="step"><span class="num">1</span><span id="s1" class="pill edge">รอบ 1 · Edge</span><span class="num">2</span><span id="s2" class="pill" style="background:var(--bg);color:var(--ink2)">รอบ 2 · Cloud</span></div>
-      <h2 id="pTitle" style="text-align:center">รอบ 1 · มือถือจับเวลาเอง</h2>
-      <p class="sub" id="pSub" style="text-align:center">เมื่อวงกลมเปลี่ยนเป็นสีทอง ให้แตะทันที · 5 ครั้ง</p>
-      <div class="cupbox">
-        <svg id="cup" viewBox="0 0 300 300" role="button" aria-label="วงกลม แตะเพื่อเล่น" tabindex="0">
-          <circle cx="150" cy="150" r="146" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
-          <circle cx="150" cy="150" r="136" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".7"/>
-          <circle id="tea" cx="150" cy="150" r="124" fill="var(--tea)"/>
-          <text id="cupTxt" x="150" y="160" text-anchor="middle" fill="#FFFFFF" font-size="24" font-family="Noto Serif Thai,serif">แตะเพื่อเริ่ม</text>
-        </svg>
-      </div>
-      <div class="rounds" id="rounds"></div>
+    <div id="play" class="card hide" style="max-width:620px;margin:0 auto 18px">
+      <div class="steps"><span class="e on"><span class="num">1</span>EDGE</span><span class="c"><span class="num">2</span>CLOUD</span></div>
+      <svg id="stage" viewBox="0 0 400 300" role="button" aria-label="แตะเมื่อวงกลมเปลี่ยนเป็นสีทอง" tabindex="0">
+        <g id="cloudIco" opacity="0"><path d="M318 74h46a14 14 0 0 0 0-28 19 19 0 0 0-36-4 15 15 0 0 0-10 32z" fill="#fff" stroke="#9BB4DE" stroke-width="2"/><text x="341" y="94" text-anchor="middle" font-family="Cinzel,serif" font-size="11" fill="#2F55A0">SINGAPORE</text></g>
+        <path id="wire" d="M240 120 Q300 60 330 70" fill="none" stroke="#2F55A0" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
+        <circle cx="160" cy="150" r="132" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".7"/>
+        <circle id="orb" cx="160" cy="150" r="120" fill="var(--tea)"/>
+        <g id="burst" opacity="0"><circle cx="160" cy="150" r="120" fill="none" stroke="var(--gold)" stroke-width="6"/></g>
+        <text id="orbTxt" x="160" y="160" text-anchor="middle" fill="#FFFFFF" font-size="26" font-family="Noto Serif Thai,serif">แตะ</text>
+        <circle id="packet" r="7" fill="#C9A44A" opacity="0"/>
+      </svg>
+      <div class="lane" aria-hidden="true"><div class="stopline"></div><svg class="car" id="car" viewBox="0 0 52 32" style="left:0"></svg></div>
+      <div class="dots" id="dots"></div>
     </div>
 
-    <div id="result" class="card hide">
-      <h2>ผลของคุณ</h2>
-      <div class="stats" style="margin-top:12px">
-        <div class="stat"><span class="pill edge">Edge</span><b id="rE">—</b><span class="note">มือถือจับเวลาเอง</span></div>
-        <div class="stat"><span class="pill cloud">Cloud</span><b id="rC">—</b><span class="note">ส่งไปสิงคโปร์แล้วกลับ</span></div>
-        <div class="stat"><span class="lbl">Cloud ช้ากว่า</span><b id="rD">—</b></div>
-        <div class="stat"><span class="lbl">ดัชนีความตื่นตัว</span><b id="rA">—</b></div>
+    <div id="result" class="card hide" style="max-width:620px;margin:0 auto 18px">
+      <div class="duel"><div class="e"><span>EDGE</span><b id="rE">—</b></div><div class="c"><span>CLOUD</span><b id="rC">—</b></div></div>
+      <div style="margin-top:14px">
+        <div class="lane"><div class="stopline"></div><svg class="car" id="cE" viewBox="0 0 52 32"></svg><span class="tag" id="mE" style="color:var(--brass)"></span></div>
+        <div class="lane"><div class="stopline"></div><svg class="car" id="cC" viewBox="0 0 52 32"></svg><span class="tag" id="mC" style="color:var(--slate)"></span></div>
+        <p class="note center" style="margin:6px 0 0">ระยะที่รถ 60 กม./ชม. วิ่งต่อก่อนเริ่มเบรก</p>
       </div>
-      <p class="lesson" id="rCar"></p>
-      <p style="margin-top:14px"><button class="main" id="again">เล่นอีกครั้ง</button> <button id="leave">เปลี่ยนชื่อ</button></p>
+      <p class="center" style="margin-top:16px"><button class="main" id="again">เล่นอีกครั้ง</button></p>
     </div>
   </section>
 
   <section id="vBoard" class="hide">
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div style="flex:1 1 320px">
-          <p class="lbl">ผลรวมจากทุกคนในห้อง</p>
-          <p class="big" id="hDiff">—</p>
-          <p class="sub" id="hCar">รอผู้เล่นคนแรก</p>
-        </div>
-        <div class="row"><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div><p class="note" style="max-width:12em">สแกนเพื่อเข้าร่วมกิจกรรม A</p></div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="duel" style="flex:1 1 420px"><div class="e"><span>EDGE</span><b id="hE">—</b></div><div class="c"><span>CLOUD</span><b id="hC">—</b></div></div>
+        <div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="lane"><div class="stopline"></div><svg class="car" id="bE" viewBox="0 0 52 32"></svg><span class="tag" id="bmE" style="color:var(--brass)"></span></div>
+        <div class="lane"><div class="stopline"></div><svg class="car" id="bC" viewBox="0 0 52 32"></svg><span class="tag" id="bmC" style="color:var(--slate)"></span></div>
       </div>
     </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between"><h2>ผู้เล่น <span id="cnt" class="note"></span></h2><span class="note"><span class="pill edge">Edge</span> <span class="pill cloud">Cloud</span> ค่ากลางของ 5 ครั้ง</span></div>
-      <div id="list" style="margin-top:10px"><p class="note">ยังไม่มีผู้เล่น</p></div>
-    </div>
-    <div class="card">
-      <h2>ทำไมงานนี้ต้องเป็น Edge</h2>
-      <div class="stats" style="margin-top:12px">
-        <div class="stat"><span class="lbl">Latency</span><b>Edge ชนะขาด</b><span class="note">ไม่ต้องรอข้อมูลวิ่งไปกลับ</span></div>
-        <div class="stat"><span class="lbl">Bandwidth</span><b>แทบไม่ใช้</b><span class="note">ไม่ต้องส่งข้อมูลดิบออกไป</span></div>
-        <div class="stat"><span class="lbl">Power</span><b>Edge เปลืองกว่า</b><span class="note">อุปกรณ์ต้องคิดเอง</span></div>
-        <div class="stat"><span class="lbl">เน็ตหลุด</span><b>Edge ยังทำงาน</b><span class="note">Cloud หยุดทันที</span></div>
-      </div>
-      <p class="lesson">รถเบรกฉุกเฉินยอมเสียพลังงานบนตัวรถ เพื่อแลกกับการตัดสินใจทันทีและไม่พึ่งอินเทอร์เน็ต</p>
-    </div>
-    <div class="card" id="admin">
-      <h3>ผู้นำเสนอ</h3>
-      <div class="row" style="margin-top:8px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูลทั้งหมด</button></div>
-      <span id="pinErr" class="err"></span>
-    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2>ผู้เล่น <span id="cnt" class="note"></span></h2></div><div id="list" style="margin-top:8px"></div></div>
+    <details class="card"><summary class="note" style="cursor:pointer">ผู้นำเสนอ</summary>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูล</button></div><span id="pinErr" class="err"></span>
+    </details>
   </section>
-  <p class="note">ดัชนีความตื่นตัวคำนวณจากเวลาตอบสนองตามหลัก Psychomotor Vigilance Test (PVT) ร่วมกับชั่วโมงนอน ใช้เพื่อสาธิต ไม่ใช่การวินิจฉัยทางการแพทย์</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -120,105 +90,110 @@ const sb=window.supabase?supabase.createClient('https://asxzljiumakkhyarwluo.sup
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ms=v=>v==null?'—':Math.round(v)+' ms';
-const carM=d=>(d*16.67/1000).toFixed(1);
+const meters=v=>(v*16.67/1000).toFixed(1)+' ม.';
+const CAR=c=>`<rect x="4" y="10" width="44" height="14" rx="6" fill="${c}"/><path d="M14 10l6-7h12l7 7z" fill="${c}"/><rect x="21" y="5" width="10" height="5" rx="1" fill="#fff" opacity=".7"/><circle cx="14" cy="25" r="5" fill="#1B2A5E"/><circle cx="38" cy="25" r="5" fill="#1B2A5E"/><circle cx="14" cy="25" r="2" fill="#E8D7A6"/><circle cx="38" cy="25" r="2" fill="#E8D7A6"/>`;
+const GOLD='#C9A44A',BLUE='#2F55A0';
+document.querySelectorAll('svg.car').forEach(s=>s.innerHTML=CAR(s.id==='cC'||s.id==='bC'?BLUE:GOLD));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'err':'note'};
 let uid=store.get('tea-a-id'),me=null,boardOn=false;
+function place(car,v,max){const lane=car.parentElement,w=lane.clientWidth-150;car.style.left=(v==null?0:Math.min(1,v/max)*w)+'px'}
 
 function route(){
   const b=location.hash==='#board';
   $('vDevice').classList.toggle('hide',b);$('vBoard').classList.toggle('hide',!b);
-  $('swap').href=b?'#':'#board';$('swap').textContent=b?'ไปหน้าผู้เล่น':'ไปหน้า Dashboard';
+  $('swap').href=b?'#':'#board';$('swap').textContent=b?'เล่นเกม':'จอผล';
   if(b&&!boardOn){boardOn=true;startBoard()}
 }
 window.addEventListener('hashchange',route);
 
-/* device */
-$('sleep').oninput=e=>$('sleepOut').textContent=e.target.value;
 $('joinBtn').onclick=async()=>{
   const nick=$('nick').value.trim();$('joinErr').textContent='';
-  if(!nick){$('joinErr').textContent='ใส่ชื่อเล่นก่อน';return}
+  if(!nick){$('joinErr').textContent='ใส่ชื่อก่อน';return}
   if(!$('ok').checked){$('joinErr').textContent='ติ๊กยินยอมก่อน';return}
-  if(!sb){$('joinErr').textContent='เชื่อมต่อระบบไม่ได้';return}
-  uid=uid||crypto.randomUUID();me={id:uid,name:nick,sleep:+$('sleep').value};
+  if(!sb){$('joinErr').textContent='เชื่อมต่อไม่ได้';return}
+  uid=uid||crypto.randomUUID();me={id:uid,name:nick};
   const {error}=await sb.from('edge_players').upsert({...me,updated_at:new Date().toISOString()});
-  if(error){$('joinErr').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง';return}
+  if(error){$('joinErr').textContent='บันทึกไม่สำเร็จ';return}
   store.set('tea-a-id',uid);startGame();
 };
 async function resume(){if(!uid||!sb)return;const {data}=await sb.from('edge_players').select('*').eq('id',uid).maybeSingle();if(data){me=data;startGame()}}
 
-let g={phase:'edge',state:'idle',times:[],res:{},t0:0,timer:0};
-function cup(fill,txt){$('tea').setAttribute('fill',fill);$('cupTxt').textContent=txt}
-function drawRounds(){$('rounds').innerHTML=[0,1,2,3,4].map(i=>`<span>${g.times[i]!=null?Math.round(g.times[i]):'·'}</span>`).join('')}
+const MAXMS=900;
+let g={phase:'edge',state:'idle',times:[],res:{},t0:0,timer:0,raf:0};
+function orb(fill,txt){$('orb').setAttribute('fill',fill);$('orbTxt').textContent=txt}
+function dots(){$('dots').className='dots'+(g.phase==='cloud'?' cl':'');$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<g.times.length?'d':''}"></i>`).join('')}
 function setPhase(p){
-  g.phase=p;g.times=[];g.state='idle';drawRounds();const e=p==='edge';
-  $('s1').className='pill '+(e?'edge':'');$('s2').className='pill '+(e?'':'cloud');
-  if(e){$('s1').style.cssText='';$('s2').style.cssText='background:var(--bg);color:var(--ink2)'}else{$('s1').style.cssText='background:var(--bg);color:var(--ink2)';$('s2').style.cssText=''}
-  $('pTitle').textContent=e?'รอบ 1 · มือถือจับเวลาเอง':'รอบ 2 · ส่งไปให้ Cloud จับเวลา';
-  $('pSub').textContent=e?'เมื่อวงกลมเปลี่ยนเป็นสีทอง ให้แตะทันที · 5 ครั้ง':'เล่นเหมือนเดิม แต่ทุกการแตะต้องวิ่งไปเซิร์ฟเวอร์ที่สิงคโปร์ก่อน · 5 ครั้ง';
-  cup('var(--tea)','แตะเพื่อเริ่ม');
+  g.phase=p;g.times=[];g.state='idle';dots();const c=p==='cloud';
+  document.querySelector('.steps .e').classList.toggle('on',!c);document.querySelector('.steps .c').classList.toggle('on',c);
+  $('cloudIco').setAttribute('opacity',c?1:0);$('wire').setAttribute('opacity',c?.8:0);
+  $('car').innerHTML=CAR(c?BLUE:GOLD);place($('car'),0,MAXMS);orb('var(--tea)','แตะ');
 }
 function startGame(){$('join').classList.add('hide');$('result').classList.add('hide');$('play').classList.remove('hide');setPhase('edge')}
-function arm(){g.state='wait';cup('var(--tea)','รอ…');g.timer=setTimeout(()=>{g.state='go';g.t0=performance.now();cup('var(--milk)','แตะ!')},1200+Math.random()*2500)}
+function drive(){const v=performance.now()-g.t0;place($('car'),v,MAXMS);if(g.state==='go'||g.state==='busy')g.raf=requestAnimationFrame(drive)}
+function packetLoop(start){
+  const p=$('packet'),a=[240,120],b=[330,70];
+  const step=()=>{if(g.state!=='busy'){p.setAttribute('opacity',0);return}
+    const t=((performance.now()-start)%500)/500,k=t<.5?t*2:2-t*2;
+    p.setAttribute('cx',a[0]+(b[0]-a[0])*k);p.setAttribute('cy',a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*30);p.setAttribute('opacity',1);requestAnimationFrame(step)};
+  step();
+}
+function burst(){const b=$('burst');b.style.transformOrigin='160px 150px';b.setAttribute('opacity',1);const an=b.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:0}],{duration:420,easing:'ease-out'});an.onfinish=()=>b.setAttribute('opacity',0)}
+function arm(){g.state='wait';orb('var(--tea)','…');place($('car'),0,MAXMS);g.timer=setTimeout(()=>{g.state='go';g.t0=performance.now();orb('var(--milk)','แตะ!');drive()},1200+Math.random()*2400)}
 async function tap(){
-  if(g.state==='busy')return;
+  if(g.state==='busy'||g.state==='stop')return;
   if(g.state==='idle'||g.state==='early'){arm();return}
-  if(g.state==='wait'){clearTimeout(g.timer);g.state='early';cup('var(--bad)','เร็วไป! แตะใหม่');return}
+  if(g.state==='wait'){clearTimeout(g.timer);g.state='early';orb('var(--bad)','เร็วไป');return}
   if(g.state==='go'){
-    const local=performance.now()-g.t0;let net=0;g.state='busy';
-    if(g.phase==='cloud'){cup('var(--slate)','ส่งไป Cloud…');const t=performance.now();try{await sb.rpc('ping')}catch(e){}net=performance.now()-t}
-    g.times.push(local+net);drawRounds();
-    if(g.times.length<5){g.state='idle';cup('var(--tea)',Math.round(local+net)+' ms · แตะต่อ');return}
-    const s=[...g.times].sort((a,b)=>a-b);g.res[g.phase]={med:Math.round(s[2]),at:Date.now()};
-    if(g.phase==='edge'){setPhase('cloud');cup('var(--tea)','ต่อรอบ 2 · แตะ')}else finish();
+    const local=performance.now()-g.t0;let total=local;
+    if(g.phase==='cloud'){g.state='busy';orb('var(--slate)','ส่ง…');packetLoop(performance.now());const t=performance.now();try{await sb.rpc('ping')}catch(e){}total=local+(performance.now()-t)}
+    g.state='stop';cancelAnimationFrame(g.raf);place($('car'),total,MAXMS);burst();
+    g.times.push(total);dots();orb('var(--tea)',Math.round(total)+' ms');
+    if(g.times.length<5){setTimeout(()=>{if(g.state==='stop')g.state='idle'},350);return}
+    const s=[...g.times].sort((x,y)=>x-y);g.res[g.phase]={med:Math.round(s[2]),at:Date.now()};
+    if(g.phase==='edge')setTimeout(()=>setPhase('cloud'),900);else setTimeout(finish,700);
   }
 }
 async function finish(){
-  const e=g.res.edge.med,c=g.res.cloud.med,d=Math.max(0,c-e);
-  const alert=Math.round(Math.max(0,Math.min(100,100-(e-230)*0.3))*0.8+Math.max(0,100-Math.abs(me.sleep-7.5)*15)*0.2);
-  g.res.edge.alert=alert;
+  const e=g.res.edge.med,c=g.res.cloud.med,max=Math.max(MAXMS,c*1.1);
   $('play').classList.add('hide');$('result').classList.remove('hide');
-  $('rE').textContent=ms(e);$('rC').textContent=ms(c);$('rD').textContent=ms(d);$('rA').textContent=alert+' / 100';
-  $('rCar').textContent=`ถ้านี่คือรถที่วิ่ง 60 กม./ชม. ความหน่วง ${Math.round(d)} ms ของ Cloud ทำให้รถวิ่งต่อไปอีก ${carM(d)} เมตรก่อนเริ่มเบรก`;
+  $('rE').textContent=ms(e);$('rC').textContent=ms(c);$('mE').textContent=meters(e);$('mC').textContent=meters(c);
+  place($('cE'),0,max);place($('cC'),0,max);setTimeout(()=>{place($('cE'),e,max);place($('cC'),c,max)},120);
   const {error}=await sb.from('edge_players').update({edge:g.res.edge,cloud:g.res.cloud,updated_at:new Date().toISOString()}).eq('id',uid);
   if(error)setStatus('ส่งผลไม่สำเร็จ',true);
 }
-$('cup').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
-$('cup').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
+$('stage').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+$('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
 $('again').onclick=startGame;
-$('leave').onclick=()=>{store.del('tea-a-id');uid=null;location.reload()};
 
-/* board */
 let players=[];
 async function startBoard(){
-  if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:132,height:132,colorDark:'#1B2A5E',colorLight:'#ffffff'});
+  if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:140,height:140,colorDark:'#1B2A5E',colorLight:'#ffffff'});
   const {data}=await sb.from('edge_players').select('*');players=data||[];draw();
   sb.channel('a-board').on('postgres_changes',{event:'*',schema:'public',table:'edge_players'},p=>{
     if(p.eventType==='DELETE')players=players.filter(x=>x.id!==p.old.id);
     else{const i=players.findIndex(x=>x.id===p.new.id);if(i<0)players.push(p.new);else players[i]=p.new}draw()}).subscribe();
+  window.addEventListener('resize',draw);
 }
 function draw(){
-  const done=players.filter(p=>p.edge&&p.cloud);$('cnt').textContent=players.length?`· ${players.length} คน`:'';
-  if(done.length){const d=done.reduce((a,p)=>a+Math.max(0,p.cloud.med-p.edge.med),0)/done.length;
-    $('hDiff').textContent=`Cloud ช้ากว่า ${Math.round(d)} ms`;
-    $('hCar').textContent=`เฉลี่ยจาก ${done.length} คน · เท่ากับรถที่ 60 กม./ชม. วิ่งต่อไปอีก ${carM(d)} เมตรก่อนเบรก`}
-  else{$('hDiff').textContent='—';$('hCar').textContent=players.length?'รอผู้เล่นเล่นครบ 2 รอบ':'รอผู้เล่นคนแรก'}
-  const mx=Math.max(1,...done.map(p=>p.cloud.med));
-  $('list').innerHTML=players.length?players.map(p=>{const e=p.edge?.med,c=p.cloud?.med;
-    return `<div class="prow"><div><b style="font-weight:500">${esc(p.name)}</b><br><span class="note">นอน ${esc(p.sleep)} ชม.${p.edge?.alert!=null?' · ตื่นตัว '+esc(p.edge.alert):''}</span></div>
-    <div><div class="hb e" style="width:${e?Math.max(2,e/mx*100):0}%;margin-bottom:4px"></div><div class="hb c" style="width:${c?Math.max(2,c/mx*100):0}%"></div></div>
-    <div class="v">${ms(e)}<br>${ms(c)}</div></div>`}).join(''):'<p class="note">ยังไม่มีผู้เล่น — ให้เพื่อนสแกน QR ด้านบน</p>';
+  const done=players.filter(p=>p.edge&&p.cloud);$('cnt').textContent=players.length?`· ${players.length}`:'';
+  const ae=done.length?done.reduce((a,p)=>a+p.edge.med,0)/done.length:null,ac=done.length?done.reduce((a,p)=>a+p.cloud.med,0)/done.length:null;
+  const max=Math.max(MAXMS,...done.map(p=>p.cloud.med*1.1));
+  $('hE').textContent=ms(ae);$('hC').textContent=ms(ac);$('bmE').textContent=ae?meters(ae):'';$('bmC').textContent=ac?meters(ac):'';
+  place($('bE'),ae,max);place($('bC'),ac,max);
+  $('list').innerHTML=players.length?players.map(p=>`<div class="prow"><b style="font-weight:500">${esc(p.name)}</b><div>
+    <div class="lane"><div class="stopline"></div><svg class="car" data-v="${esc(p.edge?.med??'')}" viewBox="0 0 52 32">${CAR(GOLD)}</svg><span class="tag" style="color:var(--brass)">${ms(p.edge?.med)}</span></div>
+    <div class="lane"><div class="stopline"></div><svg class="car" data-v="${esc(p.cloud?.med??'')}" viewBox="0 0 52 32">${CAR(BLUE)}</svg><span class="tag" style="color:var(--slate)">${ms(p.cloud?.med)}</span></div></div></div>`).join(''):'<p class="note">สแกน QR เพื่อเข้าร่วม</p>';
+  $('list').querySelectorAll('svg.car').forEach(c=>place(c,c.dataset.v?+c.dataset.v:null,max));
 }
 $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
-  if(!p){$('pinErr').textContent='ใส่ PIN ก่อน';return}
+  if(!p){$('pinErr').textContent='ใส่ PIN';return}
   if($('wipe').dataset.ask!=='1'){$('wipe').dataset.ask='1';$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';return}
-  $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูลทั้งหมด';
-  const {data}=await sb.rpc('wipe_all',{p});if(data){players=[];draw();setStatus('ลบข้อมูลทั้งหมดแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
+  $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูล';
+  const {data}=await sb.rpc('wipe_all',{p});if(data){players=[];draw();setStatus('ลบแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
 
-/* init */
-drawRounds();
-if(!sb)setStatus('โหลดระบบเชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
-else sb.rpc('ping').then(({error})=>error?setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true):setStatus('เชื่อมต่อแล้ว'));
+if(!sb)setStatus('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
+else sb.rpc('ping').then(({error})=>{if(error)setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true)});
 route();if(location.hash!=='#board')resume();
 }
 </script>

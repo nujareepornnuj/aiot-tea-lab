@@ -62,3 +62,20 @@ input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--brass);flex:n
 .blink{animation:blink 2.4s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.ripple circle.r,.drift,.dash,.blink{animation:none}button:hover,.btn:hover{transform:none}}
 @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .art{max-width:220px;order:-1}}
+.lane{position:relative;height:44px;border-radius:12px;background:light-dark(#E9EEF7,#1A2650);overflow:hidden;margin:6px 0}
+.lane::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed light-dark(rgba(27,42,94,.22),rgba(255,255,255,.2))}
+.lane .car{position:absolute;top:6px;width:52px;height:32px;transition:left .6s cubic-bezier(.2,.8,.2,1);z-index:1}
+.lane .stopline{position:absolute;right:10px;top:6px;bottom:6px;width:6px;border-radius:3px;background:repeating-linear-gradient(0deg,var(--bad) 0 6px,#fff 6px 12px)}
+.lane .tag{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600;z-index:1}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duel>div{border-radius:20px;padding:16px 18px;text-align:center}
+.duel .e{background:var(--brass-bg)}.duel .c{background:var(--slate-bg)}
+.duel b{display:block;white-space:nowrap;font-family:"Cormorant Garamond",serif;font-size:clamp(32px,7vw,72px);line-height:1;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.duel .e b{color:var(--brass)}.duel .c b{color:var(--slate)}
+.duel span{font-family:"Cinzel",serif;letter-spacing:.08em;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.tile{display:block;text-decoration:none;color:inherit}
+.tile .art{display:block;width:180px;height:180px;margin:0 auto 8px}
+.tile h2{font-family:"Cinzel","Noto Serif Thai",serif;font-size:clamp(26px,4vw,36px);text-align:center;letter-spacing:.04em}
+.tile p{text-align:center;margin:4px 0 0}
+.center{text-align:center}

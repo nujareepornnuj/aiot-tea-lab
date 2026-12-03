@@ -3,129 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>กิจกรรม B · ท้องฟ้าสุราษฎร์ (Cloud)</title>
+<title>Surat Skies · Cloud</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=Noto+Sans+Thai:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
-.hits{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hits{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--solid)}
 .hits li button{width:100%;border:0;border-radius:0;justify-content:flex-start;text-align:left;font-size:14px;min-height:44px;line-height:1.3;padding:8px 14px;border-bottom:1px solid var(--line)}
-.skyprev{width:100%;aspect-ratio:4/3;border-radius:14px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--bg);color:var(--ink2);font-size:14px}
-.skyprev img{width:100%;height:100%;object-fit:cover}
-.bars div{margin-bottom:6px}.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--slate)}
-#bmap{height:420px}
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
-.pt{background:var(--bg);border-radius:14px;padding:16px}.pt p{margin:3px 0;font-size:14px;color:var(--ink2)}.pt p b{color:var(--ink);font-weight:500}
-.rain{display:flex;gap:6px;margin:8px 0}.rain span{flex:1;text-align:center;font-size:12px;border-radius:8px;padding:4px 0;background:var(--slate-bg);color:var(--slate);white-space:nowrap}
-.verdict{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--paper);font-size:15px}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:12px}
-.flow div{background:var(--bg);border-radius:12px;padding:12px;font-size:14px}.flow b{display:block;font-weight:500;margin-bottom:2px}
+.shoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shoot label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:130px;border-radius:20px;cursor:pointer;font-family:"Noto Serif Thai",serif;font-size:18px}
+.shoot .cam{background:var(--ink);color:#fff}.shoot .up{background:var(--solid);border:1px solid var(--line);color:var(--ink)}
+.shoot svg{width:40px;height:40px}
+.sky{position:relative;height:300px;transition:height .6s ease;display:grid;place-items:center;overflow:hidden}
+.sky .cl{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px}
+.sky img{width:220px;height:165px;object-fit:cover;border-radius:16px;box-shadow:var(--shadow);transition:transform 1.1s cubic-bezier(.6,0,.3,1),border-radius 1.1s,opacity 1.1s}
+.sky img.fly{transform:translateY(-140px) scale(.05);border-radius:50%;opacity:.9}
+.bw{display:flex;align-items:flex-end;justify-content:center;gap:28px;margin:6px 0}
+.bw div{text-align:center}.bw i{display:block;margin:0 auto 6px;border-radius:6px}
+.bw .p i{width:140px;height:140px;background:repeating-linear-gradient(45deg,var(--slate-bg) 0 8px,light-dark(#C8D6EF,#2A3A6E) 8px 16px);border:1px solid var(--line)}
+.bw .s i{background:var(--gold);min-width:3px;min-height:3px}
+.bw b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;display:block;line-height:1}
+#mmap{height:260px}#bmap{height:460px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.pt{background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pt h3{font-size:18px}.pt .pl{font-size:13px;color:var(--ink2);margin:0 0 8px}
+.rain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.rain div{height:46px;border-radius:10px;background:var(--slate-bg);position:relative;overflow:hidden}
+.rain div i{position:absolute;left:0;right:0;bottom:0;background:var(--slate)}
+.rain div span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--ink);font-weight:500}
+.pt.risk{border-color:var(--bad);box-shadow:0 0 0 2px light-dark(rgba(162,59,59,.15),rgba(240,154,154,.15))}
+.skypill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--brass-bg);color:var(--brass)}
+@media (prefers-reduced-motion:reduce){.sky img{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div><p class="eyebrow">Activity B · Cloud</p>
-      <h1>Surat Skies<small>กิจกรรม B · ท้องฟ้าสุราษฎร์</small></h1>
-      <p class="lead">งานที่ต้องรวมข้อมูลจากหลายที่ เช่น ระบบไฟฟ้าทั้งเมือง ควรให้ AI ทำงานที่ไหน · <span class="pill cloud">คำตอบ: Cloud</span></p></div>
-    <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
-  <g class="drift"><path d="M52 78h70a20 20 0 0 0 0-40 28 28 0 0 0-53-6 22 22 0 0 0-17 46z" fill="#FFFFFF" stroke="#9BB4DE" stroke-width="2"/></g>
-  <g class="drift b" opacity=".85"><path d="M118 104h46a14 14 0 0 0 0-28 19 19 0 0 0-36-4 15 15 0 0 0-10 32z" fill="#EEF3FB" stroke="#9BB4DE" stroke-width="2"/></g>
-  <g fill="none" stroke="#2F55A0" stroke-width="1.6" class="dash"><path d="M30 170L90 70"/><path d="M70 182L92 72"/><path d="M110 176L96 72"/><path d="M150 168L100 72"/><path d="M182 150L104 70"/></g>
-  <g fill="#1B2A5E" stroke="#E8D7A6" stroke-width="2"><circle cx="30" cy="170" r="7"/><circle cx="70" cy="182" r="7"/><circle cx="110" cy="176" r="7"/><circle cx="150" cy="168" r="7"/><circle cx="182" cy="150" r="7"/></g>
-  <text x="88" y="64" text-anchor="middle" font-family="Cinzel,serif" font-size="18" fill="#1B2A5E">CLOUD</text>
-  <circle class="blink" cx="104" cy="70" r="4" fill="#C9A44A"/>
-</svg>
-  </header>
-  <nav class="row" style="margin-bottom:14px;gap:8px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">ไปหน้า Dashboard</a></nav>
-  <p id="status" class="note" aria-live="polite">กำลังเชื่อมต่อ…</p>
+  <header class="hero" style="grid-template-columns:1fr;margin-bottom:10px"><div><p class="eyebrow">Activity B</p><h1>Surat Skies</h1></div></header>
+  <nav class="row" style="margin-bottom:16px"><a class="btn sm" href="index.html">← หน้าแรก</a><a class="btn sm" id="swap" href="#board">จอผล</a></nav>
+  <p id="status" class="note" aria-live="polite"></p>
 
   <section id="vDevice">
-    <div id="join" class="card">
-      <h2>ลงทะเบียนจุดตรวจอากาศ</h2>
-      <p class="sub">มือถือเครื่องนี้จะเป็น "สถานีตรวจท้องฟ้า" 1 จุดในเครือข่ายทั้งจังหวัด ปักหมุดที่จุดสังเกตใกล้ตัว ไม่ต้องปักที่บ้าน</p>
-      <div class="field" style="margin-top:14px"><label class="lbl" for="nick">ชื่อเล่นหรือนามแฝง</label><input id="nick" maxlength="20" placeholder="พี่เบล"></div>
-      <div class="field"><label class="lbl" for="q">ค้นหาจุดสังเกต</label>
-        <div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="วัดท่าร้อน, แยกบางใหญ่"><button id="qBtn">ค้นหา</button></div>
-        <ul class="hits hide" id="hits"></ul></div>
-      <p class="note" style="margin:0 0 6px">หรือแตะบนแผนที่เพื่อปักหมุดเอง · <button id="gps" class="sm">ใช้ตำแหน่งตอนนี้</button></p>
+    <div id="join" class="card" style="max-width:620px;margin:0 auto 18px">
+      <div class="field"><input id="nick" maxlength="20" placeholder="ชื่อของคุณ" aria-label="ชื่อเล่น" style="font-size:18px"></div>
+      <div class="field"><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="คุณอยู่ใกล้ที่ไหน เช่น วัดท่าร้อน" aria-label="ค้นหาจุดสังเกต"><button id="qBtn">ค้นหา</button></div><ul class="hits hide" id="hits"></ul></div>
       <div id="jmap" class="map"></div>
-      <p class="lbl" style="margin-top:8px">จุดที่เลือก: <b id="placeOut">ยังไม่ได้เลือก</b></p>
-      <label class="row" style="gap:10px;margin:12px 0 14px;font-size:15px;flex-wrap:nowrap"><input id="ok" type="checkbox">ยินยอมส่งชื่อเล่น จุดสังเกต (ปัดพิกัดราว 100 เมตร) และผลท้องฟ้า เพื่อใช้ในการนำเสนอ โดยไม่ส่งรูป และจะลบทั้งหมดหลังเลิกคลาส</label>
-      <button class="main" id="joinBtn">เริ่มเป็นสถานี</button> <span id="joinErr" class="err"></span>
+      <div class="row" style="justify-content:space-between;margin:8px 0 12px"><span class="note">📍 <b id="placeOut">แตะแผนที่หรือค้นหา</b></span><button id="gps" class="sm">ตำแหน่งตอนนี้</button></div>
+      <label class="row note" style="gap:10px;margin-bottom:14px;flex-wrap:nowrap"><input id="ok" type="checkbox">ยินยอมให้ใช้ชื่อเล่น จุดสังเกต และผลท้องฟ้าในคลาส ไม่ส่งรูป และลบทิ้งหลังเลิกคลาส</label>
+      <button class="main" id="joinBtn">เข้าร่วม</button> <span id="joinErr" class="err"></span>
     </div>
 
-    <div id="play" class="hide">
-      <div class="card">
-        <p class="note" id="meLine" style="margin:0 0 6px"></p>
-        <h2>ถ่ายท้องฟ้าตรงที่คุณอยู่</h2>
-        <p class="sub">หันกล้องขึ้นฟ้า ให้เห็นฟ้ามากที่สุด</p>
-        <div class="row" style="margin:12px 0;gap:10px"><label class="btn main" for="skyIn">ถ่ายรูปท้องฟ้า</label><label class="btn" for="skyUp">อัปโหลดรูปที่ถ่ายไว้</label></div>
-        <input id="skyIn" type="file" accept="image/*" capture="environment" class="hide">
-        <input id="skyUp" type="file" accept="image/*" class="hide">
-        <p class="note" style="margin:-4px 0 10px">ถ้าตอนนี้มืดแล้ว ใช้รูปท้องฟ้าที่ถ่ายไว้ตอนกลางวันได้</p>
-        <div class="grid2">
-          <div class="skyprev" id="skyPrev">ยังไม่มีรูป</div>
-          <div>
-            <p class="lbl">AI ในมือถือเห็นว่า</p><p class="big" id="skyLbl" style="margin:0 0 10px">—</p>
-            <div class="bars" id="skyBars"></div>
-          </div>
+    <div id="play" class="hide" style="max-width:620px;margin:0 auto">
+      <div class="card" id="shootCard">
+        <p class="note center" id="meLine" style="margin:0 0 12px"></p>
+        <div class="shoot">
+          <label class="cam" for="skyIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>ถ่ายฟ้า</label>
+          <label class="up" for="skyUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>รูปที่มีอยู่</label>
+        </div>
+        <input id="skyIn" type="file" accept="image/*" capture="environment" class="hide"><input id="skyUp" type="file" accept="image/*" class="hide">
+      </div>
+      <div class="card hide" id="flow">
+        <div class="sky" id="sky">
+          <svg class="cl" viewBox="0 0 150 80" aria-hidden="true"><path d="M30 66h80a22 22 0 0 0 0-44 30 30 0 0 0-57-6 24 24 0 0 0-23 50z" fill="#fff" stroke="#9BB4DE" stroke-width="2"/><text x="72" y="52" text-anchor="middle" font-family="Cinzel,serif" font-size="14" fill="#2F55A0">CLOUD</text></svg>
+        </div>
+        <div id="after" class="hide">
+          <p class="center" style="margin:0"><span class="skypill" id="skyLbl"></span></p>
+          <div class="bw" style="margin-top:14px"><div class="p"><i></i><b id="bPhoto"></b><span class="note">รูปจริง</span></div><div class="s"><i id="sq"></i><b id="bSent"></b><span class="note">ส่งขึ้น Cloud</span></div></div>
         </div>
       </div>
-      <div class="card hide" id="sent">
-        <h2>ส่งขึ้น Cloud แล้ว</h2>
-        <div class="stats" style="margin-top:12px">
-          <div class="stat"><span class="lbl">ขนาดรูปจริง</span><b id="bPhoto">—</b></div>
-          <div class="stat"><span class="lbl">ที่ส่งขึ้น Cloud จริง</span><b id="bSent">—</b></div>
-        </div>
-        <p class="lesson c" id="bLesson"></p>
-        <p class="sub">ดูผลรวมของทั้งจังหวัด พร้อมพยากรณ์ฝน ได้บนจอของผู้นำเสนอ · ถ่ายใหม่ได้ทุกเมื่อ</p>
+      <div class="card hide" id="cloudView">
+        <div class="duel" style="margin-bottom:12px"><div class="e"><span>YOU SEE</span><b style="font-size:40px">1 จุด</b></div><div class="c"><span>CLOUD SEES</span><b style="font-size:40px" id="nAll">—</b></div></div>
+        <div id="mmap" class="map"></div>
       </div>
-      <p><button id="leave" class="sm">เปลี่ยนชื่อหรือจุด</button></p>
+      <p class="center"><button id="leave" class="sm">เปลี่ยนชื่อหรือจุด</button></p>
     </div>
   </section>
 
   <section id="vBoard" class="hide">
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div style="flex:1 1 320px">
-          <p class="lbl">ภาพรวมท้องฟ้าสุราษฎร์ธานีตอนนี้</p>
-          <p class="big" id="hHead">—</p>
-          <p class="sub" id="hSub">รอสถานีแรก</p>
-        </div>
-        <div class="row"><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div><p class="note" style="max-width:12em">สแกนเพื่อเป็นสถานีในกิจกรรม B</p></div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><p class="eyebrow" style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--brass);margin:0">เสี่ยงฝนใน 3 ชั่วโมง</p><p class="big" id="hHead" style="font-size:clamp(56px,10vw,110px)">—</p><p class="sub" id="hSub"></p></div>
+        <div class="row"><div class="bw" id="bwAll" style="margin:0"></div><div id="qr" aria-label="QR Code สำหรับเข้าร่วม"></div></div>
       </div>
     </div>
-    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>แผนที่สถานี <span id="cnt" class="note"></span></h2><span class="note" id="wxTime"></span></div><div id="bmap" class="map"></div></div>
-    <div class="card">
-      <h2>สิ่งที่เห็น + สิ่งที่พยากรณ์</h2>
-      <p class="sub">Cloud รวมผล AI จากรูปของแต่ละสถานี เข้ากับข้อมูลพยากรณ์ ณ จุดนั้น (sensor fusion)</p>
-      <div class="tray" id="tray" style="margin-top:14px"><p class="note">ยังไม่มีสถานี</p></div>
-    </div>
-    <div class="card">
-      <h2>ทำไมงานนี้ต้องเป็น Cloud</h2>
-      <div class="flow">
-        <div><span class="num" style="margin-bottom:6px">1</span><b>มือถือ (Edge)</b>AI ย่อรูปให้เหลือแค่คำตอบสั้น ๆ</div>
-        <div><span class="num" style="margin-bottom:6px">2</span><b>ส่งขึ้น Cloud</b><span id="fBw">ส่งไม่กี่ร้อย byte แทนรูปหลาย MB</span></div>
-        <div><span class="num" style="margin-bottom:6px">3</span><b>Cloud รวมข้อมูล</b>ทุกสถานีในจังหวัด + ข้อมูลพยากรณ์ภายนอก</div>
-        <div><span class="num" style="margin-bottom:6px">4</span><b>ผลลัพธ์</b>รู้ว่าฝนกำลังมาจุดไหน ซึ่งมือถือเครื่องเดียวรู้เองไม่ได้</div>
-      </div>
-      <div class="stats" style="margin-top:12px">
-        <div class="stat"><span class="lbl">Latency</span><b>ช้าได้</b><span class="note">ช้าไปไม่กี่วินาทีไม่มีใครเดือดร้อน</span></div>
-        <div class="stat"><span class="lbl">Bandwidth</span><b id="fSave">—</b><span class="note">ประหยัดได้ เพราะไม่ส่งรูป</span></div>
-        <div class="stat"><span class="lbl">Power</span><b>Cloud รับไป</b><span class="note">มือถือแค่ย่อข้อมูล</span></div>
-        <div class="stat"><span class="lbl">ข้อมูล</span><b>หลายแหล่ง</b><span class="note">ต้องมีที่รวมศูนย์</span></div>
-      </div>
-      <p class="lesson c">เหมือนระบบไฟฟ้าทั้งเมือง: ต้องเห็นข้อมูลจากทุกจุดพร้อมกันถึงจะตัดสินใจได้ดี งานแบบนี้ Cloud ทำได้ดีกว่า</p>
-    </div>
-    <div class="card">
-      <h3>ผู้นำเสนอ</h3>
-      <div class="row" style="margin-top:8px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูลทั้งหมด</button></div>
-      <span id="pinErr" class="err"></span>
-    </div>
+    <div class="card"><div id="bmap" class="map"></div><p class="note" id="wxTime" style="margin:8px 0 0;text-align:right"></p></div>
+    <div class="tray" id="tray"></div>
+    <details class="card" style="margin-top:18px"><summary class="note" style="cursor:pointer">ผู้นำเสนอ</summary>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap;max-width:360px"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"><button id="wipe" style="border-color:var(--bad);color:var(--bad)">ลบข้อมูล</button></div><span id="pinErr" class="err"></span>
+    </details>
   </section>
-  <p class="note">ตัวจำแนกท้องฟ้าเป็นโมเดลขนาดเล็กจากสีของภาพ (color-feature model v1) ใช้เพื่อสาธิต · ข้อมูลพยากรณ์: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0) · แผนที่และการค้นหา: © OpenStreetMap contributors</p>
+  <p class="note" style="margin-top:18px">AI จำแนกท้องฟ้าเป็นโมเดลสาธิตจากสีภาพ · พยากรณ์: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0) · แผนที่: © OpenStreetMap contributors</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -136,16 +103,18 @@ const sb=window.supabase?supabase.createClient('https://asxzljiumakkhyarwluo.sup
 const CENTER=[9.14,99.33];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kb=b=>b==null?'—':b<1024?Math.round(b)+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+const kb=b=>b==null?'—':b<1024?Math.round(b)+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
 const r3=v=>Math.round(v*1000)/1000;
 const SKY=['ฟ้าใส','มีเมฆ','ครึ้ม ฝนอาจตก','กลางคืน'];
+const SKYCOL={'ฟ้าใส':'#C9A44A','มีเมฆ':'#8FB0E6','ครึ้ม ฝนอาจตก':'#1B2A5E','กลางคืน':'#6B7390'};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'err':'note'};
 const tiles=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'});
-let uid=store.get('tea-b-id'),me=null,place=null,jmap=null,jpin=null,bmap=null,boardOn=false,devOn=false;
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+let miniOn=false,uid=store.get('tea-b-id'),me=null,place=null,jmap=null,jpin=null,mmap=null,bmap=null,boardOn=false,devOn=false,pts=[],mmarks={};
 
 function classify(img){
-  const t0=performance.now(),c=document.createElement('canvas');c.width=c.height=64;
+  const c=document.createElement('canvas');c.width=c.height=64;
   const x=c.getContext('2d');x.drawImage(img,0,0,64,64);
   const d=x.getImageData(0,0,64,64).data;let n=0,L=0,blue=0,gray=0,dark=0;
   for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=mx-mn;n++;L+=l;
@@ -154,50 +123,60 @@ function classify(img){
   const raw=[blue*1.2+(L>0.45?0.2:0)+0.02,gray*(L>0.5?1.1:0.6)+0.02,gray*(L<=0.5?1.1:0.35)+(L<0.4?0.15:0)+0.02,dark*1.4+(L<0.15?0.4:0)+0.01];
   const ex=raw.map(v=>Math.exp(v*4)),sum=ex.reduce((a,b)=>a+b,0),p=ex.map(v=>v/sum);
   let k=0;p.forEach((v,i)=>{if(v>p[k])k=i});
-  return{label:SKY[k],conf:Math.round(p[k]*100),probs:p.map(v=>Math.round(v*100)),procMs:Math.round(performance.now()-t0)};
+  return{label:SKY[k],conf:Math.round(p[k]*100),probs:p.map(v=>Math.round(v*100))};
 }
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 
 function route(){
   const b=location.hash==='#board';
   $('vDevice').classList.toggle('hide',b);$('vBoard').classList.toggle('hide',!b);
-  $('swap').href=b?'#':'#board';$('swap').textContent=b?'ไปหน้าสถานี':'ไปหน้า Dashboard';
+  $('swap').href=b?'#':'#board';$('swap').textContent=b?'เข้าร่วม':'จอผล';
   if(b&&!boardOn){boardOn=true;startBoard()}
   if(!b&&!devOn){devOn=true;startDevice()}
-  setTimeout(()=>{jmap?.invalidateSize();bmap?.invalidateSize()},60);
+  setTimeout(()=>{jmap?.invalidateSize();mmap?.invalidateSize();bmap?.invalidateSize()},60);
 }
 window.addEventListener('hashchange',route);
+
+/* shared stream of stations */
+let streamOn=false;const listeners=[];
+async function stream(fn){listeners.push(fn);if(streamOn){fn();return}streamOn=true;
+  const {data}=await sb.from('sky_points').select('*');pts=data||[];listeners.forEach(f=>f());
+  sb.channel('b-pts').on('postgres_changes',{event:'*',schema:'public',table:'sky_points'},p=>{
+    if(p.eventType==='DELETE')pts=pts.filter(x=>x.id!==p.old.id);
+    else{const i=pts.findIndex(x=>x.id===p.new.id);if(i<0)pts.push(p.new);else pts[i]=p.new}
+    listeners.forEach(f=>f(p))}).subscribe();
+}
 
 /* device */
 function pick(lat,lon,label){
   place={lat:r3(lat),lon:r3(lon),label:(label||`จุดบนแผนที่ (${r3(lat)}, ${r3(lon)})`).slice(0,80)};
   $('placeOut').textContent=place.label;
-  if(jpin)jpin.setLatLng([lat,lon]);else jpin=L.circleMarker([lat,lon],{radius:9,color:'#2F4F8F',fillColor:'#8FB0E6',fillOpacity:.9}).addTo(jmap);
+  if(jpin)jpin.setLatLng([lat,lon]);else jpin=L.circleMarker([lat,lon],{radius:10,color:'#2F55A0',fillColor:'#8FB0E6',fillOpacity:.9}).addTo(jmap);
   jmap.setView([lat,lon],Math.max(jmap.getZoom(),14));
 }
 async function search(){
   const q=$('q').value.trim();if(!q)return;const ul=$('hits');ul.classList.remove('hide');ul.innerHTML='<li class="note" style="padding:10px 14px">กำลังค้นหา…</li>';
   try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=th&countrycodes=th&viewbox=98.3,10.4,100.3,8.3&bounded=1&q='+encodeURIComponent(q))).json();
-    if(!r.length){ul.innerHTML='<li class="note" style="padding:10px 14px">ไม่พบ ลองชื่ออื่น หรือแตะบนแผนที่แทน</li>';return}
+    if(!r.length){ul.innerHTML='<li class="note" style="padding:10px 14px">ไม่พบ · แตะบนแผนที่แทนได้</li>';return}
     ul.innerHTML='';r.forEach(h=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=h.display_name;
       b.onclick=()=>{pick(+h.lat,+h.lon,h.name||h.display_name.split(',')[0]);ul.classList.add('hide')};li.appendChild(b);ul.appendChild(li)});
-  }catch(e){ul.innerHTML='<li class="err" style="padding:10px 14px">ค้นหาไม่ได้ตอนนี้ แตะบนแผนที่แทนได้</li>'}
+  }catch(e){ul.innerHTML='<li class="err" style="padding:10px 14px">ค้นหาไม่ได้ · แตะบนแผนที่แทน</li>'}
 }
 $('qBtn').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
-$('gps').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>pick(p.coords.latitude,p.coords.longitude,null),()=>$('joinErr').textContent='ไม่ได้รับอนุญาตตำแหน่ง ปักหมุดเองได้',{timeout:10000})};
+$('gps').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>pick(p.coords.latitude,p.coords.longitude,null),()=>$('joinErr').textContent='ไม่ได้รับอนุญาตตำแหน่ง',{timeout:10000})};
 async function startDevice(){
   if(window.L){jmap=L.map('jmap').setView(CENTER,10);tiles().addTo(jmap);jmap.on('click',e=>pick(e.latlng.lat,e.latlng.lng,null))}
   if(uid&&sb){const {data}=await sb.from('sky_points').select('*').eq('id',uid).maybeSingle();if(data){me=data;enter()}}
 }
 $('joinBtn').onclick=async()=>{
   const nick=$('nick').value.trim();$('joinErr').textContent='';
-  if(!nick){$('joinErr').textContent='ใส่ชื่อเล่นก่อน';return}
-  if(!place){$('joinErr').textContent='เลือกจุดสังเกตก่อน';return}
+  if(!nick){$('joinErr').textContent='ใส่ชื่อก่อน';return}
+  if(!place){$('joinErr').textContent='เลือกจุดก่อน';return}
   if(!$('ok').checked){$('joinErr').textContent='ติ๊กยินยอมก่อน';return}
-  if(!sb){$('joinErr').textContent='เชื่อมต่อระบบไม่ได้';return}
+  if(!sb){$('joinErr').textContent='เชื่อมต่อไม่ได้';return}
   uid=uid||crypto.randomUUID();me={id:uid,name:nick,place:place.label,lat:place.lat,lon:place.lon};
   const {error}=await sb.from('sky_points').upsert({...me,updated_at:new Date().toISOString()});
-  if(error){$('joinErr').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง';return}
+  if(error){$('joinErr').textContent='บันทึกไม่สำเร็จ';return}
   store.set('tea-b-id',uid);enter();
 };
 function enter(){$('join').classList.add('hide');$('play').classList.remove('hide');$('meLine').textContent=`${me.name} · ${me.place}`}
@@ -205,85 +184,82 @@ $('leave').onclick=()=>{store.del('tea-b-id');location.hash='';location.reload()
 async function onPhoto(e,source){
   const f=e.target.files[0];if(!f||!uid)return;e.target.value='';
   const url=URL.createObjectURL(f),im=await loadImg(url);
-  $('skyPrev').innerHTML='';const pv=document.createElement('img');pv.src=url;pv.alt='รูปท้องฟ้า';$('skyPrev').appendChild(pv);
+  $('flow').classList.remove('hide');$('after').classList.add('hide');$('cloudView').classList.add('hide');
+  $('sky').style.height='300px';$('sky').querySelector('img')?.remove();const pv=document.createElement('img');pv.src=url;pv.alt='รูปท้องฟ้า';$('sky').appendChild(pv);
+  $('flow').scrollIntoView({behavior:'smooth',block:'start'});
   const r=classify(im);
-  $('skyLbl').textContent=r.label+' '+r.conf+'%';
-  $('skyBars').innerHTML=SKY.map((s,i)=>`<div><div class="row" style="justify-content:space-between;font-size:13px"><span>${s}</span><span>${r.probs[i]}%</span></div><div class="bar"><i style="width:${r.probs[i]}%"></i></div></div>`).join('');
-  const payload={label:r.label,conf:r.conf,probs:r.probs,proc_ms:r.procMs,photo_bytes:f.size,source};
+  const payload={label:r.label,conf:r.conf,probs:r.probs,proc_ms:0,photo_bytes:f.size,source};
   payload.sent_bytes=JSON.stringify({id:uid,...payload}).length;
+  await sleep(700);pv.classList.add('fly');
   const {error}=await sb.from('sky_points').update({...payload,updated_at:new Date().toISOString()}).eq('id',uid);
-  if(error){setStatus('ส่งขึ้น Cloud ไม่สำเร็จ ลองอีกครั้ง',true);return}
-  $('sent').classList.remove('hide');$('bPhoto').textContent=kb(f.size);$('bSent').textContent=kb(payload.sent_bytes);
-  $('bLesson').textContent=`ส่งข้อมูลน้อยกว่ารูปจริงราว ${Math.max(1,Math.round(f.size/payload.sent_bytes)).toLocaleString()} เท่า เพราะ AI ในมือถือสรุปรูปให้เหลือคำตอบเดียว แล้ว Cloud เอาไปรวมกับข้อมูลจากสถานีอื่นและข้อมูลพยากรณ์`;
+  await sleep(1100);
+  if(error){setStatus('ส่งไม่สำเร็จ ลองอีกครั้ง',true);return}
+  $('sky').style.height='110px';
+  $('skyLbl').textContent=`AI: ${r.label} ${r.conf}%`;
+  $('bPhoto').textContent=kb(f.size);$('bSent').textContent=kb(payload.sent_bytes);
+  const side=Math.max(3,Math.round(140*Math.sqrt(payload.sent_bytes/f.size)));$('sq').style.width=side+'px';$('sq').style.height=side+'px';
+  $('after').classList.remove('hide');
+  await sleep(1400);$('cloudView').classList.remove('hide');
+  if(!mmap&&window.L){mmap=L.map('mmap',{zoomControl:false,attributionControl:false}).setView(CENTER,9);tiles().addTo(mmap)}
+  if(!miniOn){miniOn=true;stream(drawMini)}
+  setTimeout(()=>{mmap?.invalidateSize();drawMini()},80);
+}
+function drawMini(){
+  $('nAll').textContent=pts.length+' จุด';if(!mmap)return;const seen=new Set();
+  pts.forEach(d=>{if(d.lat==null)return;seen.add(d.id);const col=SKYCOL[d.label]||'#9AA6C2',mine=d.id===uid;
+    const opt={radius:mine?12:9,color:mine?'#C9A44A':'#fff',weight:mine?4:2,fillColor:col,fillOpacity:.95};
+    if(mmarks[d.id])mmarks[d.id].setLatLng([d.lat,d.lon]).setStyle(opt);else mmarks[d.id]=L.circleMarker([d.lat,d.lon],opt).addTo(mmap).bindTooltip(esc(d.name),{permanent:true,direction:'top',offset:[0,-8]})});
+  Object.keys(mmarks).forEach(id=>{if(!seen.has(id)){mmarks[id].remove();delete mmarks[id]}});
+  const ll=pts.filter(d=>d.lat!=null).map(d=>[d.lat,d.lon]);if(ll.length>1)mmap.fitBounds(ll,{padding:[30,30],maxZoom:12});
 }
 $('skyIn').onchange=e=>onPhoto(e,'camera');$('skyUp').onchange=e=>onPhoto(e,'gallery');
 
 /* board */
-let pts=[],wx={},marks={},fitDone=false;
-const WMO=c=>c==null?'—':c===0?'ฟ้าโปร่ง':c<=3?'มีเมฆบางส่วน':c<=48?'หมอก':c<=67?'ฝน':c<=82?'ฝนซู่':'พายุฝนฟ้าคะนอง';
+let wx={},marks={},fitDone=false;
 async function startBoard(){
-  if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:132,height:132,colorDark:'#1B2A5E',colorLight:'#ffffff'});
+  if(window.QRCode)new QRCode($('qr'),{text:location.origin+location.pathname,width:140,height:140,colorDark:'#1B2A5E',colorLight:'#ffffff'});
   if(window.L){bmap=L.map('bmap').setView(CENTER,10);tiles().addTo(bmap)}
-  const {data}=await sb.from('sky_points').select('*');pts=data||[];draw();refreshWx();
-  sb.channel('b-board').on('postgres_changes',{event:'*',schema:'public',table:'sky_points'},p=>{
-    if(p.eventType==='DELETE')pts=pts.filter(x=>x.id!==p.old.id);
-    else{const i=pts.findIndex(x=>x.id===p.new.id),moved=i<0||pts[i].lat!==p.new.lat||pts[i].lon!==p.new.lon;if(i<0)pts.push(p.new);else pts[i]=p.new;if(moved)refreshWx()}
-    draw()}).subscribe();
+  stream(p=>{if(!p||p.eventType==='INSERT'||(p.new&&p.old&&(p.new.lat!==p.old.lat)))refreshWx();draw()});
   setInterval(refreshWx,10*60*1000);
 }
+let wxBusy=false;
 async function refreshWx(){
-  const ok=pts.filter(d=>d.lat!=null);if(!ok.length)return;
-  try{let r=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ok.map(d=>d.lat).join(',')}&longitude=${ok.map(d=>d.lon).join(',')}&current=temperature_2m,relative_humidity_2m,cloud_cover,weather_code&hourly=precipitation_probability&forecast_hours=4&timezone=Asia%2FBangkok`)).json();
+  const ok=pts.filter(d=>d.lat!=null);if(!ok.length||wxBusy)return;wxBusy=true;
+  try{let r=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ok.map(d=>d.lat).join(',')}&longitude=${ok.map(d=>d.lon).join(',')}&current=temperature_2m,cloud_cover,weather_code&hourly=precipitation_probability&forecast_hours=4&timezone=Asia%2FBangkok`)).json();
     if(!Array.isArray(r))r=[r];
-    r.forEach((w,i)=>{wx[ok[i].id]={t:w.current?.temperature_2m,h:w.current?.relative_humidity_2m,cc:w.current?.cloud_cover,code:w.current?.weather_code,pp:(w.hourly?.precipitation_probability||[]).slice(1,4)}});
-    $('wxTime').textContent='พยากรณ์อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});draw();
-  }catch(e){setStatus('ดึงข้อมูลพยากรณ์ไม่ได้ตอนนี้',true)}
+    r.forEach((w,i)=>{wx[ok[i].id]={t:w.current?.temperature_2m,cc:w.current?.cloud_cover,pp:(w.hourly?.precipitation_probability||[]).slice(1,4)}});
+    $('wxTime').textContent='พยากรณ์ '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';draw();
+  }catch(e){setStatus('ดึงพยากรณ์ไม่ได้',true)}finally{wxBusy=false}
 }
-const rainOf=w=>w?Math.max(0,...(w.pp||[0])):null;
-function fuse(d,w){
-  const obs=d.label;if(d.source==='gallery'&&obs&&w){const rain=rainOf(w);return[`รูปที่ถ่ายไว้ก่อนเห็น${obs} · พยากรณ์ตอนนี้: โอกาสฝน ${rain}% ใน 3 ชม.`,rain>=60?'bad':'ink',rain>=60]}
-  if(!w)return['กำลังดึงพยากรณ์…','ink',false];
-  const rain=rainOf(w);
-  if(!obs)return[rain>=60?`พยากรณ์บอกฝนน่าจะตกใน 3 ชม. (${rain}%) · รอรูปยืนยัน`:'รอรูปท้องฟ้าจากสถานีนี้','ink',rain>=60];
-  if(obs==='กลางคืน')return[`กลางคืน ดูจากรูปไม่ได้ · ใช้พยากรณ์: โอกาสฝน ${rain}%`,'ink',rain>=60];
-  if(obs==='ครึ้ม ฝนอาจตก'&&rain>=50)return[`ฝนกำลังจะตกที่${d.place} · รูปและพยากรณ์ตรงกัน`,'bad',true];
-  if(rain>=60)return[`พยากรณ์บอกฝนน่าจะตก (${rain}%) แต่รูปยังเห็น${obs}`,'bad',true];
-  if(obs==='ครึ้ม ฝนอาจตก')return[`ฟ้าครึ้ม แต่พยากรณ์ให้โอกาสฝนแค่ ${rain}% · เฝ้าดูต่อ`,'ink',false];
-  const agree=(obs==='ฟ้าใส'&&w.cc<50)||(obs==='มีเมฆ'&&w.cc>=30);
-  return[agree?`อากาศดี ไม่น่ามีฝน · รูปกับข้อมูลเมฆ (${w.cc}%) ตรงกัน`:`รูปเห็น${obs} แต่ข้อมูลเมฆอยู่ที่ ${w.cc}% · ไม่ตรงกัน`,agree?'good':'ink',false];
-}
+const rainOf=w=>w?Math.max(0,...(w.pp||[0])):0;
+const risky=d=>{const w=wx[d.id];if(!w)return false;const r=rainOf(w);return r>=60||(d.label==='ครึ้ม ฝนอาจตก'&&r>=50)};
 function draw(){
-  $('cnt').textContent=pts.length?`· ${pts.length} จุด`:'';
-  const fused=pts.map(d=>({d,w:wx[d.id],f:fuse(d,wx[d.id])}));
-  const risky=fused.filter(x=>x.f[2]);
-  if(pts.length){$('hHead').textContent=risky.length?`${risky.length} จาก ${pts.length} จุด เสี่ยงฝน`:`ยังไม่มีจุดเสี่ยงฝน`;
-    $('hSub').textContent=risky.length?'ภายใน 3 ชั่วโมง · '+risky.map(x=>x.d.place).join(' · '):`จาก ${pts.length} สถานีทั่วจังหวัด`}
-  else{$('hHead').textContent='—';$('hSub').textContent='รอสถานีแรก'}
+  const n=pts.length,rk=pts.filter(risky);
+  $('hHead').textContent=n?`${rk.length} / ${n}`:'—';
+  $('hSub').textContent=rk.length?rk.map(d=>d.place).join(' · '):(n?'ยังไม่มีจุดเสี่ยง':'สแกน QR เพื่อเข้าร่วม');
   const ph=pts.reduce((a,d)=>a+(d.photo_bytes||0),0),se=pts.reduce((a,d)=>a+(d.sent_bytes||0),0);
-  $('fSave').textContent=ph?`${kb(ph)} → ${kb(se)}`:'—';
-  if(ph)$('fBw').textContent=`ทั้งห้องส่งแค่ ${kb(se)} แทนรูปรวม ${kb(ph)}`;
-  if(bmap){const seen=new Set();fused.forEach(({d,w,f})=>{if(d.lat==null)return;seen.add(d.id);
-      const txt=`<b>${esc(d.name)}</b><br>${esc(d.place)}<br>AI: ${esc(d.label||'—')}${w?`<br>ฝนใน 3 ชม. ${esc(rainOf(w))}%`:''}`;
-      const col=f[2]?'#A23B3B':'#2F4F8F';
-      if(marks[d.id])marks[d.id].setLatLng([d.lat,d.lon]).setStyle({color:col,fillColor:col}).setPopupContent(txt);
-      else marks[d.id]=L.circleMarker([d.lat,d.lon],{radius:11,color:col,fillColor:col,fillOpacity:.75}).addTo(bmap).bindPopup(txt).bindTooltip(esc(d.name),{permanent:true,direction:'top',offset:[0,-9]});});
+  $('bwAll').innerHTML=ph?`<div class="p"><i style="width:90px;height:90px"></i><b style="font-size:20px">${kb(ph)}</b><span class="note">รูปทั้งหมด</span></div><div class="s"><i style="width:${Math.max(3,Math.round(90*Math.sqrt(se/ph)))}px;height:${Math.max(3,Math.round(90*Math.sqrt(se/ph)))}px"></i><b style="font-size:20px">${kb(se)}</b><span class="note">ส่งจริง</span></div>`:'';
+  if(bmap){const seen=new Set();pts.forEach(d=>{if(d.lat==null)return;seen.add(d.id);const rs=risky(d),w=wx[d.id];
+      const opt={radius:rs?16:11,color:rs?'#A23B3B':'#fff',weight:rs?4:2,fillColor:SKYCOL[d.label]||'#9AA6C2',fillOpacity:.95};
+      const tip=`${esc(d.name)}${w?` · ฝน ${esc(rainOf(w))}%`:''}`;
+      if(marks[d.id])marks[d.id].setLatLng([d.lat,d.lon]).setStyle(opt).setTooltipContent(tip);
+      else marks[d.id]=L.circleMarker([d.lat,d.lon],opt).addTo(bmap).bindTooltip(tip,{permanent:true,direction:'top',offset:[0,-10]})});
     Object.keys(marks).forEach(id=>{if(!seen.has(id)){marks[id].remove();delete marks[id]}});
-    const ll=pts.filter(d=>d.lat!=null).map(d=>[d.lat,d.lon]);if(ll.length&&!fitDone){bmap.fitBounds(ll,{padding:[40,40],maxZoom:13});fitDone=ll.length>1}}
-  $('tray').innerHTML=pts.length?fused.map(({d,w,f})=>`<div class="pt"><h3>${esc(d.name)}</h3><p>${esc(d.place)}</p>
-    <p>📷 AI จากรูป: <b>${d.label?esc(d.label)+' '+esc(d.conf)+'%':'—'}</b>${d.source==='gallery'?' <span class="pill" style="background:var(--brass-bg);color:var(--brass)">รูปที่ถ่ายไว้ก่อน</span>':''}</p>
-    <p>🛰️ พยากรณ์: <b>${w?`${esc(WMO(w.code))} · เมฆ ${esc(w.cc)}% · ${esc(w.t)}°C · ชื้น ${esc(w.h)}%`:'—'}</b></p>
-    <div class="rain">${w?.pp?.length?w.pp.map((p,i)=>`<span>+${i+1} ชม. ฝน ${esc(p)}%</span>`).join(''):'<span>โอกาสฝน —</span>'}</div>
-    <div class="verdict" style="color:var(--${f[1]})">${esc(f[0])}</div></div>`).join(''):'<p class="note">ยังไม่มีสถานี — ให้เพื่อนสแกน QR ด้านบน</p>';
+    const ll=pts.filter(d=>d.lat!=null).map(d=>[d.lat,d.lon]);if(ll.length&&!fitDone){bmap.fitBounds(ll,{padding:[50,50],maxZoom:13});fitDone=ll.length>1}}
+  $('tray').innerHTML=pts.map(d=>{const w=wx[d.id],pp=w?.pp||[];
+    return `<div class="pt${risky(d)?' risk':''}"><h3>${esc(d.name)}</h3><p class="pl">${esc(d.place)}</p>
+    <span class="skypill" style="background:${d.label?'var(--brass-bg)':'var(--slate-bg)'}">${d.label?'📷 '+esc(d.label):'รอรูป'}</span>${d.source==='gallery'?' <span class="note">รูปเก่า</span>':''}
+    ${w?` <span class="note">· เมฆ ${esc(w.cc)}% · ${esc(w.t)}°</span>`:''}
+    <div class="rain">${[0,1,2].map(i=>`<div><i style="height:${pp[i]??0}%"></i><span>+${i+1}ชม. ${pp[i]??'—'}%</span></div>`).join('')}</div></div>`}).join('');
 }
 $('wipe').onclick=async()=>{const p=$('pin').value.trim();$('pinErr').textContent='';
-  if(!p){$('pinErr').textContent='ใส่ PIN ก่อน';return}
+  if(!p){$('pinErr').textContent='ใส่ PIN';return}
   if($('wipe').dataset.ask!=='1'){$('wipe').dataset.ask='1';$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';return}
-  $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูลทั้งหมด';
-  const {data}=await sb.rpc('wipe_all',{p});if(data){pts=[];wx={};draw();setStatus('ลบข้อมูลทั้งหมดแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
+  $('wipe').dataset.ask='';$('wipe').textContent='ลบข้อมูล';
+  const {data}=await sb.rpc('wipe_all',{p});if(data){pts=[];wx={};draw();setStatus('ลบแล้ว')}else $('pinErr').textContent='PIN ไม่ถูกต้อง'};
 
-/* init */
-if(!sb)setStatus('โหลดระบบเชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
-else sb.rpc('ping').then(({error})=>error?setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true):setStatus('เชื่อมต่อแล้ว'));
+if(!sb)setStatus('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต',true);
+else sb.rpc('ping').then(({error})=>{if(error)setStatus('เชื่อมต่อฐานข้อมูลไม่ได้',true)});
 route();
 }
 </script>
