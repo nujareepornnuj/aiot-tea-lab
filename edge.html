@@ -180,6 +180,8 @@ function frame(t){
   draw();
 }
 function lg(y0,y1,stops){const g=cx.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+const VIDS=[0,1].map(()=>{const v=document.createElement('video');v.src='tealab-drive.mp4';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';return v});let vcur=0;const XF=.6;
+const VVY=.5,VDASH=.79; /* horizon & dashboard top in the video, as fractions of its height */
 const IMG={road:new Image(),cat:new Image()};IMG.road.src='tealab-road.jpg';IMG.cat.src='tealab-cat.webp';
 const VX=.72,VY=.505,DASH=.79; /* vanishing point & dashboard top, as fractions of the road image */
 const PATH=[[.505,.72],[.55,.65],[.6,.56],[.7,.47],[.79,.5]]; /* road centre x along image rows */
@@ -190,23 +192,27 @@ function draw(){
   if(!IMG.road.complete||!IMG.road.naturalWidth){cx.fillStyle=lg(0,H,[[0,'#1F1442'],[.5,'#4B2C7A'],[1,'#17302F']]);cx.fillRect(0,0,W,H);return}
   const f=fit(),hz=f.oy+VY*f.dh,dashY=f.oy+DASH*f.dh;
   /* forward motion: two zoom layers toward the vanishing point, cross-faded */
-  /* one continuous push-in toward the end of the road while the car moves; eases back between rounds */
-  const moving=G.state==='drive'||G.state==='cat'||G.state==='end',tz=moving?1+Math.min(.5,(G.travel-(G.rt0||0))/520):1;
-  G.z=G.z||1;G.z=tz>=G.z?tz:G.z+(tz-G.z)*.08;const Z=G.z;
-  const vxp=f.ox+VX*f.dw,vyp=hz,bob=G.v>0?Math.sin(now/90)*G.v/V0*1.2*DPR:0;
-  const toS=(fx,fy)=>[vxp+(f.ox+fx*f.dw-vxp)*Z,vyp+(f.oy+fy*f.dh-vyp)*Z+bob];
-  cx.save();cx.beginPath();cx.rect(0,0,W,dashY);cx.clip();
-  cx.drawImage(IMG.road,vxp-(vxp-f.ox)*Z,vyp-(vyp-f.oy)*Z+bob,f.dw*Z,f.dh*Z);
-  /* cat on the road */
+  /* driving video: plays forward continuously, its speed follows the car's speed */
+  const V=VIDS[vcur],N=VIDS[1-vcur],vok=V.readyState>=2;let vf=null;
+  if(vok){const iw=V.videoWidth,ih=V.videoHeight,sc=Math.max(W/iw,H/ih);vf={dw:iw*sc,dh:ih*sc,ox:(W-iw*sc)/2,oy:(H-ih*sc)/2};
+    const want=(G.state==='drive'||G.state==='cat')?G.v/V0:0,rate=Math.max(.0625,Math.round(want*16)/16),go=want>=.07;
+    const d=V.duration||15,left=d-V.currentTime,k=left<XF?Math.min(1,1-left/XF):0;
+    [V,N].forEach(x=>{if(Math.abs(x.playbackRate-rate)>.01)x.playbackRate=rate});
+    if(k>0&&N.paused&&go){N.currentTime=0;N.play().catch(()=>{})}
+    if(!go){VIDS.forEach(x=>{if(!x.paused)x.pause()})}else if(V.paused&&!V.ended)V.play().catch(()=>{});
+    cx.drawImage(V,vf.ox,vf.oy,vf.dw,vf.dh);
+    if(k>0&&N.readyState>=2){cx.globalAlpha=k;cx.drawImage(N,vf.ox,vf.oy,vf.dw,vf.dh);cx.globalAlpha=1}
+    if(V.ended||k>=1){V.pause();V.currentTime=0;vcur=1-vcur}}
+  else{cx.drawImage(IMG.road,f.ox,f.oy,f.dw,f.dh)}
+  const hzV=vf?vf.oy+VVY*vf.dh:hz,dashV=vf?vf.oy+VDASH*vf.dh:dashY;
+  cx.save();
   if(G.catOn&&G.catZ>0&&IMG.cat.complete&&IMG.cat.naturalWidth){
-    const zN=3,K=(dashY-hz-H*.03)*zN/Z,cz=Math.max(G.catZ,zN),iy=hz+K/cz,ify=(iy-f.oy)/f.dh,[cxp,cy]=toS(roadX(ify),ify),h=Math.max(16*DPR,(K/cz)*1.35*Z),w=h*IMG.cat.naturalWidth/IMG.cat.naturalHeight;
+    const zN=3,K=(dashV-hzV-H*.03)*zN,cz=Math.max(G.catZ,zN),cy=hzV+K/cz,cxp=W/2,h=Math.max(16*DPR,(K/cz)*1.35),w=h*IMG.cat.naturalWidth/IMG.cat.naturalHeight;
     let fx=0,fy=0,rot=0;if(G.catFly){const k=Math.min(1,(now-G.catFly)/700);fx=k*W*.5;fy=-k*H*.45;rot=k*6}
     const bob=G.state==='end'&&!G.catFly?Math.sin(now/180)*h*.03:0;
     cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(cxp,cy,w*.38,h*.05,0,0,6.28);if(!G.catFly)cx.fill();
     cx.save();cx.translate(cxp+fx,cy+fy-h/2+bob);cx.rotate(rot);cx.drawImage(IMG.cat,-w/2,-h/2,w,h);cx.restore()}
   cx.restore();
-  /* static dashboard */
-  cx.drawImage(IMG.road,0,DASH*f.ih,f.iw,(1-DASH)*f.ih,f.ox,dashY,f.dw,f.dh*(1-DASH));
   const braking=G.brakeAt&&now>=G.brakeAt&&G.v>0;
   if(braking){cx.fillStyle='rgba(217,83,79,.12)';cx.fillRect(0,0,W,H)}
   if(G.flash>0){cx.fillStyle=`rgba(217,83,79,${G.flash*.45})`;cx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-.02)}
