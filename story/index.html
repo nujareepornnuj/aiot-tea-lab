@@ -456,6 +456,58 @@ html[lang=th] .txt h3{line-height:1.3!important}
 .deep .n{transition:transform .6s cubic-bezier(.34,1.8,.64,1) calc(var(--d,0s) + .3s);transform:scale(0)}
 .rv.in .n{transform:scale(1)}
 </style>
+
+<style>
+/* layout fixes: no overlaps on short laptop screens and phones */
+.cap>div{transition:opacity .18s,transform .18s!important}
+.cap>div.on{transition:opacity .35s .2s,transform .35s .2s!important}
+html[lang=th] .cap h2,html[lang=th] .card .k,html[lang=th] .cmp h2,html[lang=th] .deep h2,html[lang=th] .bridge h2,html[lang=th] .end h2{line-height:1.3!important}
+.hero h1{font-size:min(9vw,13vh)!important}
+#s2 .cap{bottom:auto!important;top:4vh;left:4vw!important;transform:none!important;text-align:left;width:min(640px,52vw)!important}
+#s2 .cap>div{inset:0 auto auto 0!important}
+#s2 .cap h2{font-size:clamp(26px,3vw,44px)!important}
+.brain2{left:auto!important;right:8vw;transform:none!important}
+#h1 .bub{left:0!important;transform:none!important}
+@media (max-height:820px) and (min-width:701px){
+  .f1{bottom:3vh!important;width:min(13vw,150px)!important}.f3{bottom:4vh!important;width:min(7vw,80px)!important}
+  .d4,.d5{top:auto!important;bottom:8vh;width:min(12vw,140px)!important}
+  .hero p{font-size:clamp(18px,2vw,26px)!important}
+  #s1 .cap h2{font-size:clamp(24px,2.8vw,38px)!important}#s1 .cap p,#s2 .cap p{font-size:clamp(16px,1.6vw,21px)!important}
+  .town{bottom:20vh!important;height:26vh!important}.ground{bottom:calc(20vh - 14px)!important}.truck{bottom:20vh!important}
+  .cmp .card{padding:clamp(14px,2vw,26px)!important}.card .big{font-size:clamp(52px,7vw,96px)!important}.cmp h2{font-size:clamp(28px,3.2vw,44px)!important}
+}
+@media (max-width:700px){
+  .hero h1{font-size:13vw!important}.hero p{font-size:18px!important}
+  .f1{width:26vw!important;bottom:5vh!important}.f3{width:15vw!important;bottom:6vh!important}.f2{width:34vw!important}
+  .d4,.d5{display:none}
+  #langBtn{top:auto!important;bottom:12px;right:12px;min-height:40px;padding:8px 14px;font-size:14px}
+  .cloudbox span{white-space:normal!important;line-height:1.25}
+  #s1 .cap,#s2 .cap{left:3vw!important;right:3vw!important;width:auto!important;top:2vh!important}
+  #s1 .cap>div,#s2 .cap>div{padding:10px 14px!important;right:0!important}
+  #s1 .cap h2,#s2 .cap h2{font-size:21px!important}#s1 .cap p,#s2 .cap p{font-size:14px!important}
+  .cloudbox{top:27vh!important;right:4vw!important;width:84px!important}.cloudbox span{font-size:11px!important}
+  #s1 .timer{top:28vh!important;right:calc(4vw + 92px)!important;font-size:30px!important}
+  .srv{top:40vh!important;right:4vw!important;font-size:14px!important}
+  .lane.one{top:56%!important;height:22%!important}
+  .lane.one .car{width:96px!important}.lane.one .cat{width:58px!important}
+  .tag b{font-size:18px!important;padding:2px 10px!important}.tag small{font-size:12px!important}
+  .gapnote,.bubE{font-size:13px!important;padding:4px 10px!important}
+  .ctimer{font-size:26px!important;top:calc(56% - 64px)!important}
+  svg.wire text{font-size:13px!important}
+  .cmp{overflow-y:auto;place-items:start center!important;padding:3vh 0}
+  .cmp .row{grid-template-columns:1fr 1fr!important;gap:10px!important;width:94vw!important}
+  .cmp h2{font-size:22px!important}.cmp .card{padding:12px!important;border-radius:18px}
+  .card .big{font-size:44px!important}.card .k{font-size:20px!important}.card .m{font-size:14px!important}.card .u{font-size:12px!important}
+  .cmp .card img{width:34px!important}.formula{font-size:14px!important}.cmp .note{font-size:11px!important}
+  .cmp2 .card .m{font-size:13px!important}.cmp2 .bar{margin:8px 0 4px}
+  .town{left:2vw!important;right:2vw!important;bottom:22vh!important;height:20vh!important}.ground{bottom:calc(22vh - 10px)!important;height:10px}.truck{bottom:22vh!important;width:22vw!important}
+  .home .h{width:16vw!important}.home .sen{width:7vw!important}.home .al{width:8vw!important}.home .bub{font-size:12px!important;padding:4px 8px!important}
+  .brain2{top:auto!important;bottom:60vh;right:5vw!important}.brain2 img{width:80px!important}.brain2 .say{font-size:14px!important;max-width:60vw;white-space:normal}
+  .txt h3{font-size:30px!important}.txt p{font-size:17px!important}
+  .deep h2,.bridge h2,.end h2{font-size:30px!important}.deep .sub,.bridge p{font-size:17px!important}
+  .rung{grid-template-columns:44px minmax(0,1fr)!important}.rung em{grid-column:2;font-size:26px!important}.rung img{width:40px!important}
+}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -499,7 +551,7 @@ function render(){
   cat.style.transform=`translateX(calc(-50% + ${scare*14}vw)) translateY(${-Math.sin(scare*Math.PI)*80}px) rotate(${scare*-10}deg)`;
   car.classList.toggle('think',(!B&&p>.12&&p<.2)||(B&&p>.5&&p<.53));
   br.style.opacity=stop?1:0;br.style.left=brakeFrom+'%';br.style.width=Math.max(0,x-brakeFrom)+'%';
-  ctimer.style.opacity=!B&&showT?1:0;ctimer.textContent=ms+' ms';ctimer.style.left=($('lane').getBoundingClientRect().width*x/100)+'px';
+  ctimer.style.opacity=!B&&showT&&p<.3?1:0;ctimer.textContent=ms+' ms';ctimer.style.left=($('lane').getBoundingClientRect().width*x/100)+'px';
   timer.style.opacity=B&&showT?1:0;timer.textContent=ms+' ms';
   $('cloudbox').style.opacity=B?1:.35;
   const H=wire.clientHeight,lc=$('lane').getBoundingClientRect(),st=wire.getBoundingClientRect(),cb2=$('cloudbox').getBoundingClientRect();
@@ -536,8 +588,8 @@ function render2(){
   bubs[0].innerHTML=p>.25&&p<.32?T('j2'):T('j1');bubs[0].classList.toggle('on',alone);
   /* notes to the cloud */
   let svg='';const col='#C9A44A';
-  if(p>.36&&p<.44)svg+=note(homes[0],seg(p,.36,.43),'#2F55A0');
-  if(p>.53&&p<.6)homes.forEach(h=>svg+=note(h,seg(p,.53,.59),'#C0392B'));
+  if(p>.36&&p<.43)svg+=note(homes[0],seg(p,.36,.43),'#2F55A0');
+  if(p>.53&&p<.59)homes.forEach(h=>svg+=note(h,seg(p,.53,.59),'#C0392B'));
   wire2.innerHTML=svg;
   /* cloud speaks */
   let msg='',red=false;
