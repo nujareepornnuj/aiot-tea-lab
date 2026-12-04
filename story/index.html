@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge or Cloud?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+Thai:wght@500;700&family=Nunito:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, elegant tea-time storybook; one idea per screen.
+   IDEA: a picture book the presenter turns by scrolling.
+   PICTURE: soft 3D car, cat and cloud on a clean navy road, moving with the scroll.
+   COLOUR/TYPE: powder blue ground, navy ink, gold accent; Cormorant + Noto Serif Thai titles.
+   LAYOUT: full-screen sticky stages, captions low-centre, numbers large. */
+:root{color-scheme:light dark;--bg:light-dark(#DCE8F5,#0F1A3D);--bg2:light-dark(#EEF4FB,#16245A);--ink:light-dark(#1B2A5E,#E9EEF8);--soft:light-dark(#2E3F72,#C9D5F0);--gold:#C9A44A;--road:light-dark(#22306A,#2A3A7A);--red:#D9534F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Cormorant Garamond","Noto Serif Thai",serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+.th{font-family:"Noto Serif Thai",serif}
+html[lang=th] h1,html[lang=th] h2,html[lang=th] h3{line-height:1.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>#langBtn{position:fixed;top:14px;right:14px;z-index:50;font:700 15px Nunito,"Noto Sans Thai",sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:999px;padding:10px 18px;min-height:44px;box-shadow:0 6px 18px rgba(27,42,94,.15);cursor:pointer}#langBtn:focus-visible{outline:3px solid var(--gold)}</style>
+<button id="langBtn" type="button">ไทย</button>
+
+<style>
+.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:6vh 6vw;position:relative;overflow:hidden;background:url(img/bg-hero.jpg) center bottom/cover #3E6FD0;color:#fff}
+.hero h1{text-shadow:0 4px 24px rgba(20,30,80,.35)}
+.hero p,.hero .cue{color:#F3F6FF!important;text-shadow:0 2px 10px rgba(20,30,80,.4)}
+.hero .eyebrow{color:#FFE3A3!important}
+.hero h1 em{color:#FFD27A!important}
+.hero h1{font-size:clamp(40px,7vw,96px)}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:var(--soft);font-size:clamp(17px,1.6vw,22px);margin:18px 0 0}
+.hero .eyebrow{font-family:"Cormorant Garamond",serif;font-size:clamp(18px,1.8vw,24px);color:var(--gold);margin-bottom:14px;font-weight:600}
+.float{position:absolute;z-index:1;filter:drop-shadow(0 18px 24px rgba(27,42,94,.25));animation:bob 6s ease-in-out infinite}
+.f1{width:min(18vw,190px);left:8vw;bottom:14vh}
+.f2{width:min(24vw,300px);right:2vw;top:2vh;animation-delay:-2s}
+.drift{position:absolute;filter:drop-shadow(0 16px 22px rgba(27,42,94,.22));animation:drift linear infinite;z-index:0}
+.d1{width:min(24vw,290px);left:1vw;top:2vh;animation-duration:38s}
+.d2{width:min(12vw,150px);left:30vw;top:1vh;animation-duration:46s;animation-delay:-12s}
+.d3{width:min(11vw,130px);right:28vw;top:3vh;animation-duration:34s;animation-delay:-6s}
+.d4{width:min(16vw,190px);left:24vw;top:62vh;animation-duration:42s;animation-delay:-20s;opacity:.95}
+.d5{width:min(18vw,220px);right:12vw;top:58vh;animation-duration:50s;animation-delay:-30s;opacity:.95}
+@keyframes drift{0%{transform:translateX(-3vw)}50%{transform:translateX(3vw)}100%{transform:translateX(-3vw)}}
+.hero>div:not(.cue){position:relative;z-index:2}
+.f3{width:min(9vw,96px);right:20vw;bottom:16vh;animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.cue{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);color:var(--soft);font-size:15px}
+.cue::after{content:"";display:block;width:2px;height:34px;margin:8px auto 0;background:linear-gradient(var(--gold),transparent);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}
+</style>
+<header class="hero">
+  <img class="float f1" src="img/car.png" alt="">
+  <img class="float f2" src="img/cloud.png" alt="">
+  <img class="drift d1" src="img/cloud.png" alt=""><img class="drift d2" src="img/cloud.png" alt=""><img class="drift d3" src="img/cloud.png" alt=""><img class="drift d4" src="img/cloud.png" alt=""><img class="drift d5" src="img/cloud.png" alt="">
+  <img class="float f3" src="img/cat.png" alt="">
+  <div>
+    <div class="eyebrow">Deployment Strategy · Edge vs. Cloud</div>
+    <h1 data-k="h0">Who should <em>decide</em>?</h1>
+    <p data-k="h0b">The device itself, or a computer far away?</p>
+  </div>
+  <div class="cue" data-k="cue">Scroll down</div>
+</header>
+<style>
+.intro{padding:12vh 6vw;max-width:1180px;margin:0 auto}
+.intro .lead{text-align:center;margin-bottom:8vh}
+.intro .lead h2{font-size:clamp(30px,3.6vw,52px)}
+.intro .lead p{color:var(--soft);font-size:clamp(17px,1.6vw,22px);margin:12px 0 0}
+.step{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:62vh;opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.step.in{opacity:1;transform:none}
+.step:nth-of-type(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.step:nth-of-type(even) .pic{order:2}
+.pic{display:flex;flex-wrap:wrap;justify-content:center;gap:2vw;position:relative}
+.pic img{width:min(13vw,140px);filter:drop-shadow(0 16px 22px rgba(27,42,94,.22))}
+.pic img.lg{width:min(22vw,230px)}
+.txt h3{font-family:"Cormorant Garamond","Noto Serif Thai",serif;font-size:clamp(28px,3vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.txt h3 em{font-style:normal;color:var(--gold)}
+.txt p{font-size:clamp(17px,1.5vw,21px);margin:0 0 10px}
+.txt .word{display:inline-block;background:var(--bg2);border-radius:999px;padding:4px 16px;font-weight:700;margin-top:6px;box-shadow:0 6px 16px rgba(27,42,94,.1)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:10px}
+.three .card{padding:clamp(16px,2vw,28px)}
+.three .card img{width:64px}
+.three .card .k{font-size:clamp(20px,1.9vw,26px)}
+.three .card p{margin:6px 0 0;font-size:clamp(15px,1.25vw,18px)}
+.three .card small{display:block;color:var(--soft);margin-top:6px}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.where .card{padding:18px}
+.where .card img{width:56px}
+@media(max-width:700px){.step,.step:nth-of-type(even){grid-template-columns:1fr;min-height:auto;padding:6vh 0}.step:nth-of-type(even) .pic{order:0}.three,.where{grid-template-columns:1fr}.pic img{width:90px}}
+</style>
+<section class="intro soft" style="--img:url(img/bg-hero.jpg)">
+  <div class="lead"><h2 data-k="i0">First, a tiny story about smart things.</h2><p data-k="i0b">No tech words needed. Let’s start from zero.</p></div>
+
+  <div class="step"><div class="pic"><img src="img/phone.png" alt=""><img src="img/watch.png" alt=""><img src="img/car.png" alt=""></div>
+    <div class="txt"><h3 data-k="i1">Many things around us can <em>feel</em>.</h3><p data-k="i1b">A phone feels when you shake it. A watch counts your steps. A car camera sees the road.</p><span class="word" data-k="i1c">These “feeling parts” are called sensors.</span></div></div>
+
+  <div class="step"><div class="pic"><img class="lg" src="img/antenna.png" alt=""></div>
+    <div class="txt"><h3 data-k="i2">When things can <em>talk</em> over the internet, we call it IoT.</h3><p data-k="i2b">IoT means Internet of Things. Each thing sends what it feels to other computers.</p><span class="word" data-k="i2c">IoT = Internet of Things</span></div></div>
+
+  <div class="step"><div class="pic"><img class="lg" src="img/brain.png" alt=""></div>
+    <div class="txt"><h3 data-k="i3">Add AI, and things can also <em>think</em>. That’s AIoT.</h3><p data-k="i3b">AI looks at what the sensors feel and decides: “Is that a cat?” “Is this an earthquake?”</p><span class="word" data-k="i3c">AIoT = AI + Internet of Things</span></div></div>
+
+  <div class="step wide"><div class="pic"><img src="img/car.png" alt=""><img src="img/cloud.png" alt=""></div>
+    <div class="txt"><h3 data-k="i4">But <em>where</em> should the thinking happen?</h3>
+      <div class="where">
+        <div class="card e"><img src="img/brain.png" alt=""><div class="k">EDGE</div><p data-k="i4e">Inside the device, right next to you.</p></div>
+        <div class="card"><img src="img/cloud.png" alt=""><div class="k">CLOUD</div><p data-k="i4c">In a big computer far away (a data center).</p></div>
+      </div></div></div>
+
+  <div class="step wide"><div class="pic" style="display:none"></div>
+    <div class="txt"><h3 data-k="i5">We will check <em>3 things</em>.</h3>
+      <div class="three">
+        <div class="card"><img src="img/watch.png" alt=""><div class="k" data-k="i5a">Speed</div><p data-k="i5a2">How fast can it answer?</p><small>Latency</small></div>
+        <div class="card"><img src="img/env.png" alt=""><div class="k" data-k="i5b">Data road</div><p data-k="i5b2">How much data must travel?</p><small>Bandwidth</small></div>
+        <div class="card"><img src="img/batt.png" alt=""><div class="k" data-k="i5c">Battery</div><p data-k="i5c2">How much energy does it use?</p><small>Power</small></div>
+      </div></div></div>
+
+  <div class="lead" style="margin:8vh 0 0"><h2 data-k="i6">Now let’s watch two stories.</h2><p data-k="i6b">Story 1: a car and a cat. Story 2: a town and an earthquake.</p></div>
+</section>
+
+<style>
+.scene{position:relative;height:1100vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:linear-gradient(var(--bg2),var(--bg) 70%)}
+#s1 .stage{background:url(img/bg-car.jpg) center 45%/cover #7C99D8}
+#s2 .stage{background:url(img/bg-town.jpg) center 55%/cover #7C99D8}
+#s1 .cloudbox span,#s1 .tag small{color:#1B2A5E}
+
+#s1 .cap,#s2 .cap{width:min(820px,88vw)}
+#s1 .cap{bottom:auto;top:4vh;left:4vw;transform:none;text-align:left;width:min(620px,60vw)}
+#s1 .cap>div{inset:0 auto auto 0}
+#s1 .cap h2{font-size:clamp(22px,2.4vw,34px)}
+#s1 .cap>div,#s2 .cap>div{background:rgba(246,249,255,.86);border-radius:22px;padding:14px 22px;box-shadow:0 12px 30px rgba(20,30,80,.18);backdrop-filter:blur(6px)}
+#s1 .cap p,#s2 .cap p{color:#33457A}
+.brain2 .say:not(:empty){display:inline-block;background:rgba(246,249,255,.9);border-radius:999px;padding:6px 18px;box-shadow:0 8px 20px rgba(20,30,80,.18)}
+#s1 .timer{color:#fff;text-shadow:0 2px 12px rgba(20,30,80,.45)}
+.sky{position:absolute;inset:0 0 auto 0;height:34%}
+.cloudbox{position:absolute;right:7vw;top:4vh;width:min(15vw,170px);text-align:center;transition:transform .3s}
+.cloudbox img{width:100%;filter:drop-shadow(0 14px 20px rgba(27,42,94,.25))}
+.cloudbox span{display:block;font-size:14px;color:var(--soft);margin-top:-6px}
+.lane{position:absolute;left:0;right:0;height:18%}
+.lane.e{top:50%}.lane.c{top:69%}
+.road{position:absolute;left:0;right:0;bottom:0;height:46%;background:var(--road);box-shadow:inset 0 6px 0 rgba(255,255,255,.08),0 10px 30px rgba(27,42,94,.18)}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,var(--gold) 0 34px,transparent 34px 70px);opacity:.85}
+.tag{position:absolute;left:3vw;top:0;display:flex;align-items:center;gap:10px;font-weight:600;font-size:clamp(14px,1.3vw,18px)}
+.tag b{font-family:"Cormorant Garamond",serif;font-size:clamp(20px,2vw,28px);letter-spacing:.02em}
+.tag.e b{color:var(--gold)}
+.tag small{color:var(--soft);font-weight:400}
+.car{position:absolute;bottom:14%;width:clamp(90px,10vw,150px);left:0;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 10px 8px rgba(0,0,0,.28));will-change:left}
+.chip{position:absolute;left:50%;top:-14px;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,164,74,.6);opacity:0}
+.car.think .chip{opacity:1;animation:ping 1s infinite}
+@keyframes ping{100%{box-shadow:0 0 0 18px rgba(201,164,74,0)}}
+.cat{position:absolute;bottom:20%;width:clamp(60px,6.5vw,96px);left:78%;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.brake{position:absolute;left:0;bottom:6%;height:5px;border-radius:3px;background:var(--red);opacity:0}
+.gapnote{position:absolute;bottom:104%;font-weight:600;font-size:clamp(14px,1.3vw,18px);color:var(--ink);opacity:0;transform:translateX(-50%);white-space:nowrap}
+.gapnote i{font-style:normal;color:var(--gold)}
+.lane.one{top:50%;height:28%}
+.lane.one .car{width:clamp(130px,14vw,210px)}
+.lane.one .cat{width:clamp(80px,8.5vw,130px)}
+.ctimer{position:absolute;transform:translateX(-50%);top:calc(50% - 4vw - 70px);font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(36px,4vw,58px);color:#fff;text-shadow:0 2px 12px rgba(20,30,80,.5);opacity:0;white-space:nowrap}
+.tag{transition:opacity .3s}
+.bubE{position:absolute;bottom:104%;font-weight:800;font-size:clamp(18px,1.8vw,26px);background:#C9A44A;color:#13204A;padding:6px 16px;border-radius:999px;transform:translateX(-50%);white-space:nowrap;opacity:0;box-shadow:0 8px 20px rgba(20,30,80,.25)}
+.srv{position:absolute;right:7vw;top:calc(4vh + min(15vw,170px)*.95 + 70px);font-weight:800;font-size:clamp(18px,1.8vw,26px);background:#fff;color:#13204A;padding:6px 16px;border-radius:999px;opacity:0;box-shadow:0 8px 20px rgba(20,30,80,.25);white-space:nowrap}
+.formula{grid-column:1/-1;text-align:center;font-weight:800;font-size:clamp(18px,1.8vw,26px);margin:4px 0 0;color:var(--ink)}
+svg.wire text{font:800 18px Nunito,"Noto Sans Thai",sans-serif}
+svg.wire{z-index:3;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.timer{position:absolute;right:calc(7vw + min(15vw,170px) + 12px);top:calc(4vh + min(15vw,170px)*.2);white-space:nowrap;width:auto!important;font-family:"Cormorant Garamond",serif;font-size:clamp(26px,3vw,44px);font-weight:700;color:var(--ink);opacity:0;width:min(15vw,170px);text-align:center}
+.cap{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);width:min(860px,90vw);text-align:center}
+.cap h2{font-size:clamp(26px,3vw,42px)}
+.cap p{margin:8px 0 0;color:var(--soft);font-size:clamp(16px,1.4vw,20px)}
+.cap>div{position:absolute;inset:auto 0 0 0;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(10px)}
+.cap>div.on{opacity:1;transform:none}
+.cmp{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);opacity:0;pointer-events:none;transition:opacity .4s}
+.cmp.on{opacity:1}
+.cmp .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,48px);width:min(1000px,90vw)}
+.card{background:var(--bg2);border-radius:28px;padding:clamp(20px,3vw,40px);text-align:center;box-shadow:0 20px 50px rgba(27,42,94,.14)}
+.card img{width:72px}
+.card .k{font-family:"Cormorant Garamond",serif;font-size:clamp(22px,2.2vw,30px);font-weight:700}
+.card.e .k{color:var(--gold)}
+.card .big{font-size:clamp(48px,7vw,104px);margin:6px 0 0}
+.card .u{color:var(--soft)}
+.card .m{margin-top:14px;font-size:clamp(17px,1.5vw,21px)}
+.card .m b{font-size:1.4em}
+.cmp h2{grid-column:1/-1;text-align:center;font-size:clamp(26px,3vw,42px);margin-bottom:6px}
+.cmp .note{grid-column:1/-1;text-align:center;color:var(--soft);font-size:14px}
+@media(max-width:600px){.tag small{display:none}.cmp .row{grid-template-columns:1fr}.card img{width:48px}}
+</style>
+<section class="scene" id="s1">
+  <div class="stage">
+    <div class="cloudbox" id="cloudbox"><img src="img/cloud.png" alt="Cloud server"><span data-k="cl">Cloud server · far away</span></div>
+    <div class="timer" id="timer">0 ms</div>
+    <div class="srv" id="srv" data-k="sv">Cat! → Brake!</div>
+    <svg class="wire" id="wire" aria-hidden="true"></svg>
+
+    <div class="lane one" id="lane">
+      <div class="tag" id="tag"><b id="tagB">EDGE</b><small id="tagS" data-k="te">thinks inside the car</small></div>
+      <div class="road"><div class="brake" id="br"></div></div>
+      <img class="cat" id="cat" src="img/cat.png" alt="cat">
+      <div class="bubE" id="bub" data-k="be">Cat! Brake!</div>
+      <div class="gapnote" id="gap"></div>
+      <div class="car" id="car"><img src="img/car.png" alt="car" style="width:100%"><span class="chip"></span></div>
+    </div>
+    <div class="ctimer" id="ctimer">0 ms</div>
+    <div class="cap" id="cap">
+      <div data-from="0" data-to=".06"><h2 data-k="a1">Car 1: the Edge car. Its brain is inside the car.</h2><p data-k="a1b">It drives at 100 km/h.</p></div>
+      <div data-from=".06" data-to=".12"><h2 data-k="c2">A cat jumps out!</h2><p data-k="a2b">The camera sees it.</p></div>
+      <div data-from=".12" data-to=".2"><h2 data-k="a3">The AI chip inside the car looks at the picture: “Cat!”</h2><p data-k="a3b">No internet needed. It takes about 10 ms.</p></div>
+      <div data-from=".2" data-to=".3"><h2 data-k="a4">It brakes right away.</h2><p data-k="a4b">In 10 ms the car only moves 0.3 m before braking.</p></div>
+      <div data-from=".3" data-to=".4"><h2 data-k="a5">It stops 4.2 m before the cat. Safe!</h2><p data-k="a5b">Now let’s try the same thing with the Cloud car.</p></div>
+      <div data-from=".42" data-to=".48"><h2 data-k="q1">Car 2: the Cloud car. Its brain is far away.</h2><p data-k="q1b">Same car, same speed: 100 km/h.</p></div>
+      <div data-from=".48" data-to=".53"><h2 data-k="b2">The same cat jumps out!</h2><p data-k="a2b">The camera sees it.</p></div>
+      <div data-from=".53" data-to=".62"><h2 data-k="b3">The car sends the picture to the Cloud.</h2><p data-k="b3b">The picture travels over the internet to a data center far away.</p></div>
+      <div data-from=".62" data-to=".66"><h2 data-k="b4">The big computer looks: “Cat! Brake!”</h2><p data-k="b4b">It is smart, but it is far away.</p></div>
+      <div data-from=".66" data-to=".74"><h2 data-k="b5">The answer travels back… and the car is still moving!</h2><p data-k="c4b">Every 0.1 second of waiting = 2.8 more meters.</p></div>
+      <div data-from=".74" data-to=".82"><h2 data-k="b6">Brake! So close… only 0.3 m left.</h2><p data-k="b6b">The cat jumps away just in time.</p></div>
+      <div data-from=".82" data-to=".89"><h2 data-k="c7">This waiting time has a name: latency.</h2><p data-k="c7b">Latency = the time from “I see it” to “I do it”. Less latency = safer.</p></div>
+    </div>
+
+    <div class="cmp" id="cmp">
+      <div class="row">
+        <h2 data-k="m1">Only 140 ms apart… but 3.9 meters apart.</h2>
+        <div class="card e"><img src="img/brain.png" alt=""><div class="k">EDGE</div><div class="big" data-n="10">0</div><div class="u" data-k="u1">ms before braking</div><div class="m" data-k="mE">Car moves <b>0.3</b> m more</div></div>
+        <div class="card"><img src="img/cloud.png" alt=""><div class="k">CLOUD</div><div class="big" data-n="150">0</div><div class="u" data-k="u1">ms before braking</div><div class="m" data-k="mC">Car moves <b>4.2</b> m more</div></div>
+        <p class="formula" data-k="m2">Extra distance = speed × waiting time → 27.8 m/s × 0.15 s ≈ 4.2 m</p>
+        <p class="note" data-k="n1">Example numbers: thinking in the car ≈ 10 ms · a trip to the server and back ≈ 150 ms · 100 km/h = 27.8 m every second</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.deep{padding:12vh 6vw;max-width:1180px;margin:0 auto;text-align:center}
+.deep h2{font-size:clamp(38px,4.6vw,66px)}
+.deep .sub{font-size:clamp(20px,2vw,28px);font-weight:600;margin:14px auto 0;max-width:900px}
+.deep .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:6vh;text-align:center}
+.deep .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:5vh;text-align:left}
+.deep .card .n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:20px;margin-bottom:8px}
+.deep .card p{font-size:clamp(18px,1.6vw,23px);font-weight:600;margin:8px 0 0}
+.deep .card .ms{font-family:"Cormorant Garamond",serif;font-size:clamp(34px,3.6vw,52px);font-weight:700;color:#B07F12;margin-top:6px}
+.deep .warn{margin-top:5vh;display:flex;gap:20px;align-items:center;text-align:left;background:#13204A;color:#fff;border-radius:28px;padding:clamp(18px,2.6vw,34px)}
+.deep .warn img{width:72px;flex:none}
+.deep .warn b{font-size:clamp(22px,2.2vw,32px);display:block}
+.deep .warn span{font-size:clamp(18px,1.6vw,23px)}
+.ladder{display:grid;gap:14px;margin-top:5vh;text-align:left}
+.rung{text-align:left!important;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 24px!important}
+.rung img{width:64px}
+.rung b{display:block;font-size:clamp(20px,1.9vw,27px)}
+.rung span{display:block;font-size:clamp(16px,1.4vw,20px);font-weight:600;color:var(--soft)}
+.rung em{font-style:normal;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(30px,3.2vw,46px);color:#B07F12;white-space:nowrap}
+.lbar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:10px;overflow:hidden}
+.lbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#C9A44A,#C0392B);transition:width 1.2s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + .4s)}
+.rung.in .lbar i{width:var(--w)}
+.deep .src{margin-top:3vh;font-size:15px;color:var(--soft)}
+.deep .src a{color:inherit}
+.deep table{width:100%;border-collapse:collapse;margin-top:5vh;font-size:clamp(17px,1.6vw,22px);text-align:left;background:var(--bg2);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(27,42,94,.14)}
+.deep th,.deep td{padding:16px 20px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);vertical-align:top}
+.deep th{background:var(--ink);color:#fff;font-size:clamp(18px,1.7vw,24px)}
+.deep td:first-child{font-weight:800}
+@media(max-width:700px){.deep .row3,.deep .row2{grid-template-columns:1fr}}
+</style>
+<section class="deep soft" style="--img:url(img/bg-car.jpg)">
+  <h2 data-k="w0">Why does the Cloud take longer?</h2>
+  <p class="sub" data-k="w0b">The answer has to make a round trip. Three steps, one after another:</p>
+  <div class="row3">
+    <div class="card"><span class="n">1</span><div class="k" data-k="w1">Send</div><p data-k="w1b">The photo travels over the internet to the data center.</p><div class="ms">~60 ms</div></div>
+    <div class="card"><span class="n">2</span><div class="k" data-k="w2">Think</div><p data-k="w2b">The big computer runs the AI and decides.</p><div class="ms">~30 ms</div></div>
+    <div class="card"><span class="n">3</span><div class="k" data-k="w3">Reply</div><p data-k="w3b">The answer travels all the way back to the car.</p><div class="ms">~60 ms</div></div>
+  </div>
+  <p class="sub" data-k="w4">Total ≈ 150 ms. The Edge car skips steps 1 and 3, so it only needs about 10 ms.</p>
+  <div class="warn"><img src="img/warn.png" alt=""><div><b data-k="w5">And if there is no internet?</b><span data-k="w5b">In a tunnel or far from the city, the Cloud car cannot get any answer. The Edge car still brakes.</span></div></div>
+  <p class="src" data-k="w6">The ms numbers are examples to explain the idea. Real numbers change with the network and the distance.</p>
+  <h2 style="margin-top:12vh" data-k="z0">Where is the Cloud?</h2>
+  <p class="sub" data-k="z0b">“The Cloud” is not in the sky. It is a building full of computers (a data center). The farther away it is, the longer the trip.</p>
+  <div class="ladder">
+    <div class="card rung"><img src="img/brain.png" alt=""><div><b data-k="z1">Inside the device</b><span data-k="z1b">Edge: the AI chip is right inside the car or phone.</span><div class="lbar"><i style="--w:6%"></i></div></div><em>~10 ms</em></div>
+    <div class="card rung"><img src="img/house.png" alt=""><div><b data-k="z2">Edge server nearby</b><span data-k="z2b">A computer in the same factory or the same city. Some people call this fog computing.</span><div class="lbar"><i style="--w:16%"></i></div></div><em>~20 ms</em></div>
+    <div class="card rung"><img src="img/cloud.png" alt=""><div><b data-k="z3">Data center in the same country</b><span data-k="z3b">For example, a cloud data center in Thailand.</span><div class="lbar"><i style="--w:40%"></i></div></div><em>~60 ms</em></div>
+    <div class="card rung"><img src="img/cloud.png" alt=""><div><b data-k="z4">Data center in another country</b><span data-k="z4b">For example, a data center in Singapore or further away.</span><div class="lbar"><i style="--w:100%"></i></div></div><em>~150 ms</em></div>
+  </div>
+  <p class="sub" data-k="z5">Closer = faster. But any Cloud still needs the internet, and the answer still has to travel back.</p>
+  <p class="src" data-k="z6">Example round-trip times to show the idea. Real times depend on the network, the distance and how busy the server is.</p>
+
+</section>
+<style>
+.bridge{min-height:90vh;display:grid;place-items:center;text-align:center;padding:10vh 6vw}
+.bridge h2{font-size:clamp(30px,3.8vw,54px)}
+.bridge h2 em{font-style:normal;color:var(--gold)}
+.bridge p{color:var(--soft);font-size:clamp(17px,1.6vw,22px);margin:14px 0 0}
+.bridge img{width:min(14vw,130px);margin-bottom:10px;filter:drop-shadow(0 14px 20px rgba(27,42,94,.25))}
+.scene2{position:relative;height:760vh}
+.town{position:absolute;left:4vw;right:4vw;bottom:26vh;height:30vh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.ground{position:absolute;left:0;right:0;bottom:calc(26vh - 14px);height:14px;border-radius:7px;background:var(--road);box-shadow:0 10px 30px rgba(27,42,94,.18)}
+.home{position:relative;text-align:center;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s}
+.home.in{opacity:1;transform:none}
+.home .h{width:min(13vw,150px);filter:drop-shadow(0 10px 10px rgba(27,42,94,.22))}
+.home .sen{position:absolute;left:50%;top:-6%;width:min(4.5vw,52px);transform:translateX(-50%)}
+.home.shake .h,.home.shake .sen{animation:shk .18s linear infinite}
+@keyframes shk{25%{translate:-5px 0}75%{translate:5px 0}}
+.home .al{position:absolute;left:50%;top:-34%;width:min(5vw,58px);transform:translateX(-50%) scale(0);transition:transform .3s}
+.home.alarm .al{transform:translateX(-50%) scale(1)}
+.home .bub{position:absolute;left:50%;top:-58%;transform:translateX(-50%);background:var(--bg2);border-radius:16px;padding:8px 14px;font-weight:700;font-size:clamp(13px,1.2vw,17px);white-space:nowrap;box-shadow:0 10px 24px rgba(27,42,94,.15);opacity:0;transition:opacity .3s}
+.home .bub.on{opacity:1}
+.home .bub s{color:var(--red);text-decoration-thickness:3px}
+.truck{position:absolute;bottom:26vh;width:min(12vw,140px);left:-15%;transform:scaleX(-1);filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.brain2{position:absolute;left:50%;top:5vh;transform:translateX(-50%);text-align:center}
+.brain2 img{width:min(13vw,150px);filter:drop-shadow(0 14px 20px rgba(27,42,94,.25))}
+.brain2 .say{margin-top:-4px;font-weight:700;font-size:clamp(15px,1.4vw,20px);min-height:1.6em}
+.brain2 .say.red{color:var(--red)}
+.flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none}
+.cmp2 .card img{width:64px}
+.cmp2 .bar{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:14px 0 6px;overflow:hidden}
+.cmp2 .bar i{display:block;height:100%;background:var(--gold);border-radius:7px;width:0;transition:width 1s}
+.cmp2.on .bar i{width:var(--w)}
+</style>
+<section class="bridge soft" style="--img:url(img/bg-car.jpg)">
+  <div><img src="img/brain.png" alt=""><h2 data-k="b1">Need to act in a split second? <em>Let the Edge decide.</em></h2><p data-k="b1b">But… is the Edge always the winner?</p></div>
+</section>
+
+<section class="scene2" id="s2">
+  <div class="stage">
+    <div class="brain2"><img src="img/cloud.png" alt="Cloud server"><div class="say" id="say"></div></div>
+    <svg class="wire" id="wire2" aria-hidden="true"></svg>
+    <div class="ground"></div>
+    <div class="town" id="town"></div>
+    <img class="truck" id="truck" src="img/truck.png" alt="truck">
+    <div class="flash" id="flash"></div>
+    <div class="cap" id="cap2">
+      <div data-from="0" data-to=".08"><h2 data-k="d1">Every house has a tiny shake sensor.</h2><p data-k="d1b">It feels when the house shakes.</p></div>
+      <div data-from=".08" data-to=".15"><h2 data-k="d5">The sensor is called an accelerometer.</h2><p data-k="d5b">It is the same tiny chip that turns your phone screen when you turn the phone.</p></div>
+      <div data-from=".15" data-to=".32"><h2 data-k="d2">A big truck goes by. House 1 shakes!</h2><p data-k="d2b">If house 1 decides alone: “Earthquake!” … Oops. It was only a truck.</p></div>
+      <div data-from=".32" data-to=".5"><h2 data-k="d3">Now every sensor tells the Cloud.</h2><p data-k="d3b">The Cloud sees: only one house shook. “Just a truck. Don’t worry.”</p></div>
+      <div data-from=".5" data-to=".66"><h2 data-k="d4">Now all houses shake at the same time…</h2><p data-k="d4b">The Cloud sees the whole town: “This is a real earthquake! Warn everyone!”</p></div>
+      <div data-from=".66" data-to=".77"><h2 data-k="d6">One house can’t tell a truck from an earthquake.</h2><p data-k="d6b">Many houses together can. Only the Cloud can see all of them at once.</p></div>
+    </div>
+    <div class="cmp cmp2" id="cmp2">
+      <div class="row">
+        <h2 data-k="e1">The Cloud sees the big picture.</h2>
+        <div class="card"><img src="img/env.png" alt=""><div class="k" data-k="e2">Send a tiny note</div><div class="m" data-k="e2b">“I felt a shake!” instead of every number, all the time</div><div class="bar" style="--w:2%"><i></i></div><div class="u" data-k="e2c">about 20 bytes, only when it shakes</div><div class="bar" style="--w:100%"><i></i></div><div class="u" data-k="e2d">about 1,200 bytes every second if it sends everything</div></div>
+        <div class="card"><img src="img/batt.png" alt=""><div class="k" data-k="e3">Save the battery</div><div class="m" data-k="e3b">The sensor stays quiet until something happens</div><div class="bar" style="--w:90%"><i></i></div><div class="u" data-k="e3c">sends only small notes → battery lasts long</div><div class="bar" style="--w:30%"><i></i></div><div class="u" data-k="e3d">streams all the time → battery runs out fast</div></div>
+        <p class="note" data-k="n2">Example numbers: a shake sensor reads 100 times a second × 3 directions × 4 bytes ≈ 1,200 bytes per second</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="deep soft" style="--img:url(img/bg-town.jpg)">
+  <h2 data-k="r0">This really happens!</h2>
+  <p class="sub" data-k="r0b">Android Earthquake Alerts turns millions of phones into tiny earthquake sensors.</p>
+  <div class="row3">
+    <div class="card"><span class="n">1</span><div class="k">EDGE</div><p data-k="r1">Each phone feels shaking with its accelerometer and only sends a short signal with a rough location.</p></div>
+    <div class="card"><span class="n">2</span><div class="k">CLOUD</div><p data-k="r2">The server puts many phones together and checks: is this really an earthquake? Where? How big?</p></div>
+    <div class="card"><span class="n">3</span><div class="k" data-k="r3t">Alert</div><p data-k="r3">Phones nearby get a warning, often seconds before the strong shaking arrives.</p></div>
+  </div>
+  <p class="sub" data-k="r4">Edge feels. Cloud decides. Together they warn people in nearly 100 countries.</p>
+  <p class="src"><span data-k="r5">Source:</span> <a href="https://www.research.google/blog/android-earthquake-alerts-a-global-system-for-early-warning/">Google Research, “Android Earthquake Alerts: A global system for early warning” (July 2025)</a></p>
+
+  <h2 style="margin-top:12vh" data-k="x0">Best of both: real examples</h2>
+  <table class="stack">
+    <thead><tr><th data-k="x1">Example</th><th>EDGE</th><th>CLOUD</th></tr></thead>
+    <tbody>
+      <tr><td data-k="x2">Self-driving car</td><td data-k="x2e">Sees a cat and brakes right away</td><td data-k="x2c">Collects trips from many cars to make better maps and smarter AI</td></tr>
+      <tr><td data-k="x3">Earthquake alert</td><td data-k="x3e">Phone feels shaking, sends a tiny note</td><td data-k="x3c">Checks many phones together, then warns everyone</td></tr>
+      <tr><td data-k="x4">Food factory camera</td><td data-k="x4e">Spots a bad vegetable on the line and removes it at once</td><td data-k="x4c">Adds up all lines and days into one quality report</td></tr>
+      <tr><td data-k="x5">Smart watch</td><td data-k="x5e">Counts steps and heartbeats on your wrist</td><td data-k="x5c">Shows your health trend over weeks and months</td></tr>
+    </tbody>
+  </table>
+</section>
+<style>
+.end{padding:12vh 6vw 14vh;text-align:center;background:linear-gradient(var(--bg),var(--bg2))}
+.end h2{font-size:clamp(32px,4vw,58px)}
+.end .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);max-width:1040px;margin:6vh auto 0;text-align:left}
+.end .card{text-align:left}
+.end .card ul{margin:10px 0 0;padding-left:1.1em;font-size:clamp(16px,1.4vw,20px)}
+.end .card li{margin:6px 0}
+.end .both{margin:6vh auto 0;max-width:760px;font-size:clamp(19px,1.8vw,26px);font-weight:700}
+.end .both em{font-style:normal;color:var(--gold)}
+@media(max-width:600px){.end .two{grid-template-columns:1fr}}
+</style>
+<section class="end soft" style="--img:url(img/bg-hero.jpg)">
+  <h2 data-k="f0">So… who should decide?</h2>
+  <div class="two">
+    <div class="card e"><img src="img/brain.png" alt=""><div class="k">EDGE</div><ul><li data-k="f1">Needs to act <b>right now</b> (brakes, alarms)</li><li data-k="f2">Works even with <b>no internet</b></li><li data-k="f3">Looks at <b>one</b> place</li></ul></div>
+    <div class="card"><img src="img/cloud.png" alt=""><div class="k">CLOUD</div><ul><li data-k="f4">Needs to see <b>many places</b> together</li><li data-k="f5">Can wait a little</li><li data-k="f6">Has a <b>big brain</b> for big jobs</li></ul></div>
+  </div>
+  <p class="both" data-k="f7">The best systems use <em>both</em>: Edge acts fast, Cloud sees far.</p>
+</section>
+
+
+<style>
+/* readability pass: bigger type, stronger contrast */
+.hero h1{font-size:clamp(60px,9vw,132px)!important;text-shadow:0 4px 0 rgba(20,30,80,.25),0 8px 40px rgba(20,30,80,.45)!important}
+.hero p{font-size:clamp(22px,2.4vw,34px)!important;font-weight:700;text-shadow:0 2px 14px rgba(20,30,80,.6)!important}
+.hero .eyebrow{font-size:clamp(22px,2.2vw,32px)!important;text-shadow:0 2px 12px rgba(20,30,80,.5)}
+.hero .cue{font-size:18px!important;font-weight:700}
+.intro .lead h2{font-size:clamp(40px,5vw,72px)}
+.intro .lead p{font-size:clamp(20px,2vw,28px);font-weight:600}
+.txt h3{font-size:clamp(38px,4.4vw,66px)!important;line-height:1.08}
+html[lang=th] .txt h3{line-height:1.3!important}
+.txt p{font-size:clamp(20px,2vw,28px)!important;font-weight:600;color:var(--ink)}
+.txt .word{font-size:clamp(18px,1.7vw,24px);padding:8px 22px;background:var(--ink);color:#fff}
+.three .card .k{font-size:clamp(24px,2.4vw,34px)!important}
+.step.wide,.step.wide:nth-of-type(even){grid-template-columns:1fr!important;text-align:center}
+.step.wide .pic{order:0!important}.step.wide .pic img{width:min(10vw,110px)}
+.step.wide .three,.step.wide .where{max-width:1000px;margin:18px auto 0}
+.step.wide .card{text-align:center}
+.cloudbox span{white-space:nowrap}
+.three .card p,.where .card p{font-size:clamp(17px,1.5vw,21px)!important;font-weight:600}
+.three .card small{font-size:16px;font-weight:700;color:var(--gold)}
+.card .k{font-size:clamp(28px,2.8vw,40px)!important}
+#s1 .cap h2,#s2 .cap h2{font-size:clamp(30px,3.6vw,52px)!important;color:#13204A}
+#s1 .cap p,#s2 .cap p{font-size:clamp(19px,1.9vw,26px)!important;font-weight:600;color:#1B2A5E!important}
+#s1 .cap{width:min(780px,66vw)!important}
+.tag{gap:12px!important}
+.tag b{font-size:clamp(26px,2.8vw,40px)!important;background:rgba(246,249,255,.9);padding:2px 16px;border-radius:12px;color:#13204A}
+.tag.e b{color:#B07F12}
+.tag small{font-size:clamp(16px,1.5vw,21px)!important;font-weight:700;color:#13204A!important;background:rgba(246,249,255,.8);padding:4px 12px;border-radius:999px}
+.cloudbox span{font-size:clamp(15px,1.3vw,18px)!important;font-weight:700;color:#13204A!important;background:rgba(246,249,255,.85);padding:4px 10px;border-radius:999px;display:inline-block!important;margin-top:4px!important}
+#s1 .timer{font-size:clamp(40px,4.6vw,68px)!important}
+.gapnote{font-size:clamp(18px,1.7vw,24px)!important;background:rgba(246,249,255,.92);padding:6px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(20,30,80,.18)}
+.gapnote i{color:#B07F12!important;font-weight:800}
+.brain2 .say{font-size:clamp(20px,2vw,30px)!important}
+.home .bub{font-size:clamp(16px,1.5vw,22px)!important}
+.cmp h2{font-size:clamp(34px,4vw,58px)!important}
+.card .big{font-size:clamp(64px,9vw,140px)!important}
+.card .u{font-size:clamp(16px,1.4vw,20px);font-weight:600;color:var(--ink)}
+.card .m{font-size:clamp(20px,1.9vw,27px)!important;font-weight:600}
+.cmp .note{font-size:clamp(14px,1.2vw,17px)!important;color:var(--ink)!important}
+.cmp2 .card .m{font-size:clamp(18px,1.6vw,23px)!important}
+.bridge h2{font-size:clamp(40px,5vw,76px)!important}
+.bridge p{font-size:clamp(22px,2.2vw,32px)!important;font-weight:600}
+.end h2{font-size:clamp(44px,5.4vw,80px)!important}
+.end .card li{font-size:clamp(19px,1.8vw,26px)!important}
+.end .both{font-size:clamp(24px,2.6vw,38px)!important}
+</style>
+
+<style>
+/* soft story backgrounds + reveal motion */
+.soft{position:relative;isolation:isolate}
+.soft::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--img) center/cover;opacity:.32;filter:blur(7px) saturate(1.15);z-index:-2}
+.soft::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 18%,color-mix(in srgb,var(--bg) 55%,transparent) 82%,var(--bg) 100%);z-index:-1}
+.rv{opacity:0;transform:translateY(34px) scale(.96);filter:blur(6px);transition:opacity .8s ease,filter .8s ease,transform .9s cubic-bezier(.34,1.45,.64,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none;filter:none}
+.soft h2.rv::after{content:"";display:block;height:4px;width:0;margin:16px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width 1s .4s ease}
+.soft h2.rv.in::after{width:min(220px,40%)}
+.soft .card{background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6)}
+.soft .card.rv.in img,.soft .warn.rv.in img,.bridge .rv.in img{animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--d,0s) + .9s)}
+.soft .card{transition-property:opacity,filter,transform,box-shadow}
+.soft .card.rv.in:hover{transform:translateY(-6px);box-shadow:0 28px 60px rgba(27,42,94,.2)}
+.deep tr.rv{transform:translateX(-30px)}
+.deep tr.rv.in{transform:none}
+.deep .n{transition:transform .6s cubic-bezier(.34,1.8,.64,1) calc(var(--d,0s) + .3s);transform:scale(0)}
+.rv.in .n{transform:scale(1)}
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const s1=$('s1'),car=$('car'),cat=$('cat'),br=$('br'),gap=$('gap'),bub=$('bub'),wire=$('wire'),timer=$('timer'),ctimer=$('ctimer'),cmp=$('cmp'),caps=[...$('cap').children];
+
+/* ---------- language ---------- */
+const L={en:{"h0": "Who should <em>decide</em>?", "h0b": "The device itself, or a computer far away?", "cue": "Scroll down", "cl": "Cloud server · far away", "te": "thinks inside the car", "tc": "asks the server first", "gE": "Stops <i>4.2 m</i> from the cat", "gC": "So close! Only <i>0.3 m</i>", "c1": "Two cars. Same speed: 100 km/h.", "c1b": "The only difference: where the “brain” is.", "c2": "A cat jumps out!", "c2b": "Both cameras see it at the same time.", "c3": "The Edge car thinks by itself and brakes right away.", "c3b": "The Cloud car sends the picture far away… and waits for an answer.", "c4": "While it waits, the car keeps going.", "c4b": "Every 0.1 second of waiting = 2.8 more meters.", "m1": "Only 140 ms apart… but 3.9 meters apart.", "u1": "ms before braking", "mE": "Car moves <b>0.3</b> m more", "mC": "Car moves <b>4.2</b> m more", "n1": "Example numbers: thinking in the car ≈ 10 ms · a trip to the server and back ≈ 150 ms · 100 km/h = 27.8 m every second", "b1": "Need to act in a split second? <em>Let the Edge decide.</em>", "b1b": "But… is the Edge always the winner?", "d1": "Every house has a tiny shake sensor.", "d1b": "It feels when the house shakes.", "d2": "A big truck goes by. House 1 shakes!", "d2b": "If house 1 decides alone: “Earthquake!” … Oops. It was only a truck.", "d3": "Now every sensor tells the Cloud.", "d3b": "The Cloud sees: only one house shook. “Just a truck. Don’t worry.”", "d4": "Now all houses shake at the same time…", "d4b": "The Cloud sees the whole town: “This is a real earthquake! Warn everyone!”", "e1": "The Cloud sees the big picture.", "e2": "Send a tiny note", "e2b": "“I felt a shake!” instead of every number, all the time", "e2c": "about 20 bytes, only when it shakes", "e2d": "about 1,200 bytes every second if it sends everything", "e3": "Save the battery", "e3b": "The sensor stays quiet until something happens", "e3c": "sends only small notes → battery lasts long", "e3d": "streams all the time → battery runs out fast", "n2": "Example numbers: a shake sensor reads 100 times a second × 3 directions × 4 bytes ≈ 1,200 bytes per second", "f0": "So… who should decide?", "f1": "Needs to act <b>right now</b> (brakes, alarms)", "f2": "Works even with <b>no internet</b>", "f3": "Looks at <b>one</b> place", "f4": "Needs to see <b>many places</b> together", "f5": "Can wait a little", "f6": "Has a <b>big brain</b> for big jobs", "f7": "The best systems use <em>both</em>: Edge acts fast, Cloud sees far.", "i0": "First, a tiny story about smart things.", "i0b": "No tech words needed. Let’s start from zero.", "i1": "Many things around us can <em>feel</em>.", "i1b": "A phone feels when you shake it. A watch counts your steps. A car camera sees the road.", "i1c": "These “feeling parts” are called sensors.", "i2": "When things can <em>talk</em> over the internet, we call it IoT.", "i2b": "IoT means Internet of Things. Each thing sends what it feels to other computers.", "i2c": "IoT = Internet of Things", "i3": "Add AI, and things can also <em>think</em>. That’s AIoT.", "i3b": "AI looks at what the sensors feel and decides: “Is that a cat?” “Is this an earthquake?”", "i3c": "AIoT = AI + Internet of Things", "i4": "But <em>where</em> should the thinking happen?", "i4e": "Inside the device, right next to you.", "i4c": "In a big computer far away (a data center).", "i5": "We will check <em>3 things</em>.", "i5a": "Speed", "i5a2": "How fast can it answer?", "i5b": "Data road", "i5b2": "How much data must travel?", "i5c": "Battery", "i5c2": "How much energy does it use?", "i6": "Now let’s watch two stories.", "i6b": "Story 1: a car and a cat. Story 2: a town and an earthquake.", "j1": "Earthquake!", "j2": "<s>Earthquake!</s> Just a truck", "j3": "1 house shook → just a truck ✓", "j4": "5 houses at once → EARTHQUAKE!", "c5": "Each camera takes a picture. Now: brake or not?", "c5b": "Somebody must look at the picture and decide. Who?", "c6": "The big computer says “Cat! Brake!” and sends the answer back.", "c6b": "The answer must travel all the way back over the internet.", "c7": "This waiting time has a name: latency.", "c7b": "Latency = the time from “I see it” to “I do it”. Less latency = safer.", "be": "Cat! Brake!", "sv": "Cat! → Brake!", "pk1": "photo", "pk2": "BRAKE!", "pk3": "shake!", "m2": "Extra distance = speed × waiting time → 27.8 m/s × 0.15 s ≈ 4.2 m", "d5": "The sensor is called an accelerometer.", "d5b": "It is the same tiny chip that turns your phone screen when you turn the phone.", "d6": "One house can’t tell a truck from an earthquake.", "d6b": "Many houses together can. Only the Cloud can see all of them at once.", "w0": "Why does the Cloud take longer?", "w0b": "The answer has to make a round trip. Three steps, one after another:", "w1": "Send", "w1b": "The photo travels over the internet to the data center.", "w2": "Think", "w2b": "The big computer runs the AI and decides.", "w3": "Reply", "w3b": "The answer travels all the way back to the car.", "w4": "Total ≈ 150 ms. The Edge car skips steps 1 and 3, so it only needs about 10 ms.", "w5": "And if there is no internet?", "w5b": "In a tunnel or far from the city, the Cloud car cannot get any answer. The Edge car still brakes.", "w6": "The ms numbers are examples to explain the idea. Real numbers change with the network and the distance.", "r0": "This really happens!", "r0b": "Android Earthquake Alerts turns millions of phones into tiny earthquake sensors.", "r1": "Each phone feels shaking with its accelerometer and only sends a short signal with a rough location.", "r2": "The server puts many phones together and checks: is this really an earthquake? Where? How big?", "r3t": "Alert", "r3": "Phones nearby get a warning, often seconds before the strong shaking arrives.", "r4": "Edge feels. Cloud decides. Together they warn people in nearly 100 countries.", "r5": "Source:", "x0": "Best of both: real examples", "x1": "Example", "x2": "Self-driving car", "x2e": "Sees a cat and brakes right away", "x2c": "Collects trips from many cars to make better maps and smarter AI", "x3": "Earthquake alert", "x3e": "Phone feels shaking, sends a tiny note", "x3c": "Checks many phones together, then warns everyone", "x4": "Food factory camera", "x4e": "Spots a bad vegetable on the line and removes it at once", "x4c": "Adds up all lines and days into one quality report", "x5": "Smart watch", "x5e": "Counts steps and heartbeats on your wrist", "x5c": "Shows your health trend over weeks and months", "a1": "Car 1: the Edge car. Its brain is inside the car.", "a1b": "It drives at 100 km/h.", "a2b": "The camera sees it.", "a3": "The AI chip inside the car looks at the picture: “Cat!”", "a3b": "No internet needed. It takes about 10 ms.", "a4": "It brakes right away.", "a4b": "In 10 ms the car only moves 0.3 m before braking.", "a5": "It stops 4.2 m before the cat. Safe!", "a5b": "Now let’s try the same thing with the Cloud car.", "b2": "The same cat jumps out!", "b3": "The car sends the picture to the Cloud.", "b3b": "The picture travels over the internet to a data center far away.", "b4": "The big computer looks: “Cat! Brake!”", "b4b": "It is smart, but it is far away.", "b5": "The answer travels back… and the car is still moving!", "b6": "Brake! So close… only 0.3 m left.", "b6b": "The cat jumps away just in time.", "q1": "Car 2: the Cloud car. Its brain is far away.", "q1b": "Same car, same speed: 100 km/h.", "z0": "Where is the Cloud?", "z0b": "“The Cloud” is not in the sky. It is a building full of computers (a data center). The farther away it is, the longer the trip.", "z1": "Inside the device", "z1b": "Edge: the AI chip is right inside the car or phone.", "z2": "Edge server nearby", "z2b": "A computer in the same factory or the same city. Some people call this fog computing.", "z3": "Data center in the same country", "z3b": "For example, a cloud data center in Thailand.", "z4": "Data center in another country", "z4b": "For example, a data center in Singapore or further away.", "z5": "Closer = faster. But any Cloud still needs the internet, and the answer still has to travel back.", "z6": "Example round-trip times to show the idea. Real times depend on the network, the distance and how busy the server is."},th:{"h0": "ใครควรเป็น<em>คนตัดสินใจ</em>?", "h0b": "ตัวอุปกรณ์เอง หรือคอมพิวเตอร์ที่อยู่ไกลออกไป?", "cue": "เลื่อนลง", "cl": "เซิร์ฟเวอร์ Cloud · อยู่ไกล", "te": "คิดเองในรถ", "tc": "ถามเซิร์ฟเวอร์ก่อน", "gE": "หยุดห่างแมว <i>4.2 ม.</i>", "gC": "เกือบชน! เหลือแค่ <i>0.3 ม.</i>", "c1": "รถสองคัน วิ่ง 100 กม./ชม. เท่ากัน", "c1b": "ต่างกันแค่ “สมอง” อยู่ที่ไหน", "c2": "แมวโผล่ออกมา!", "c2b": "กล้องของทั้งสองคันเห็นพร้อมกัน", "c3": "รถ Edge คิดเองในรถ แล้วเบรกทันที", "c3b": "รถ Cloud ต้องส่งภาพไปถามคอมพิวเตอร์ที่อยู่ไกล… แล้วรอคำตอบ", "c4": "ระหว่างรอ รถยังวิ่งต่อ", "c4b": "รอทุก 0.1 วินาที = รถวิ่งไปอีก 2.8 เมตร", "m1": "ต่างกันแค่ 140 ms… แต่ระยะต่างกัน 3.9 เมตร", "u1": "ms ก่อนเริ่มเบรก", "mE": "รถวิ่งเพิ่ม <b>0.3</b> ม.", "mC": "รถวิ่งเพิ่ม <b>4.2</b> ม.", "n1": "ตัวเลขตัวอย่าง: คิดในรถ ≈ 10 ms · ส่งไปเซิร์ฟเวอร์แล้วกลับ ≈ 150 ms · 100 กม./ชม. = 27.8 เมตรต่อวินาที", "b1": "ต้องตัดสินใจในเสี้ยววินาที? <em>ให้ Edge คิด</em>", "b1b": "แต่… Edge ชนะเสมอหรือเปล่า?", "d1": "ทุกบ้านมีเซ็นเซอร์จับการสั่นตัวเล็กๆ", "d1b": "มันรู้ตัวเมื่อบ้านสั่น", "d2": "รถบรรทุกคันใหญ่วิ่งผ่าน บ้านหลังที่ 1 สั่น!", "d2b": "ถ้าบ้านหลังที่ 1 ตัดสินใจเอง: “แผ่นดินไหว!” … อุ๊ย แค่รถบรรทุกเอง", "d3": "คราวนี้ทุกเซ็นเซอร์ส่งข่าวไปบอก Cloud", "d3b": "Cloud เห็นว่าสั่นแค่หลังเดียว “แค่รถบรรทุก ไม่ต้องห่วง”", "d4": "คราวนี้ทุกบ้านสั่นพร้อมกัน…", "d4b": "Cloud เห็นทั้งเมือง: “แผ่นดินไหวจริง! เตือนทุกคน!”", "e1": "Cloud มองเห็นภาพรวม", "e2": "ส่งแค่โน้ตสั้นๆ", "e2b": "ส่งแค่ “ฉันรู้สึกว่าสั่น!” แทนการส่งตัวเลขทุกตัวตลอดเวลา", "e2c": "ประมาณ 20 ไบต์ ส่งเฉพาะตอนสั่น", "e2d": "ประมาณ 1,200 ไบต์ทุกวินาที ถ้าส่งทุกอย่าง", "e3": "ประหยัดแบตเตอรี่", "e3b": "เซ็นเซอร์อยู่เงียบๆ จนกว่าจะมีเรื่อง", "e3c": "ส่งแค่โน้ตสั้นๆ → แบตอยู่ได้นาน", "e3d": "ส่งตลอดเวลา → แบตหมดเร็ว", "n2": "ตัวเลขตัวอย่าง: เซ็นเซอร์อ่านค่า 100 ครั้งต่อวินาที × 3 ทิศทาง × 4 ไบต์ ≈ 1,200 ไบต์ต่อวินาที", "f0": "สรุปแล้ว… ใครควรตัดสินใจ?", "f1": "ต้องลงมือ<b>ทันที</b> (เบรก, สัญญาณเตือน)", "f2": "ทำงานได้แม้<b>ไม่มีอินเทอร์เน็ต</b>", "f3": "ดูแค่<b>จุดเดียว</b>", "f4": "ต้องดู<b>หลายจุด</b>พร้อมกัน", "f5": "รอได้นิดหน่อย", "f6": "มี<b>สมองใหญ่</b>สำหรับงานใหญ่", "f7": "ระบบที่ดีที่สุดใช้<em>ทั้งสองอย่าง</em>: Edge ลงมือเร็ว Cloud มองไกล", "i0": "เริ่มจากเรื่องเล็กๆ ของ “ของฉลาด” รอบตัวเรา", "i0b": "ไม่ต้องรู้ศัพท์เทคนิคเลย เริ่มจากศูนย์กัน", "i1": "ของรอบตัวเราหลายอย่าง<em>รับรู้</em>ได้", "i1b": "มือถือรู้ว่าเราเขย่า นาฬิกานับก้าวเดิน กล้องหน้ารถมองเห็นถนน", "i1c": "“ส่วนที่รับรู้” พวกนี้เรียกว่า เซ็นเซอร์ (sensor)", "i2": "เมื่อของพวกนี้<em>คุยกัน</em>ผ่านอินเทอร์เน็ตได้ เราเรียกว่า IoT", "i2b": "IoT ย่อมาจาก Internet of Things ของแต่ละชิ้นส่งสิ่งที่รับรู้ไปให้คอมพิวเตอร์เครื่องอื่น", "i2c": "IoT = Internet of Things (อินเทอร์เน็ตของสรรพสิ่ง)", "i3": "ใส่ AI เข้าไป ของก็<em>คิด</em>ได้ด้วย นี่คือ AIoT", "i3b": "AI ดูข้อมูลจากเซ็นเซอร์แล้วตัดสินใจ: “นั่นแมวหรือเปล่า?” “นี่แผ่นดินไหวไหม?”", "i3c": "AIoT = AI + Internet of Things", "i4": "แต่การคิดควรเกิดขึ้น<em>ที่ไหน</em>?", "i4e": "คิดในตัวอุปกรณ์เอง อยู่ใกล้ตัวเรา", "i4c": "คิดในคอมพิวเตอร์ใหญ่ที่อยู่ไกล (ศูนย์ข้อมูล หรือ data center)", "i5": "เราจะดู <em>3 เรื่อง</em>", "i5a": "ความเร็ว", "i5a2": "ตอบได้เร็วแค่ไหน?", "i5b": "ถนนข้อมูล", "i5b2": "ต้องส่งข้อมูลมากแค่ไหน?", "i5c": "แบตเตอรี่", "i5c2": "ใช้พลังงานมากแค่ไหน?", "i6": "มาดูสองเรื่องกัน", "i6b": "เรื่องที่ 1: รถกับแมว · เรื่องที่ 2: เมืองกับแผ่นดินไหว", "j1": "แผ่นดินไหว!", "j2": "<s>แผ่นดินไหว!</s> แค่รถบรรทุก", "j3": "สั่นแค่ 1 หลัง → แค่รถบรรทุก ✓", "j4": "สั่นพร้อมกัน 5 หลัง → แผ่นดินไหว!", "c5": "กล้องของแต่ละคันถ่ายภาพ แล้วต้องตัดสินใจ: เบรกหรือไม่เบรก?", "c5b": "ต้องมีใครสักคนดูภาพแล้วตัดสินใจ ใครล่ะ?", "c6": "คอมพิวเตอร์ใหญ่บอกว่า “แมว! เบรก!” แล้วส่งคำตอบกลับมา", "c6b": "คำตอบต้องเดินทางผ่านอินเทอร์เน็ตกลับมาถึงรถอีกรอบ", "c7": "เวลาที่ต้องรอนี้มีชื่อเรียกว่า latency (ความหน่วง)", "c7b": "Latency = เวลาตั้งแต่ “เห็น” จนถึง “ลงมือทำ” ยิ่งน้อยยิ่งปลอดภัย", "be": "แมว! เบรก!", "sv": "แมว! → เบรก!", "pk1": "ภาพถ่าย", "pk2": "เบรก!", "pk3": "สั่น!", "m2": "ระยะที่วิ่งเพิ่ม = ความเร็ว × เวลาที่รอ → 27.8 ม./วินาที × 0.15 วินาที ≈ 4.2 ม.", "d5": "เซ็นเซอร์นี้ชื่อว่า accelerometer (ตัววัดความเร่ง)", "d5b": "เป็นชิปตัวเล็กตัวเดียวกับที่ทำให้จอมือถือหมุนตามเวลาเราหมุนเครื่อง", "d6": "บ้านหลังเดียวแยกไม่ออกว่ารถบรรทุกหรือแผ่นดินไหว", "d6b": "แต่หลายบ้านรวมกันแยกออก และมีแค่ Cloud ที่เห็นทุกบ้านพร้อมกัน", "w0": "ทำไม Cloud ถึงช้ากว่า?", "w0b": "คำตอบต้องเดินทางไปแล้วกลับ มี 3 ขั้นต่อกัน:", "w1": "ส่งไป", "w1b": "ภาพเดินทางผ่านอินเทอร์เน็ตไปถึงศูนย์ข้อมูล", "w2": "คิด", "w2b": "คอมพิวเตอร์ใหญ่ใช้ AI ดูภาพแล้วตัดสินใจ", "w3": "ตอบกลับ", "w3b": "คำตอบเดินทางกลับมาถึงรถ", "w4": "รวมประมาณ 150 ms ส่วนรถ Edge ไม่ต้องทำขั้นที่ 1 กับ 3 เลยใช้แค่ประมาณ 10 ms", "w5": "แล้วถ้าไม่มีอินเทอร์เน็ตล่ะ?", "w5b": "ในอุโมงค์หรือในที่ห่างไกล รถ Cloud จะไม่ได้คำตอบเลย แต่รถ Edge ยังเบรกได้", "w6": "ตัวเลข ms เป็นตัวอย่างเพื่ออธิบายแนวคิด ค่าจริงเปลี่ยนตามเครือข่ายและระยะทาง", "r0": "เรื่องนี้เกิดขึ้นจริง!", "r0b": "ระบบ Android Earthquake Alerts เปลี่ยนมือถือหลายล้านเครื่องให้เป็นเซ็นเซอร์จับแผ่นดินไหวตัวเล็กๆ", "r1": "มือถือแต่ละเครื่องจับการสั่นด้วย accelerometer แล้วส่งแค่สัญญาณสั้นๆ พร้อมตำแหน่งคร่าวๆ", "r2": "เซิร์ฟเวอร์รวมข้อมูลจากมือถือหลายเครื่องแล้วตรวจว่า: แผ่นดินไหวจริงไหม? ที่ไหน? แรงแค่ไหน?", "r3t": "แจ้งเตือน", "r3": "มือถือในพื้นที่ใกล้เคียงได้รับคำเตือน หลายครั้งก่อนแรงสั่นหนักจะมาถึงหลายวินาที", "r4": "Edge รับรู้ Cloud ตัดสินใจ ทำงานร่วมกันเตือนคนในเกือบ 100 ประเทศ", "r5": "ที่มา:", "x0": "ใช้ทั้งสองอย่าง: ตัวอย่างจริง", "x1": "ตัวอย่าง", "x2": "รถขับเคลื่อนอัตโนมัติ", "x2e": "เห็นแมวแล้วเบรกทันที", "x2c": "รวบรวมการเดินทางของรถหลายคัน เพื่อทำแผนที่ให้ดีขึ้นและฝึก AI ให้เก่งขึ้น", "x3": "แจ้งเตือนแผ่นดินไหว", "x3e": "มือถือจับการสั่น แล้วส่งโน้ตสั้นๆ", "x3c": "ตรวจมือถือหลายเครื่องพร้อมกัน แล้วเตือนทุกคน", "x4": "กล้องในโรงงานอาหาร", "x4e": "เห็นผักเสียบนไลน์ แล้วคัดออกทันที", "x4c": "รวมข้อมูลทุกไลน์ทุกวันเป็นรายงานคุณภาพฉบับเดียว", "x5": "นาฬิกาอัจฉริยะ", "x5e": "นับก้าวและชีพจรบนข้อมือ", "x5c": "แสดงแนวโน้มสุขภาพเป็นสัปดาห์และเดือน", "a1": "คันที่ 1: รถ Edge สมองอยู่ในรถ", "a1b": "วิ่งด้วยความเร็ว 100 กม./ชม.", "a2b": "กล้องมองเห็นแมว", "a3": "ชิป AI ในรถดูภาพแล้วรู้ทันที: “แมว!”", "a3b": "ไม่ต้องใช้อินเทอร์เน็ต ใช้เวลาประมาณ 10 ms", "a4": "แล้วเบรกทันที", "a4b": "ใน 10 ms รถวิ่งไปแค่ 0.3 ม. ก่อนเริ่มเบรก", "a5": "หยุดห่างแมว 4.2 ม. ปลอดภัย!", "a5b": "ทีนี้มาลองแบบเดียวกันกับรถ Cloud", "b2": "แมวตัวเดิมโผล่ออกมา!", "b3": "รถส่งภาพไปให้ Cloud", "b3b": "ภาพเดินทางผ่านอินเทอร์เน็ตไปถึงศูนย์ข้อมูลที่อยู่ไกล", "b4": "คอมพิวเตอร์ใหญ่ดูภาพ: “แมว! เบรก!”", "b4b": "ฉลาดมาก แต่อยู่ไกล", "b5": "คำตอบเดินทางกลับมา… ระหว่างนั้นรถยังวิ่งอยู่!", "b6": "เบรก! เกือบชน… เหลือแค่ 0.3 ม.", "b6b": "แมวกระโดดหนีทันพอดี", "q1": "คันที่ 2: รถ Cloud สมองอยู่ไกลออกไป", "q1b": "รถคันเดิม ความเร็วเท่าเดิม 100 กม./ชม.", "z0": "Cloud อยู่ที่ไหน?", "z0b": "“Cloud” ไม่ได้อยู่บนฟ้า แต่เป็นอาคารที่มีคอมพิวเตอร์เต็มไปหมด (ศูนย์ข้อมูล หรือ data center) ยิ่งอยู่ไกล ข้อมูลยิ่งเดินทางนาน", "z1": "ในตัวอุปกรณ์เอง", "z1b": "Edge: ชิป AI อยู่ในรถหรือในมือถือเลย", "z2": "เซิร์ฟเวอร์ใกล้ๆ (Edge server)", "z2b": "คอมพิวเตอร์ในโรงงานเดียวกันหรือในเมืองเดียวกัน บางทีเรียกว่า fog computing", "z3": "ศูนย์ข้อมูลในประเทศเดียวกัน", "z3b": "เช่น ศูนย์ข้อมูล Cloud ที่ตั้งอยู่ในประเทศไทย", "z4": "ศูนย์ข้อมูลต่างประเทศ", "z4b": "เช่น ศูนย์ข้อมูลที่สิงคโปร์ หรือไกลกว่านั้น", "z5": "ยิ่งใกล้ยิ่งเร็ว แต่ Cloud ทุกแบบยังต้องใช้อินเทอร์เน็ต และคำตอบยังต้องเดินทางกลับมาอยู่ดี", "z6": "เวลาไปกลับเป็นค่าตัวอย่างเพื่ออธิบายแนวคิด ค่าจริงขึ้นกับเครือข่าย ระยะทาง และความยุ่งของเซิร์ฟเวอร์"}};let lang='en';try{lang=localStorage.getItem('story-lang')||'en'}catch(e){}
+if(location.hash==='#th')lang='th';
+const T=k=>L[lang][k]??L.en[k];
+function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll('[data-k]').forEach(el=>{el.innerHTML=T(el.dataset.k)});const b=$('langBtn');b.textContent=l==='en'?'ไทย':'English';try{localStorage.setItem('story-lang',l)}catch(e){}}
+$('langBtn').onclick=()=>setLang(lang==='en'?'th':'en');setLang(lang);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>clamp((p-a)/(b-a)),ease=t=>1-Math.pow(1-t,3),lerp=(a,b,t)=>a+(b-a)*t;
+/* positions in % of lane width: cat at 72; edge stops at 60, cloud stops at 70 (≈3.9 m apart at 2.5%/m) */
+const CAT=78,START=-10,SEE=34,E_BRAKE=35,E_STOP=52,C_BRAKE=49,C_STOP=66;
+let counted=false;
+function pkt(x0,y0,x1,y1,k,label,col,lift,bias=.5){const mx=x0+(x1-x0)*bias,my=Math.min(y0,y1)-lift,
+  qx=(1-k)*(1-k)*x0+2*(1-k)*k*mx+k*k*x1,qy=(1-k)*(1-k)*y0+2*(1-k)*k*my+k*k*y1,d=`M${x0},${y0} Q${mx},${my} ${x1},${y1}`,w=Math.max(90,label.length*12+36);
+  return `<path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+  <circle cx="${qx}" cy="${qy}" r="22" fill="${col}" opacity=".25"/><rect x="${qx-w/2}" y="${qy-20}" width="${w}" height="40" rx="20" fill="${col}" stroke="#fff" stroke-width="3"/><text x="${qx}" y="${qy+6}" text-anchor="middle" fill="#fff">${label}</text>`}
+function render(){
+  const r=s1.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight)),B=p>=.4;
+  let x,vis=1,catVis,scare=0,brakeFrom,stop,ms=0,showT=false;
+  if(!B){ /* car 1: edge */
+    x=lerp(START,SEE,ease(seg(p,0,.06)));if(p>.12)x=lerp(SEE,E_BRAKE,seg(p,.12,.2));if(p>.2)x=lerp(E_BRAKE,E_STOP,ease(seg(p,.2,.3)));
+    catVis=seg(p,.06,.1);vis=1-seg(p,.38,.4);brakeFrom=E_BRAKE;stop=p>.2;
+    ms=Math.round(10*seg(p,.12,.2));showT=p>.12&&p<.4;
+    bub.style.opacity=p>.17&&p<.3?1:0;
+    gap.innerHTML=T('gE');gap.style.opacity=seg(p,.3,.33)*vis;gap.style.left=(E_STOP+CAT)/2+2+'%';
+  }else{ /* car 2: cloud */
+    x=lerp(START,SEE,ease(seg(p,.42,.48)));if(p>.53)x=lerp(SEE,C_BRAKE,seg(p,.53,.74));if(p>.74)x=lerp(C_BRAKE,C_STOP,ease(seg(p,.74,.8)));
+    catVis=seg(p,.48,.51);vis=seg(p,.4,.42);brakeFrom=C_BRAKE;stop=p>.74;scare=seg(p,.78,.84);
+    const t1=seg(p,.53,.62),t2=seg(p,.62,.66),t3=seg(p,.66,.74);ms=Math.round(60*t1+30*t2+60*t3);showT=p>.53&&p<.89;
+    bub.style.opacity=0;
+    gap.innerHTML=T('gC');gap.style.opacity=seg(p,.8,.83);gap.style.left=(C_STOP+CAT)/2+2+'%';
+  }
+  $('lane').style.opacity=vis;
+  $('tagB').textContent=B?'CLOUD':'EDGE';$('tagB').style.color=B?'#13204A':'#B07F12';
+  const ts=$('tagS');ts.dataset.k=B?'tc':'te';ts.innerHTML=T(ts.dataset.k);
+  car.style.left=x+'%';bub.style.left=x+'%';
+  cat.style.opacity=catVis;cat.style.bottom=(20+(1-catVis)*30)+'%';
+  cat.style.transform=`translateX(calc(-50% + ${scare*14}vw)) translateY(${-Math.sin(scare*Math.PI)*80}px) rotate(${scare*-10}deg)`;
+  car.classList.toggle('think',(!B&&p>.12&&p<.2)||(B&&p>.5&&p<.53));
+  br.style.opacity=stop?1:0;br.style.left=brakeFrom+'%';br.style.width=Math.max(0,x-brakeFrom)+'%';
+  ctimer.style.opacity=!B&&showT?1:0;ctimer.textContent=ms+' ms';ctimer.style.left=($('lane').getBoundingClientRect().width*x/100)+'px';
+  timer.style.opacity=B&&showT?1:0;timer.textContent=ms+' ms';
+  $('cloudbox').style.opacity=B?1:.35;
+  const H=wire.clientHeight,lc=$('lane').getBoundingClientRect(),st=wire.getBoundingClientRect(),cb2=$('cloudbox').getBoundingClientRect();
+  const x0=lc.left-st.left+lc.width*x/100,y0=lc.top-st.top+lc.height*.35,x1=cb2.left-st.left+cb2.width*.35,y1=cb2.top-st.top+cb2.height*.6;
+  let svg='';
+  if(B&&p>.53&&p<.62)svg=pkt(x0,y0,x1,y1,seg(p,.53,.62),T('pk1'),'#2F55A0',H*.02,.85);
+  else if(B&&p>.66&&p<.74)svg=pkt(x1,y1,x0,y0,seg(p,.66,.74),T('pk2'),'#C0392B',H*.02,.15);
+  wire.innerHTML=svg;
+  $('srv').style.opacity=B&&p>.62&&p<.66?1:0;
+  caps.forEach(c=>c.classList.toggle('on',p>=+c.dataset.from&&p<+c.dataset.to));
+  const on=p>=.9;cmp.classList.toggle('on',on);
+  if(on&&!counted){counted=true;cmp.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,t0=performance.now();const tick=now=>{const k=Math.min(1,(now-t0)/900);el.textContent=Math.round(n*ease(k));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+  if(!on&&p<.86)counted=false;
+}
+let q=false;const req=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;render()})}};
+
+/* ---------- scene 2: the town ---------- */
+const s2=$('s2'),town=$('town'),truck=$('truck'),say=$('say'),flash=$('flash'),wire2=$('wire2'),cmp2=$('cmp2'),caps2=[...$('cap2').children];
+town.innerHTML=[1,2,3,4,5].map(i=>`<div class="home" id="h${i}"><div class="bub" id="b${i}"></div><img class="al" src="img/siren.png" alt=""><img class="sen" src="img/vib.png" alt="sensor"><img class="h" src="img/house.png" alt="house ${i}"></div>`).join('');
+const homes=[1,2,3,4,5].map(i=>$('h'+i)),bubs=[1,2,3,4,5].map(i=>$('b'+i));
+function note(from,k,col){const st=wire2.getBoundingClientRect(),a=from.getBoundingClientRect(),c=document.querySelector('.brain2 img').getBoundingClientRect();
+  return pkt(a.left-st.left+a.width/2,a.top-st.top,c.left-st.left+c.width/2,c.top-st.top+c.height*.6,k,T('pk3'),col,40)}
+function render2(){
+  const r=s2.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+  homes.forEach((h,i)=>h.classList.toggle('in',p>i*.02));
+  /* truck passes house 1 twice: at .16-.3 and .34-.46 */
+  const t1=seg(p,.15,.31),t2=seg(p,.34,.47),tk=p<.33?t1:t2;
+  truck.style.left=(lerp(-15,110,tk))+'%';truck.style.opacity=(p>.15&&p<.31)||(p>.34&&p<.47)?1:0;
+  const nearH1=(tk>.03&&tk<.22)&&((p>.15&&p<.31)||(p>.34&&p<.47));
+  const quake=p>.52&&p<.7;
+  homes.forEach((h,i)=>h.classList.toggle('shake',quake||(i===0&&nearH1)));
+  /* house 1 decides alone (false alarm) */
+  const alone=p>.19&&p<.32;homes[0].classList.toggle('alarm',alone||p>.6&&p<.77);
+  bubs[0].innerHTML=p>.25&&p<.32?T('j2'):T('j1');bubs[0].classList.toggle('on',alone);
+  /* notes to the cloud */
+  let svg='';const col='#C9A44A';
+  if(p>.36&&p<.44)svg+=note(homes[0],seg(p,.36,.43),'#2F55A0');
+  if(p>.53&&p<.6)homes.forEach(h=>svg+=note(h,seg(p,.53,.59),'#C0392B'));
+  wire2.innerHTML=svg;
+  /* cloud speaks */
+  let msg='',red=false;
+  if(p>.43&&p<.5)msg=T('j3');
+  else if(p>.59&&p<.77){msg=T('j4');red=true}
+  say.textContent=msg;say.classList.toggle('red',red);
+  for(let i=1;i<5;i++)homes[i].classList.toggle('alarm',p>.6&&p<.77);
+  flash.style.opacity=p>.6&&p<.72?(.12+.08*Math.sin(performance.now()/120)):0;
+  caps2.forEach(c=>c.classList.toggle('on',p>=+c.dataset.from&&p<+c.dataset.to));
+  cmp2.classList.toggle('on',p>=.78);
+}
+const loop=()=>{render2();requestAnimationFrame(loop)};requestAnimationFrame(loop);
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.25});document.querySelectorAll('.step').forEach(el=>io.observe(el));
+/* staggered reveal for content sections */
+document.querySelectorAll('.deep,.bridge,.end,.intro .lead').forEach(sec=>{
+  const items=sec.querySelectorAll(':scope h2,:scope .sub,:scope .card,:scope .warn,:scope .src,:scope tr,:scope .rung,:scope .both,:scope>div>img,:scope>div>h2,:scope>div>p,:scope>p');
+  let i=0,last=null;items.forEach(el=>{if(el.closest('.rv'))return;const grp=el.parentElement;if(grp!==last){i=0;last=grp}el.classList.add('rv');el.style.setProperty('--d',(i++*0.12)+'s');io2.observe(el)});
+});
+
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);render();
+}
+</script>
+</body>
+</html>
