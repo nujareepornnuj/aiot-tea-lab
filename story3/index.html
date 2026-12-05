@@ -71,51 +71,46 @@ tr.sum td{font-weight:800;background:#F2F5FB}
 .budget .k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 
 /* ---------- the world ---------- */
-#world{position:absolute;left:0;top:0;width:3200px;height:2400px;transform-origin:0 0;will-change:transform;
-  background:linear-gradient(#2F5DB8 0%,#5A8BDA 30%,#9EC0EE 55%,#F3D2AE 64%,#F7E2C6 66%,#9EB5E3 70%,#8FA9DE 100%)}
+#world{position:absolute;left:0;top:0;width:3200px;height:2400px;transform-origin:0 0;will-change:transform;background:linear-gradient(#3C5FB0,#7E8FD6 40%,#E9B9B3 70%,#B5A453 100%)}
 .w{position:absolute}
-.bgimg{width:1600px;height:900px;object-fit:cover;-webkit-mask-image:linear-gradient(transparent 0%,#000 22%);mask-image:linear-gradient(transparent 0%,#000 22%)}
-.cl{width:var(--w,260px);opacity:.95;filter:drop-shadow(0 18px 24px rgba(27,42,94,.2));animation:drift 14s ease-in-out infinite}
-@keyframes drift{50%{translate:26px 0}}
-.dc{left:1600px;top:330px;transform:translate(-50%,-50%);text-align:center}
-.dc>img.big{width:640px;filter:drop-shadow(0 30px 40px rgba(27,42,94,.3))}
-.dc .brain{position:absolute;left:50%;top:44%;width:150px;transform:translate(-50%,-50%)}
-.dc .lab{position:absolute;left:50%;top:84%;transform:translateX(-50%);white-space:nowrap}
+.sky{left:0;top:0;width:3200px;height:1820px;object-fit:cover}
+.ground{left:0;top:1333px;width:3200px;height:1067px;object-fit:cover;-webkit-mask-image:linear-gradient(transparent 0%,#000 34%);mask-image:linear-gradient(transparent 0%,#000 34%)}
+.dc{left:1600px;top:380px;transform:translate(-50%,-50%);text-align:center}
+.dc>img.big{width:760px;filter:drop-shadow(0 30px 40px rgba(27,42,94,.3))}
+.dc .lab{position:absolute;left:50%;top:96%;transform:translateX(-50%);white-space:nowrap}
 .pill{display:inline-block;font-weight:800;font-size:26px;padding:6px 18px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 8px 22px rgba(20,30,80,.22);white-space:nowrap}
 .pill.gold{background:var(--gold);color:var(--ink)}.pill.red{background:var(--red);color:#fff}.pill.blue{background:var(--blue);color:#fff}
-.dc .think{position:absolute;left:50%;top:-6%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
-.tower{left:1330px;top:1470px;width:150px;transform:translate(-50%,-100%)}
-.road{left:-200px;width:2000px;top:2130px;height:96px;background:#22306A;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
-.road::after{content:"";position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,var(--gold) 0 50px,transparent 50px 100px);opacity:.85}
-.car{top:2172px;width:230px;transform:translate(-50%,-100%)}
-.car img{width:100%;transform:scaleX(-1);filter:drop-shadow(0 12px 10px rgba(0,0,0,.28))}
-.chip{position:absolute;left:50%;top:-30px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--gold);opacity:0}
+.dc .think{position:absolute;left:50%;top:-8%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.tower{left:1470px;top:2090px;height:380px;transform:translate(-50%,-100%);filter:drop-shadow(0 10px 12px rgba(27,42,94,.2))}
+.tunnel{left:110px;top:2218px;width:560px;transform:translate(-50%,-100%);z-index:3}
+.car{top:2200px;width:300px;transform:translate(-50%,-100%);z-index:2}
+.car>img{width:100%;filter:drop-shadow(0 12px 10px rgba(0,0,0,.25))}
+.chip{position:absolute;left:78%;top:42%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--gold);opacity:0}
 .chip.on{opacity:1;animation:ping 1s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(201,164,74,.8)}100%{box-shadow:0 0 0 28px rgba(201,164,74,0)}}
-.cbrain{position:absolute;left:50%;bottom:105%;transform:translateX(-50%);text-align:center;opacity:0}
-.cbrain img{display:block;margin:0 auto;width:var(--bs,200px);transition:width .2s}
-.cat{left:1250px;top:2180px;width:120px;transform:translate(-50%,-100%);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
-.brake{top:2205px;height:10px;border-radius:5px;background:var(--red);opacity:0}
-.pkt{transform:translate(-50%,-50%);opacity:0;font-size:30px}
-.trail{transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;opacity:0;background:#fff}
-.gap{transform:translate(-50%,-100%);opacity:0}
-.home{top:2080px;width:200px;transform:translate(-50%,-100%);text-align:center}
-.home .h{width:200px;filter:drop-shadow(0 10px 10px rgba(27,42,94,.22))}
-.home .sen{position:absolute;left:50%;top:-6%;width:64px;transform:translateX(-50%)}
-.home .al{position:absolute;left:50%;top:-44%;width:80px;transform:translateX(-50%) scale(0);transition:transform .3s}
+.cbrain{position:absolute;left:50%;bottom:102%;transform:translateX(-50%);text-align:center;opacity:0}
+.cbrain img{display:block;margin:0 auto 8px;width:var(--bs,220px);filter:drop-shadow(0 12px 16px rgba(27,42,94,.3))}
+.cat{left:1250px;top:2200px;width:150px;transform:translate(-50%,-100%);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2));z-index:2}
+.cat.jump{width:240px}
+.brake{top:2196px;height:10px;border-radius:5px;background:var(--red);opacity:0;z-index:1}
+.pkt{transform:translate(-50%,-50%);opacity:0;font-size:30px;z-index:6}
+.gap{transform:translate(-50%,-100%);opacity:0;z-index:6}
+.home{top:2128px;width:270px;transform:translate(-50%,-100%);text-align:center}
+.home .h{width:100%;filter:drop-shadow(0 10px 10px rgba(27,42,94,.2))}
+.home .al{position:absolute;left:50%;top:-34%;width:110px;transform:translateX(-50%) scale(0);transition:transform .3s}
 .home.alarm .al{transform:translateX(-50%) scale(1)}
-.home.shake .h,.home.shake .sen{animation:shk .16s linear infinite}
+.home.shake .h{animation:shk .16s linear infinite}
 @keyframes shk{25%{translate:-6px 0}75%{translate:6px 0}}
-.home .bub{position:absolute;left:50%;top:-80%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.home .bub{position:absolute;left:50%;top:-62%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
 .home .bub.on{opacity:1}
 .home .bub s{color:var(--red);text-decoration-thickness:3px}
-.truck{top:2088px;width:190px;transform:translate(-50%,-100%) scaleX(-1);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
-.ground2{left:1600px;width:1600px;top:2076px;height:16px;background:#22306A;border-radius:8px}
-.tierlab{left:620px;transform:translateY(-50%);opacity:0;transition:opacity .5s}
+.truck{top:2212px;width:400px;transform:translate(-50%,-100%);opacity:0;z-index:4;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.phone{left:2400px;top:1560px;width:420px;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s;z-index:5;filter:drop-shadow(0 20px 30px rgba(27,42,94,.3))}
+.tierlab{left:620px;transform:translateY(-50%);opacity:0;transition:opacity .5s;z-index:7}
 .tierlab .pill{font-size:30px}
-.tierline{left:160px;width:2880px;height:0;border-top:3px dashed rgba(255,255,255,.7);opacity:0;transition:opacity .5s}
-.flash{left:1600px;top:1500px;width:1600px;height:900px;background:var(--red);opacity:0;pointer-events:none}
-.say{left:1600px;top:640px;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.tierline{left:160px;width:2880px;height:0;border-top:3px dashed rgba(255,255,255,.75);opacity:0;transition:opacity .5s;z-index:7}
+.flash{left:0;top:0;width:3200px;height:2400px;background:var(--red);opacity:0;pointer-events:none;z-index:8}
+.say{left:1600px;top:720px;transform:translateX(-50%);opacity:0;transition:opacity .3s;z-index:6}
 
 /* ---------- HUD on the stage ---------- */
 .hud{position:absolute;right:24px;top:72px;text-align:right;pointer-events:none;z-index:5}
@@ -703,36 +698,31 @@ tr.sum td{font-weight:800;background:#F2F5FB}
 <!-- ===================== the world ===================== -->
 <div class="stage" aria-hidden="true">
  <div id="world">
-  <img class="w cl" style="left:250px;top:180px;--w:300px" src="../story/img/cloud.png" alt="">
-  <img class="w cl" style="left:2550px;top:140px;--w:340px;animation-delay:-5s" src="../story/img/cloud.png" alt="">
-  <img class="w cl" style="left:700px;top:620px;--w:220px;animation-delay:-8s" src="../story/img/cloud.png" alt="">
-  <img class="w cl" style="left:2250px;top:760px;--w:240px;animation-delay:-3s" src="../story/img/cloud.png" alt="">
-  <img class="w cl" style="left:1150px;top:980px;--w:180px;animation-delay:-10s" src="../story/img/cloud.png" alt="">
-  <img class="w cl" style="left:2900px;top:1050px;--w:200px;animation-delay:-6s" src="../story/img/cloud.png" alt="">
+  <img class="w sky" src="img/sky.webp" alt="">
+  <img class="w ground" src="img/ground.webp" alt="">
 
-  <div class="w tierline" id="tl0" style="top:2050px"></div><div class="w tierline" id="tl1" style="top:1640px"></div><div class="w tierline" id="tl2" style="top:1180px"></div><div class="w tierline" id="tl3" style="top:520px"></div>
-  <div class="w tierlab" id="tb0" style="top:2050px"><span class="pill gold">Device</span></div>
-  <div class="w tierlab" id="tb1" style="top:1640px"><span class="pill">Edge</span></div>
-  <div class="w tierlab" id="tb2" style="top:1180px"><span class="pill">Fog / MEC</span></div>
-  <div class="w tierlab" id="tb3" style="top:520px"><span class="pill blue">Cloud</span></div>
+  <div class="w tierline" id="tl0" style="top:2150px"></div><div class="w tierline" id="tl1" style="top:1900px"></div><div class="w tierline" id="tl2" style="top:1300px"></div><div class="w tierline" id="tl3" style="top:560px"></div>
+  <div class="w tierlab" id="tb0" style="top:2150px"><span class="pill gold">Device</span></div>
+  <div class="w tierlab" id="tb1" style="top:1900px"><span class="pill">Edge</span></div>
+  <div class="w tierlab" id="tb2" style="top:1300px"><span class="pill">Fog / MEC</span></div>
+  <div class="w tierlab" id="tb3" style="top:560px"><span class="pill blue">Cloud</span></div>
 
-  <div class="w dc"><img class="big" src="../story/img/cloud.png" alt=""><img class="brain" src="../story/img/brain.png" alt=""><span class="lab pill blue">Cloud data center</span><span class="think pill gold" id="think">Cat! → Brake!</span></div>
+  <div class="w dc"><img class="big" src="img/dc.webp" alt=""><span class="lab pill blue">Cloud data center</span><span class="think pill gold" id="think">Cat! → Brake!</span></div>
   <div class="w say" id="say"><span class="pill"></span></div>
 
-  <img class="w bgimg" style="left:0;top:1500px" src="../story/img/bg-car.jpg" alt="">
-  <img class="w bgimg" style="left:1600px;top:1500px" src="../story/img/bg-town.jpg" alt="">
-  <img class="w tower" src="../story/img/antenna.png" alt="">
-  <div class="w road"></div>
+  <img class="w tower" src="img/tower.webp" alt="">
   <div class="w brake" id="brake"></div>
-  <img class="w cat" id="cat" src="../story/img/cat.png" alt="">
-  <div class="w car" id="car"><img src="../story/img/car.png" alt=""><span class="chip" id="chip"></span>
-   <div class="cbrain" id="cbrain"><img src="../story/img/brain.png" alt=""><span class="pill" id="msize" style="font-size:22px">FP32 · 240 MB</span></div></div>
+  <img class="w cat" id="cat" src="img/cat.webp" alt="">
+  <img class="w cat jump" id="catj" src="img/catjump.webp" alt="">
+  <div class="w car" id="car"><img src="img/car.webp" alt=""><span class="chip" id="chip"></span>
+   <div class="cbrain" id="cbrain"><img src="img/chip.webp" alt=""><span class="pill" id="msize" style="font-size:22px">FP32 · 240 MB</span></div></div>
+  <img class="w tunnel" src="img/tunnel.webp" alt="">
   <div class="w gap" id="gap"><span class="pill"></span></div>
   <div class="w pkt" id="pkt"><span class="pill blue">photo</span></div>
 
-  <div class="w ground2"></div>
   <div id="homes"></div>
-  <img class="w truck" id="truck" src="../story/img/truck.png" alt="">
+  <img class="w truck" id="truck" src="img/truck.webp" alt="">
+  <img class="w phone" id="phone" src="img/phone.webp" alt="">
   <div id="notes"></div>
   <div class="w flash" id="flash"></div>
  </div>
@@ -751,15 +741,15 @@ function setLang(l){lang=l;document.documentElement.lang=l;$('langBtn').textCont
 $('langBtn').onclick=()=>setLang(lang==='en'?'th':'en');
 
 /* ---------- world objects ---------- */
-const HX=[1760,2050,2340,2630,2920];
-$('homes').innerHTML=HX.map((x,i)=>`<div class="w home" id="h${i}" style="left:${x}px"><span class="bub pill" id="b${i}"></span><img class="al" src="../story/img/siren.png" alt=""><img class="sen" src="../story/img/vib.png" alt=""><img class="h" src="../story/img/house.png" alt=""></div>`).join('');
+const HX=[1820,2120,2420,2720,3020],HV=[1,2,3,2,1];
+$('homes').innerHTML=HX.map((x,i)=>`<div class="w home" id="h${i}" style="left:${x}px"><span class="bub pill" id="b${i}"></span><img class="al" src="img/siren.webp" alt=""><img class="h" src="img/house${HV[i]}.webp" alt=""></div>`).join('');
 $('notes').innerHTML=HX.map((x,i)=>`<div class="w pkt" id="n${i}"><span class="pill"></span></div>`).join('');
 const homes=HX.map((x,i)=>$('h'+i)),bubs=HX.map((x,i)=>$('b'+i)),notes=HX.map((x,i)=>$('n'+i));
-const DC={x:1600,y:420};
+const DC={x:1600,y:440};
 
 /* ---------- camera presets (world px, zoom) ---------- */
-const CAM={hero:[1600,1250,.42],sensor:[900,1980,1.05],iot:[900,1700,.7],aiot:[800,1800,.8],tiers:[1600,1250,.42],
- road:[980,1990,1.05],sky:[1600,450,.95],dist:[1300,1200,.5],compress:[0,2050,2.6],town:[2340,1950,1.0],townUp:[2000,1250,.45],
+const CAM={hero:[1600,1250,.42],sensor:[760,2010,1.05],iot:[1150,1820,.72],aiot:[800,1900,.8],tiers:[1600,1250,.42],
+ road:[980,2010,1.05],sky:[1600,450,.95],dist:[1300,1200,.5],compress:[0,2050,2.6],town:[2420,1980,.95],townUp:[2000,1250,.45],
  overview:[1600,1200,.4],end:[1600,1250,.42]};
 let cam={x:1600,y:1250,z:.42},target={x:1600,y:1250,z:.42};
 function setT(c,z){target.x=c[0];target.y=c[1];target.z=z??c[2]}
@@ -770,7 +760,7 @@ function show(el,on){el.style.opacity=on?1:0}
 function pill(el,text,cls){const p=el.querySelector('.pill');p.innerHTML=text;if(cls)p.className='pill '+cls}
 function reset(){
   ['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach(i=>show($(i),0));
-  show(cat,0);show(brake,0);show(gap,0);show(pkt,0);chip.classList.remove('on');show($('think'),0);show($('cbrain'),0);
+  show(cat,0);show($('catj'),0);show($('phone'),0);cat.style.transform='';show(brake,0);show(gap,0);show(pkt,0);chip.classList.remove('on');show($('think'),0);show($('cbrain'),0);
   ms.style.opacity=0;sub.style.opacity=0;scap.classList.remove('on');show($('say'),0);
   homes.forEach(h=>h.classList.remove('shake','alarm'));bubs.forEach(b=>b.classList.remove('on'));notes.forEach(n=>show(n,0));
   show($('truck'),0);$('flash').style.opacity=0;
@@ -784,59 +774,59 @@ const qb=(a,b,m,k)=>(1-k)*(1-k)*a+2*(1-k)*k*m+k*k*b;
 const S={
  hero(t){setT(CAM.hero);caption('One road, one town, one sky. Scroll to begin.','ถนนหนึ่งเส้น เมืองหนึ่งเมือง ท้องฟ้าหนึ่งผืน เลื่อนลงเพื่อเริ่ม')},
  sensor(t){setT(CAM.sensor);chip.classList.add('on');caption('The car camera senses the road: ≈ 187 MB/s of raw pixels.','กล้องหน้ารถรับรู้ถนน: พิกเซลดิบ ≈ 187 MB/วินาที')},
- iot(t){setT(CAM.iot);const k=(performance.now()/1400)%1;pkt.style.left=lerp(560,1330,k)+'px';pkt.style.top=lerp(2000,1330,k)+'px';pill(pkt,L('data','ข้อมูล'),'blue');show(pkt,1);caption('Data leaves the car through a cell tower: IoT.','ข้อมูลออกจากรถผ่านเสาสัญญาณ: IoT')},
- aiot(t){setT(CAM.aiot);show($('cbrain'),1);$('cbrain').style.setProperty('--bs','160px');pill($('cbrain'),'?',null);
+ iot(t){setT(CAM.iot);const k=(performance.now()/1400)%1;pkt.style.left=lerp(560,1470,k)+'px';pkt.style.top=qb(2060,1740,1700,k)+'px';pill(pkt,L('data','ข้อมูล'),'blue');show(pkt,1);caption('Data leaves the car through a cell tower: IoT.','ข้อมูลออกจากรถผ่านเสาสัญญาณ: IoT')},
+ aiot(t){setT(CAM.aiot);show($('cbrain'),1);$('cbrain').style.setProperty('--bs','170px');pill($('cbrain'),L('a brain here?','สมองอยู่ตรงนี้?'),'gold');
    caption('A brain can sit in the car… or far up in the Cloud.','สมองอยู่ในรถได้… หรืออยู่บน Cloud ที่ไกลขึ้นไป')},
  tiers(t){setT(CAM.tiers);['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach((i,k)=>show($(i),t>(k%4)*.12));
    caption('Higher tiers see more places, but sit further from the event.','ยิ่งชั้นสูง ยิ่งเห็นหลายที่ แต่ยิ่งไกลจากเหตุการณ์')},
  edgecar(t){setT(CAM.road);
    let x;const tc=.25,td=.33,tb=.36;
-   if(t<tb)x=lerp(150,1000,t/tb);else x=lerp(1000,1028,ease(seg(t,tb,.6)));
+   if(t<tb)x=lerp(150,840,t/tb);else x=lerp(840,866,ease(seg(t,tb,.6)));
    car.style.left=x+'px';show(cat,t>tc);chip.classList.toggle('on',t>tc&&t<td+.04);
    const m=Math.round(10*seg(t,tc,td));if(t>tc)hud(m+' ms',L('inference in the car','inference ในรถ'));
-   if(t>tb){show(brake,1);brake.style.left='1000px';brake.style.width=Math.max(0,x-1000)+'px'}
-   if(t>.62){gap.style.left=(x+1250)/2+'px';gap.style.top='2010px';pill(gap,L('stops ≈ 4 m before the cat','หยุดห่างแมว ≈ 4 ม.'));show(gap,1)}
+   if(t>tb){show(brake,1);brake.style.left='840px';brake.style.width=Math.max(0,x-840)+'px'}
+   if(t>.62){gap.style.left=(x+150+1180)/2+'px';gap.style.top='2030px';pill(gap,L('stops ≈ 4 m before the cat','หยุดห่างแมว ≈ 4 ม.'));show(gap,1)}
    caption(t<tc?L('100 km/h. The brain is inside the car.','100 กม./ชม. สมองอยู่ในรถ'):t<tb?L('Cat! The chip decides in ≈ 10 ms.','แมว! ชิปตัดสินใจใน ≈ 10 ms'):L('Brakes at once. The camera never moved.','เบรกทันที กล้องไม่ต้องขยับไปไหนเลย'),'')},
  cloudcar(t){
    /* timeline: cat .12 · upload .18–.44 · think .44–.54 · return .54–.80 · brake .80 */
    const c0=.12,u0=.18,u1=.44,r1=.54,r2=.80;
-   let x;if(t<r2)x=lerp(150,1150,t/r2);else x=lerp(1150,1215,ease(seg(t,r2,.9)));
+   let x;if(t<r2)x=lerp(150,1030,t/r2);else x=lerp(1030,1088,ease(seg(t,r2,.9)));
    car.style.left=x+'px';show(cat,t>c0);
-   const scare=seg(t,.9,1);cat.style.transform=`translate(calc(-50% + ${scare*160}px),calc(-100% - ${Math.sin(scare*Math.PI)*90}px))`;
+   const scare=seg(t,.9,1),cj=$('catj');if(scare>0){show(cat,0);show(cj,1);cj.style.left=(1250+scare*260)+'px';cj.style.transform=`translate(-50%,calc(-100% - ${Math.sin(scare*Math.PI)*110}px))`}
    let m=0;if(t>u0)m=Math.round(80*seg(t,u0,u1-.06)+35*seg(t,u1-.06,u1)+30*seg(t,u1,r1)+0*seg(t,r1,r2));
    if(t>u0)hud(m+' ms',t<u1?L('uploading the photo','กำลังอัปโหลดภาพ'):t<r1?L('waiting in queue + inference','รอคิว + คำนวณ'):t<r2?L('answer travelling back','คำตอบเดินทางกลับ'):L('brake!','เบรก!'));
    if(t>r1&&t<r2)ms.textContent=Math.round(145)+' ms';
    let px=null,py=null;
-   if(t>u0&&t<u1){const k=ease(seg(t,u0,u1));px=qb(x,DC.x,(x+DC.x)/2,k);py=qb(2000,DC.y+80,900,k);pill(pkt,L('photo 200 KB','ภาพ 200 KB'),'blue')}
-   else if(t>r1&&t<r2){const k=ease(seg(t,r1,r2));px=qb(DC.x,x,(x+DC.x)/2,k);py=qb(DC.y+80,2000,900,k);pill(pkt,L('BRAKE!','เบรก!'),'red')}
+   if(t>u0&&t<u1){const k=ease(seg(t,u0,u1));px=qb(x,DC.x,(x+DC.x)/2,k);py=qb(2060,DC.y+80,900,k);pill(pkt,L('photo 200 KB','ภาพ 200 KB'),'blue')}
+   else if(t>r1&&t<r2){const k=ease(seg(t,r1,r2));px=qb(DC.x,x,(x+DC.x)/2,k);py=qb(DC.y+80,2060,900,k);pill(pkt,L('BRAKE!','เบรก!'),'red')}
    if(px!==null){pkt.style.left=px+'px';pkt.style.top=py+'px';show(pkt,1);setT([px,py],.95)}
    else if(t>=u1&&t<=r1){setT(CAM.sky);show($('think'),1)}
    else setT(CAM.road);
-   if(t>r2){show(brake,1);brake.style.left='1150px';brake.style.width=Math.max(0,x-1150)+'px'}
-   if(t>.86){gap.style.left='1235px';gap.style.top='1990px';pill(gap,L('only ≈ 0.3 m left','เหลือแค่ ≈ 0.3 ม.'));show(gap,1)}
+   if(t>r2){show(brake,1);brake.style.left='1030px';brake.style.width=Math.max(0,x-1030)+'px'}
+   if(t>.86){gap.style.left='1215px';gap.style.top='2010px';pill(gap,L('only ≈ 0.3 m left','เหลือแค่ ≈ 0.3 ม.'));show(gap,1)}
    caption(t<u0?L('Same car, same cat. This time the photo must travel.','รถคันเดิม แมวตัวเดิม คราวนี้ภาพต้องเดินทาง'):t<u1?L('The camera follows the photo up. The car keeps moving.','กล้องบินตามภาพขึ้นไป รถยังวิ่งต่อ'):t<r1?L('In the data center: queue, then the model.','ที่ศูนย์ข้อมูล: รอคิว แล้วโมเดลคำนวณ'):t<r2?L('The answer flies back down…','คำตอบบินกลับลงมา…'):L('Brake! ≈ 145 ms ≈ 4 m travelled while waiting.','เบรก! รอ ≈ 145 ms รถวิ่งไป ≈ 4 ม.'),'')},
- budget(t){setT(CAM.road);car.style.left='1215px';hud('145 ms',L('≈ 4 m travelled while waiting','รถวิ่งไป ≈ 4 ม. ระหว่างรอ'));caption('Most of the wait was the upload, not the model.','เวลาส่วนใหญ่หมดไปกับการอัปโหลด ไม่ใช่การคำนวณ')},
- deadline(t){setT(CAM.road);car.style.left='1215px';show(cat,0);hud('p99',L('the slow tail matters','ค่าที่ช้าที่สุดสำคัญ'));
-   caption('In a tunnel the Cloud answer never arrives. The Edge still brakes.','ในอุโมงค์ คำตอบจาก Cloud ไม่มีวันมาถึง แต่ Edge ยังเบรกได้')},
+ budget(t){setT(CAM.road);car.style.left='1088px';hud('145 ms',L('≈ 4 m travelled while waiting','รถวิ่งไป ≈ 4 ม. ระหว่างรอ'));caption('Most of the wait was the upload, not the model.','เวลาส่วนใหญ่หมดไปกับการอัปโหลด ไม่ใช่การคำนวณ')},
+ deadline(t){setT([420,2010],1.05);car.style.left='300px';hud('p99',L('the slow tail matters','ค่าที่ช้าที่สุดสำคัญ'));
+   caption('In a tunnel the Cloud answer never arrives. Only the chip in the car can still decide.','ในอุโมงค์ คำตอบจาก Cloud ไม่มีวันมาถึง เหลือแค่ชิปในรถที่ยังตัดสินใจได้')},
  distance(t){setT(CAM.dist);
-   const k=(performance.now()/2200)%1;const up=k<.5,kk=up?k*2:(k-.5)*2;pkt.style.left=(up?lerp(560,DC.x,kk):lerp(DC.x,560,kk))+'px';pkt.style.top=(up?qb(2000,DC.y+80,1100,kk):qb(DC.y+80,2000,1100,kk))+'px';pill(pkt,'',up?'blue':'red');pkt.querySelector('.pill').textContent=up?'↑':'↓';show(pkt,1);
+   const k=(performance.now()/2200)%1;const up=k<.5,kk=up?k*2:(k-.5)*2;pkt.style.left=(up?lerp(560,DC.x,kk):lerp(DC.x,560,kk))+'px';pkt.style.top=(up?qb(2060,DC.y+80,1100,kk):qb(DC.y+80,2060,1100,kk))+'px';pill(pkt,'',up?'blue':'red');pkt.querySelector('.pill').textContent=up?'↑':'↓';show(pkt,1);
    caption('Fibre adds ≈ 1 ms per 100 km of round trip. The first hop and the upload cost more.','ใยแก้วเพิ่ม ≈ 1 ms ต่อไป–กลับ 100 กม. ช่วงเครือข่ายแรกและการอัปโหลดกินเวลามากกว่า')},
- compress(t){const cx=parseFloat(car.style.left)||560;setT([cx,1850],1.6);show($('cbrain'),1);
-   const k=seg(t,.15,.75);$('cbrain').style.setProperty('--bs',lerp(260,90,k)+'px');
+ compress(t){car.style.left='980px';setT([980,1880],1.5);show($('cbrain'),1);
+   const k=seg(t,.15,.75);$('cbrain').style.setProperty('--bs',lerp(300,110,k)+'px');
    pill($('cbrain'),k<.33?'FP32 · 240 MB':k<.66?'INT8 · 4× smaller':'≈ 6.9 MB · 35×','gold');
    caption('Quantize, prune, distil: shrink the brain until it fits the chip.','Quantize, prune, distil: หดสมองจนใส่ชิปได้')},
- truck(t){setT(CAM.town);const tk=seg(t,.08,.7);const tx=lerp(1520,3300,tk);$('truck').style.left=tx+'px';show($('truck'),t>.08&&t<.72);
-   const near=Math.abs(tx-HX[0])<170;homes[0].classList.toggle('shake',near);
+ truck(t){setT(CAM.town);const tk=seg(t,.08,.7);const tx=lerp(1450,3400,tk);$('truck').style.left=tx+'px';show($('truck'),t>.08&&t<.72);
+   const near=Math.abs(tx-HX[0])<200;homes[0].classList.toggle('shake',near);
    const alarm=t>.3;homes[0].classList.toggle('alarm',alarm&&t<.95);bubs[0].innerHTML=t>.6?L('<s>Earthquake!</s> only a truck','<s>แผ่นดินไหว!</s> แค่รถบรรทุก'):L('Earthquake!','แผ่นดินไหว!');bubs[0].classList.toggle('on',alarm);
    caption(t<.3?L('A heavy truck passes House 1.','รถบรรทุกหนักวิ่งผ่านบ้านหลังที่ 1'):t<.6?L('House 1 decides alone: alarm!','บ้านหลังที่ 1 ตัดสินใจเอง: เปิดไซเรน!'):L('False positive: one point of view.','False positive: มองจากจุดเดียว'),'')},
  aggregate(t){
-   const up=seg(t,0,.12);setT([lerp(2340,2000,up),lerp(1950,1250,up)],lerp(1,.45,up));
-   const tk=seg(t,.12,.4);$('truck').style.left=lerp(1520,3300,tk)+'px';show($('truck'),t>.12&&t<.42);
-   const near=Math.abs(lerp(1520,3300,tk)-HX[0])<170&&t<.42;
+   const up=seg(t,0,.12);setT([lerp(2420,2000,up),lerp(1980,1250,up)],lerp(.95,.45,up));
+   const tk=seg(t,.12,.4);$('truck').style.left=lerp(1450,3400,tk)+'px';show($('truck'),t>.12&&t<.42);
+   const near=Math.abs(lerp(1450,3400,tk)-HX[0])<200&&t<.42;
    const quake=t>.55&&t<.85,order=i=>t>.55+i*.025;
    homes.forEach((h,i)=>h.classList.toggle('shake',(i===0&&near)||(quake&&order(i))));
    notes.forEach(n=>show(n,0));
-   const send=(i,k,cls)=>{const n=notes[i];n.style.left=qb(HX[i],DC.x,(HX[i]+DC.x)/2,k)+'px';n.style.top=qb(1880,DC.y+100,900,k)+'px';pill(n,L('shake!','สั่น!'),cls);show(n,1)};
+   const send=(i,k,cls)=>{const n=notes[i];n.style.left=qb(HX[i],DC.x,(HX[i]+DC.x)/2,k)+'px';n.style.top=qb(1960,DC.y+100,900,k)+'px';pill(n,L('shake!','สั่น!'),cls);show(n,1)};
    if(t>.22&&t<.36)send(0,seg(t,.22,.36),'blue');
    if(t>.6&&t<.74)HX.forEach((x,i)=>send(i,seg(t,.6+i*.01,.74),'red'));
    const say=$('say');let msg='',cls='';if(t>.36&&t<.52){msg=L('1 house → just a truck ✓','1 หลัง → แค่รถบรรทุก ✓')}else if(t>.74){msg=L('5 houses in sequence → EARTHQUAKE','5 หลังไล่กัน → แผ่นดินไหว');cls='red'}
@@ -844,13 +834,13 @@ const S={
    homes.forEach(h=>h.classList.toggle('alarm',t>.8));
    $('flash').style.opacity=t>.8&&t<.95?(.1+.06*Math.sin(performance.now()/120)):0;
    caption(t<.36?L('Now every house reports a tiny note to the Cloud.','ตอนนี้ทุกบ้านส่งโน้ตสั้นๆ ขึ้นไปที่ Cloud'):t<.55?L('One point shaking = a truck.','สั่นจุดเดียว = รถบรรทุก'):L('Many points in sequence = an earthquake. Only the Cloud sees all.','หลายจุดไล่กัน = แผ่นดินไหว มีแค่ Cloud ที่เห็นทุกจุด'),'')},
- bandwidth(t){setT(CAM.townUp);const k=(performance.now()/1600)%1;HX.forEach((x,i)=>{const n=notes[i],kk=(k+i*.17)%1;n.style.left=qb(x,DC.x,(x+DC.x)/2,kk)+'px';n.style.top=qb(1880,DC.y+100,900,kk)+'px';pill(n,'20 B','');show(n,kk<.9)});
+ bandwidth(t){setT(CAM.townUp);const k=(performance.now()/1600)%1;HX.forEach((x,i)=>{const n=notes[i],kk=(k+i*.17)%1;n.style.left=qb(x,DC.x,(x+DC.x)/2,kk)+'px';n.style.top=qb(1960,DC.y+100,900,kk)+'px';pill(n,'20 B','');show(n,kk<.9)});
    hud('104 GB → KB',L('per day, 1,000 sensors','ต่อวัน เซ็นเซอร์ 1,000 ตัว'));
    caption('Event notes instead of a raw stream.','ส่งโน้ตเฉพาะเหตุการณ์ แทนการส่งข้อมูลดิบทั้งสาย')},
  privacy(t){setT(CAM.overview);caption('Raw images stay on site. Only results travel up.','ภาพดิบอยู่ในพื้นที่ ส่งขึ้นไปแค่ผลลัพธ์')},
  hybrid(t){setT(CAM.overview);['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach(i=>show($(i),1));
    caption('Each stage placed in the tier that suits it.','แต่ละขั้นอยู่ในชั้นที่เหมาะกับมัน')},
- aea(t){setT(CAM.townUp);homes.forEach((h,i)=>{h.classList.toggle('alarm',t>.2);});const say=$('say');pill(say,L('Edge feels · Cloud confirms · alerts go back down','Edge รับรู้ · Cloud ยืนยัน · คำเตือนส่งกลับลงมา'),'blue');show(say,1);
+ aea(t){setT(CAM.townUp);show($('phone'),1);homes.forEach((h,i)=>{h.classList.toggle('alarm',t>.2);});const say=$('say');pill(say,L('Edge feels · Cloud confirms · alerts go back down','Edge รับรู้ · Cloud ยืนยัน · คำเตือนส่งกลับลงมา'),'blue');show(say,1);
    caption('Android Earthquake Alerts: the same pattern with billions of phones.','Android Earthquake Alerts: รูปแบบเดียวกันกับมือถือหลายพันล้านเครื่อง')},
  framework(t){setT(CAM.overview);car.style.left='900px';chip.classList.add('on');show($('think'),0);
    caption('Ask the questions for each stage, not for the whole system.','ถามทีละขั้น ไม่ใช่ถามครั้งเดียวทั้งระบบ')},
