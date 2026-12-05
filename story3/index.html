@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge or Cloud? · A Deployment Strategy Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+Thai:wght@500;700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise teaching voice — a picture book that is also a textbook.
+   IDEA: one world (road, town, sky). The camera only rises when data travels to the Cloud.
+   COLOUR/TYPE: powder-blue sky, navy ink, gold accent; Cormorant + Noto Serif Thai headings.
+   LAYOUT: text column scrolls on the left, the world stays on the right. */
+:root{--ink:#13204A;--soft:#3A4B7E;--line:rgba(19,32,74,.12);--gold:#C9A44A;--gold2:#A87810;--red:#C0392B;--blue:#2F55A0;--paper:#F7F9FD;--bg:#EEF3FA}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Nunito,"Noto Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond","Noto Serif Thai",serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+html[lang=th] h1,html[lang=th] h2,html[lang=th] h3{line-height:1.38}
+html[lang=en] .th,html[lang=th] .en{display:none!important}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+
+/* ---------- layout ---------- */
+.wrap{display:grid;grid-template-columns:minmax(380px,40%) 1fr;align-items:start}
+.text{position:relative;z-index:2;padding:0 3vw 30vh 4vw}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#9EC0EE}
+#langBtn{position:fixed;top:14px;right:14px;z-index:50;font:700 15px Nunito,"Noto Sans Thai",sans-serif;color:var(--ink);background:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;box-shadow:0 6px 18px rgba(27,42,94,.2);cursor:pointer}
+#langBtn:focus-visible{outline:3px solid var(--gold)}
+#bar{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--gold),#FFE3A3);z-index:60;width:0}
+#nav{position:fixed;left:14px;top:12px;z-index:50;display:flex;gap:6px;flex-wrap:wrap;max-width:36vw}
+#nav a{font-size:12px;font-weight:800;text-decoration:none;color:var(--soft);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 2px 8px rgba(27,42,94,.12)}
+#nav a.on{background:var(--ink);color:#fff}
+
+/* ---------- text steps ---------- */
+.step{min-height:100vh;padding:14vh 0 10vh;display:flex;flex-direction:column;justify-content:center}
+.step.tall{min-height:260vh;justify-content:flex-start}
+.step.tall>.card{position:sticky;top:7vh}
+.card{background:var(--paper);border:1px solid #fff;border-radius:22px;padding:28px 30px;box-shadow:0 18px 48px rgba(27,42,94,.10);opacity:.35;transition:opacity .4s}
+.step.on .card{opacity:1}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);margin-bottom:6px}
+.card h2{font-size:clamp(28px,2.4vw,38px);margin-bottom:12px}
+.card h3{font-size:22px;margin:18px 0 6px}
+.card p{margin:0 0 12px}
+.card ul,.card ol{margin:0 0 12px;padding-left:1.2em}
+.card li{margin:4px 0}
+.card b{color:var(--ink)}
+.def{border-left:4px solid var(--gold);background:#fff;padding:10px 14px;border-radius:0 12px 12px 0;margin:0 0 14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:1px;margin-left:4px;white-space:nowrap}
+.tag.real{background:#E3F1E6;color:#1F6B35}.tag.calc{background:#E5ECFA;color:#2F55A0}.tag.ass{background:#FBEFD9;color:#8A5A00}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--ink);color:#fff;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sum td{font-weight:800;background:#F2F5FB}
+.formula{background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-family:"JetBrains Mono",monospace;font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.src{font-size:13px;color:var(--soft)}
+.src a{color:var(--blue)}
+.note{font-size:14px;color:var(--soft)}
+.legend{font-size:13px;color:var(--soft);margin-top:10px}
+.pattern{background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 10px;border:1px solid var(--line)}
+.pattern b{display:block;font-size:16px}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px;font-size:13px;font-weight:700}
+.flow span{background:#EEF3FA;border-radius:8px;padding:3px 8px}
+.flow span.e{background:#FBF1DA;color:#7A5400}.flow span.c{background:#E5ECFA;color:#2F55A0}
+.flow i{font-style:normal;color:var(--soft)}
+.budget{margin:8px 0 14px}
+.budget .row{display:grid;grid-template-columns:70px 1fr 64px;gap:8px;align-items:center;font-size:13px;font-weight:700;margin:6px 0}
+.budget .bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#E9EEF6}
+.budget .bar i{display:block;height:100%}
+.budget .k{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.budget .k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* ---------- the world ---------- */
+#world{position:absolute;left:0;top:0;width:3200px;height:2400px;transform-origin:0 0;will-change:transform;
+  background:linear-gradient(#2F5DB8 0%,#5A8BDA 30%,#9EC0EE 55%,#F3D2AE 64%,#F7E2C6 66%,#9EB5E3 70%,#8FA9DE 100%)}
+.w{position:absolute}
+.bgimg{width:1600px;height:900px;object-fit:cover;-webkit-mask-image:linear-gradient(transparent 0%,#000 22%);mask-image:linear-gradient(transparent 0%,#000 22%)}
+.cl{width:var(--w,260px);opacity:.95;filter:drop-shadow(0 18px 24px rgba(27,42,94,.2));animation:drift 14s ease-in-out infinite}
+@keyframes drift{50%{translate:26px 0}}
+.dc{left:1600px;top:330px;transform:translate(-50%,-50%);text-align:center}
+.dc>img.big{width:640px;filter:drop-shadow(0 30px 40px rgba(27,42,94,.3))}
+.dc .brain{position:absolute;left:50%;top:44%;width:150px;transform:translate(-50%,-50%)}
+.dc .lab{position:absolute;left:50%;top:84%;transform:translateX(-50%);white-space:nowrap}
+.pill{display:inline-block;font-weight:800;font-size:26px;padding:6px 18px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 8px 22px rgba(20,30,80,.22);white-space:nowrap}
+.pill.gold{background:var(--gold);color:var(--ink)}.pill.red{background:var(--red);color:#fff}.pill.blue{background:var(--blue);color:#fff}
+.dc .think{position:absolute;left:50%;top:-6%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.tower{left:1330px;top:1470px;width:150px;transform:translate(-50%,-100%)}
+.road{left:-200px;width:2000px;top:2130px;height:96px;background:#22306A;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,var(--gold) 0 50px,transparent 50px 100px);opacity:.85}
+.car{top:2172px;width:230px;transform:translate(-50%,-100%)}
+.car img{width:100%;transform:scaleX(-1);filter:drop-shadow(0 12px 10px rgba(0,0,0,.28))}
+.chip{position:absolute;left:50%;top:-30px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--gold);opacity:0}
+.chip.on{opacity:1;animation:ping 1s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(201,164,74,.8)}100%{box-shadow:0 0 0 28px rgba(201,164,74,0)}}
+.cbrain{position:absolute;left:50%;bottom:105%;transform:translateX(-50%);text-align:center;opacity:0}
+.cbrain img{display:block;margin:0 auto;width:var(--bs,200px);transition:width .2s}
+.cat{left:1250px;top:2180px;width:120px;transform:translate(-50%,-100%);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.brake{top:2205px;height:10px;border-radius:5px;background:var(--red);opacity:0}
+.pkt{transform:translate(-50%,-50%);opacity:0;font-size:30px}
+.trail{transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;opacity:0;background:#fff}
+.gap{transform:translate(-50%,-100%);opacity:0}
+.home{top:2080px;width:200px;transform:translate(-50%,-100%);text-align:center}
+.home .h{width:200px;filter:drop-shadow(0 10px 10px rgba(27,42,94,.22))}
+.home .sen{position:absolute;left:50%;top:-6%;width:64px;transform:translateX(-50%)}
+.home .al{position:absolute;left:50%;top:-44%;width:80px;transform:translateX(-50%) scale(0);transition:transform .3s}
+.home.alarm .al{transform:translateX(-50%) scale(1)}
+.home.shake .h,.home.shake .sen{animation:shk .16s linear infinite}
+@keyframes shk{25%{translate:-6px 0}75%{translate:6px 0}}
+.home .bub{position:absolute;left:50%;top:-80%;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.home .bub.on{opacity:1}
+.home .bub s{color:var(--red);text-decoration-thickness:3px}
+.truck{top:2088px;width:190px;transform:translate(-50%,-100%) scaleX(-1);opacity:0;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.ground2{left:1600px;width:1600px;top:2076px;height:16px;background:#22306A;border-radius:8px}
+.tierlab{left:620px;transform:translateY(-50%);opacity:0;transition:opacity .5s}
+.tierlab .pill{font-size:30px}
+.tierline{left:160px;width:2880px;height:0;border-top:3px dashed rgba(255,255,255,.7);opacity:0;transition:opacity .5s}
+.flash{left:1600px;top:1500px;width:1600px;height:900px;background:var(--red);opacity:0;pointer-events:none}
+.say{left:1600px;top:640px;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+
+/* ---------- HUD on the stage ---------- */
+.hud{position:absolute;right:24px;top:72px;text-align:right;pointer-events:none;z-index:5}
+.hud .ms{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:72px;line-height:1;color:#fff;text-shadow:0 3px 14px rgba(20,30,80,.5);opacity:0;transition:opacity .3s}
+.hud .sub{display:inline-block;margin-top:6px;font-weight:800;font-size:15px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;opacity:0;transition:opacity .3s}
+.scap{position:absolute;left:24px;bottom:24px;z-index:5;max-width:min(560px,80%);background:rgba(247,249,253,.94);border-radius:16px;padding:10px 16px;font-weight:700;font-size:16px;box-shadow:0 10px 26px rgba(20,30,80,.18);opacity:0;transition:opacity .3s}
+.scap.on{opacity:1}
+
+/* ---------- small screens ---------- */
+@media (max-width:900px){
+  .wrap{display:flex;flex-direction:column}
+  .stage{order:-1;position:sticky;top:0;height:46vh;width:100%;z-index:1}
+  .text{padding:0 4vw 30vh}
+  .step{min-height:80vh;padding:6vh 0}
+  .step.tall{min-height:200vh}
+  .step.tall>.card{top:48vh}
+  .scap{font-size:13px;left:10px;bottom:10px}
+  .card{padding:20px}
+  .hud .ms{font-size:44px}
+  #nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cl,.chip.on,.home.shake .h{animation:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<button id="langBtn" type="button">ไทย</button>
+<nav id="nav"></nav>
+
+<div class="wrap">
+<main class="text">
+
+<!-- ===================== ACT 1 ===================== -->
+<section class="step" data-s="hero" id="act1">
+ <div class="card">
+  <div class="kicker">Deployment Strategy · Edge vs. Cloud</div>
+  <div class="en">
+   <h2 style="font-size:clamp(40px,3.6vw,58px)">Who should decide?</h2>
+   <p>Every AI system that works in the real world faces the same question. When a sensor captures something, where is the decision made: on the device that saw it, or on a computer far away?</p>
+   <div class="def"><b>Deployment strategy</b> is the decision about where each stage of an AI system runs, on what hardware, and how it is updated. The stages are: data capture, preprocessing, inference, storage and aggregation, and (re)training.</div>
+   <p>So the real question is not “Edge <i>or</i> Cloud”. It is “which stage belongs where”. This page follows one photo of a cat and one shaking town to show why.</p>
+   <p class="legend">Number labels: <span class="tag real">real · source</span> <span class="tag calc">calculated</span> <span class="tag ass">assumed example</span></p>
+  </div>
+  <div class="th">
+   <h2 style="font-size:clamp(36px,3.4vw,54px)">ใครควรเป็นคนตัดสินใจ?</h2>
+   <p>ระบบ AI ทุกระบบที่ทำงานกับโลกจริงต้องตอบคำถามเดียวกัน คือ เมื่อ sensor เก็บข้อมูลมาแล้ว การตัดสินใจจะเกิดที่ไหน ที่ตัวอุปกรณ์ที่อยู่ติดกับเหตุการณ์ หรือที่คอมพิวเตอร์ที่อยู่ไกลออกไป</p>
+   <div class="def"><b>Deployment Strategy</b> คือการตัดสินใจว่าแต่ละขั้นของระบบ AI จะไปทำงานที่ไหน บนฮาร์ดแวร์แบบใด และจะถูกอัปเดตอย่างไร ขั้นที่ต้องวางมี เก็บข้อมูล, เตรียมข้อมูล (preprocessing), ประมวลผลด้วยโมเดล (inference), เก็บ/รวมผล และฝึกโมเดลใหม่ (training/retraining)</div>
+   <p>คำถามที่ถูกต้องจึงไม่ใช่ “Edge <i>หรือ</i> Cloud” แต่เป็น “ขั้นไหนควรอยู่ตรงไหน” หน้านี้จะตามภาพแมวหนึ่งภาพ และเมืองที่สั่นหนึ่งเมือง เพื่อดูว่าทำไม</p>
+   <p class="legend">ป้ายตัวเลข: <span class="tag real">ค่าจริง · มีแหล่งอ้างอิง</span> <span class="tag calc">คำนวณ</span> <span class="tag ass">ค่าสมมติ</span></p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="sensor">
+ <div class="card">
+  <div class="kicker">Act 1 · Meaning</div>
+  <div class="en">
+   <h2>Sense: the sensor</h2>
+   <p>A <b>sensor</b> turns a physical quantity into an electrical signal and then into numbers. A camera turns light into pixels. An <b>accelerometer</b> turns vibration into acceleration values on three axes (x, y, z).</p>
+   <p>Every sensor has a <b>sampling rate</b> (readings per second) and a <b>size per reading</b>. Multiply them and you get the data rate, the first number to know before any deployment decision.</p>
+   <table><tr><th>Sensor</th><th>Calculation</th><th class="num">Data rate</th></tr>
+    <tr><td>Accelerometer</td><td>100 /s × 3 axes × 4 bytes <span class="tag ass">assumed</span></td><td class="num">≈ 1.2 KB/s <span class="tag calc">calc</span></td></tr>
+    <tr><td>Video 1920×1080, uncompressed</td><td>1920 × 1080 × 3 bytes × 30 fps <span class="tag ass">30 fps assumed</span></td><td class="num">≈ 187 MB/s <span class="tag calc">calc</span></td></tr></table>
+   <p>The two rows differ by about <b>150,000×</b>. That gap is why a camera almost never streams raw frames to the Cloud.</p>
+  </div>
+  <div class="th">
+   <h2>รับรู้: Sensor</h2>
+   <p><b>Sensor (ตัวรับรู้)</b> แปลงปริมาณทางกายภาพเป็นสัญญาณไฟฟ้า แล้วแปลงเป็นตัวเลข กล้องแปลงแสงเป็นพิกเซล <b>Accelerometer (ตัววัดความเร่ง)</b> แปลงการสั่นเป็นค่าความเร่ง 3 แกน (x, y, z)</p>
+   <p>Sensor ทุกตัวมี <b>อัตราการสุ่มตัวอย่าง (sampling rate)</b> คือวัดกี่ครั้งต่อวินาที และ <b>ขนาดข้อมูลต่อครั้ง</b> คูณกันได้อัตราข้อมูลที่ไหลออกมา ซึ่งเป็นตัวเลขแรกที่ต้องรู้ก่อนออกแบบการ deploy</p>
+   <table><tr><th>Sensor</th><th>การคำนวณ</th><th class="num">ปริมาณข้อมูล</th></tr>
+    <tr><td>Accelerometer</td><td>100 ครั้ง/วินาที × 3 แกน × 4 ไบต์ <span class="tag ass">สมมติ</span></td><td class="num">≈ 1.2 KB/วินาที <span class="tag calc">คำนวณ</span></td></tr>
+    <tr><td>วิดีโอ 1920×1080 ไม่บีบอัด</td><td>1920 × 1080 × 3 ไบต์ × 30 ภาพ/วินาที <span class="tag ass">30 fps สมมติ</span></td><td class="num">≈ 187 MB/วินาที <span class="tag calc">คำนวณ</span></td></tr></table>
+   <p>สองบรรทัดนี้ต่างกันราว <b>150,000 เท่า</b> นี่คือเหตุผลที่กล้องแทบไม่เคยส่งภาพดิบขึ้น Cloud ตลอดเวลา</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="iot">
+ <div class="card">
+  <div class="kicker">Act 1 · Meaning</div>
+  <div class="en">
+   <h2>Talk: IoT</h2>
+   <p><b>IoT (Internet of Things)</b> is a system of sensor-equipped devices connected to a network so other systems can receive their data. It has three layers: the <b>device</b>, the <b>connectivity</b>, and the <b>platform</b> that receives the data.</p>
+   <table><tr><th>Connectivity</th><th>Strength</th><th>Cost</th></tr>
+    <tr><td>Wi-Fi</td><td>Fast</td><td>Short range</td></tr>
+    <tr><td>4G / 5G cellular</td><td>Wide coverage, fast</td><td>More power, data plan</td></tr>
+    <tr><td>LoRaWAN, NB-IoT (Narrowband IoT)</td><td>Long range, very low power</td><td>Only small messages</td></tr></table>
+   <p>Common protocols: <b>MQTT (Message Queuing Telemetry Transport)</b>, designed for small, frequent messages, and HTTP for general use.</p>
+   <p><b>Strategic point:</b> connectivity is a constraint that exists before any AI choice. If the link can carry only a few bytes at a time, processing on the device is the only option.</p>
+  </div>
+  <div class="th">
+   <h2>คุยกัน: IoT</h2>
+   <p><b>IoT (Internet of Things)</b> คือระบบที่อุปกรณ์ซึ่งมี sensor เชื่อมต่อเครือข่ายและส่งข้อมูลให้ระบบอื่นได้ มี 3 ชั้น คือ <b>อุปกรณ์ (device)</b>, <b>การเชื่อมต่อ (connectivity)</b> และ <b>แพลตฟอร์มที่รับข้อมูล (platform)</b></p>
+   <table><tr><th>การเชื่อมต่อ</th><th>จุดแข็ง</th><th>ข้อแลก</th></tr>
+    <tr><td>Wi-Fi</td><td>เร็ว</td><td>ระยะสั้น</td></tr>
+    <tr><td>เครือข่ายมือถือ 4G / 5G</td><td>ครอบคลุมกว้าง เร็ว</td><td>กินไฟกว่า มีค่าบริการ</td></tr>
+    <tr><td>LoRaWAN, NB-IoT (Narrowband IoT)</td><td>ไปได้ไกล ประหยัดไฟมาก</td><td>ส่งได้ทีละน้อย</td></tr></table>
+   <p>โปรโตคอลที่พบบ่อย: <b>MQTT (Message Queuing Telemetry Transport)</b> ออกแบบมาให้ส่งข้อความเล็กๆ บ่อยๆ ได้ประหยัด และ HTTP สำหรับงานทั่วไป</p>
+   <p><b>ข้อสังเกตเชิงกลยุทธ์:</b> ชนิดของการเชื่อมต่อเป็นข้อจำกัดที่มาก่อนเรื่อง AI ถ้าเครือข่ายส่งได้ทีละไม่กี่ไบต์ ก็ไม่มีทางเลือกนอกจากประมวลผลที่อุปกรณ์</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="aiot">
+ <div class="card">
+  <div class="kicker">Act 1 · Meaning</div>
+  <div class="en">
+   <h2>Think: AIoT, training and inference</h2>
+   <p><b>AIoT (Artificial Intelligence of Things)</b> adds the ability to interpret data. The system no longer just reports numbers; it decides: “there is a cat in this image”, “this vibration is an earthquake”.</p>
+   <p>A model has two phases with very different needs:</p>
+   <ul>
+    <li><b>Training</b>: large datasets, heavy computation, done in rounds (weekly, monthly). Usually on GPUs in the Cloud or a data center.</li>
+    <li><b>Inference</b>: runs every time new data arrives. Each run is much lighter, but must be on time. This is the part that can move onto the device.</li>
+   </ul>
+   <p>So most of a deployment strategy is two decisions: <b>where inference runs</b>, and <b>how a newly trained model reaches the devices</b>.</p>
+  </div>
+  <div class="th">
+   <h2>คิด: AIoT, Training และ Inference</h2>
+   <p><b>AIoT (Artificial Intelligence of Things)</b> คือการใส่ความสามารถในการตีความข้อมูลเข้าไปในระบบ IoT ระบบไม่ได้แค่ส่งค่าตัวเลข แต่ตัดสินใจได้ เช่น “ในภาพมีแมว” หรือ “การสั่นนี้คือแผ่นดินไหว”</p>
+   <p>งานของโมเดลแบ่งเป็น 2 ช่วงที่ต้องการทรัพยากรต่างกันมาก</p>
+   <ul>
+    <li><b>Training (การฝึกโมเดล):</b> ใช้ข้อมูลจำนวนมากและคำนวณหนัก ทำเป็นรอบๆ เช่น ทุกสัปดาห์หรือทุกเดือน ส่วนใหญ่ทำบน GPU ใน Cloud หรือศูนย์ข้อมูล</li>
+    <li><b>Inference (การใช้โมเดลทำนาย):</b> ทำทุกครั้งที่มีข้อมูลใหม่ แต่ละครั้งเบากว่ามาก แต่ต้องตอบทันเวลา จึงเป็นส่วนที่ย้ายไปอยู่บนอุปกรณ์ได้</li>
+   </ul>
+   <p>Deployment Strategy ส่วนใหญ่จึงเป็นการตัดสินใจ 2 เรื่อง คือ <b>inference ทำที่ไหน</b> และ <b>โมเดลใหม่จาก training จะถูกส่งไปถึงอุปกรณ์อย่างไร</b></p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="tiers">
+ <div class="card">
+  <div class="kicker">Act 1 · Meaning</div>
+  <div class="en">
+   <h2>Where can the thinking live? The computing continuum</h2>
+   <p>“Edge” and “Cloud” are not two poles but the two ends of a continuous ladder. Going up, you gain compute and see data from more places, but you move further from the event.</p>
+   <table><tr><th>Tier</th><th>Where</th><th>Example</th><th>Sees data from</th></tr>
+    <tr><td><b>Device</b></td><td>Inside the device</td><td>Chip in a car, phone, microcontroller</td><td>Itself only</td></tr>
+    <tr><td><b>Edge</b></td><td>Same site</td><td>Gateway or server in a factory</td><td>Devices on that site</td></tr>
+    <tr><td><b>Fog / MEC</b></td><td>Inside the operator's network</td><td>Server near a cell tower (MEC = Multi-access Edge Computing)</td><td>Users in that area</td></tr>
+    <tr><td><b>Cloud</b></td><td>Regional data center</td><td>AWS, Google Cloud, Azure</td><td>Every device, globally</td></tr></table>
+   <p class="note">A conceptual grouping. Some textbooks count Fog and MEC as part of the Edge.</p>
+  </div>
+  <div class="th">
+   <h2>สมองอยู่ได้ที่ไหนบ้าง: ชั้นของการประมวลผล</h2>
+   <p>“Edge” กับ “Cloud” ไม่ใช่สองขั้ว แต่เป็นสองปลายของลำดับชั้นต่อเนื่อง (computing continuum) ยิ่งขึ้นไปข้างบน ยิ่งมีกำลังคำนวณมากและเห็นข้อมูลจากหลายที่ แต่ยิ่งอยู่ไกลจากเหตุการณ์</p>
+   <table><tr><th>ชั้น</th><th>อยู่ที่ไหน</th><th>ตัวอย่าง</th><th>เห็นข้อมูลจาก</th></tr>
+    <tr><td><b>Device</b></td><td>ในตัวอุปกรณ์</td><td>ชิปในรถ, มือถือ, ไมโครคอนโทรลเลอร์</td><td>ตัวเองเท่านั้น</td></tr>
+    <tr><td><b>Edge</b></td><td>ในพื้นที่เดียวกัน</td><td>gateway หรือ server ในโรงงาน</td><td>อุปกรณ์ในพื้นที่นั้น</td></tr>
+    <tr><td><b>Fog / MEC</b></td><td>ในเครือข่ายผู้ให้บริการ</td><td>server ใกล้สถานีฐาน (MEC = Multi-access Edge Computing)</td><td>ผู้ใช้ในเขตนั้น</td></tr>
+    <tr><td><b>Cloud</b></td><td>ศูนย์ข้อมูลระดับภูมิภาค</td><td>AWS, Google Cloud, Azure</td><td>ทุกอุปกรณ์ทั่วโลก</td></tr></table>
+   <p class="note">เป็นการจัดหมวดเชิงแนวคิด บางตำรานับ Fog และ MEC รวมเป็น Edge</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== ACT 2 ===================== -->
+<section class="step tall" data-s="edgecar" id="act2">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>Car 1: the brain is in the car</h2>
+   <p>A car drives at <b>100 km/h = 27.8 m/s</b> <span class="tag calc">calc</span>. A cat jumps out. The camera frame goes straight into the processing chip inside the car. There is no network step, so the response time is only the time the model needs to compute.</p>
+   <p>With about <b>10 ms</b> of inference <span class="tag ass">assumed</span>, the car travels only <b>≈ 0.28 m</b> <span class="tag calc">calc</span> before braking starts. It also works in a tunnel with no signal.</p>
+   <p class="note">Keep scrolling: the scene plays as you scroll.</p>
+  </div>
+  <div class="th">
+   <h2>รถคันที่ 1: สมองอยู่ในรถ</h2>
+   <p>รถวิ่ง <b>100 กม./ชม. = 27.8 ม./วินาที</b> <span class="tag calc">คำนวณ</span> แมวกระโดดออกมา ภาพจากกล้องถูกส่งเข้าชิปประมวลผลในรถโดยตรง ไม่มีขั้นส่งผ่านเครือข่าย เวลาตอบสนองจึงเหลือแค่เวลาที่โมเดลใช้คำนวณ</p>
+   <p>ถ้า inference ใช้ประมาณ <b>10 ms</b> <span class="tag ass">สมมติ</span> รถวิ่งไปแค่ <b>≈ 0.28 เมตร</b> <span class="tag calc">คำนวณ</span> ก่อนเริ่มเบรก และทำงานได้แม้อยู่ในอุโมงค์ที่ไม่มีสัญญาณ</p>
+   <p class="note">เลื่อนต่อไป ฉากจะเล่นตามการเลื่อน</p>
+  </div>
+ </div>
+</section>
+
+<section class="step tall" data-s="cloudcar">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>Car 2: the photo must travel</h2>
+   <p>Same car, same cat. This time the photo is uploaded, travels to a data center, waits, is processed, and the answer travels back. <b>The camera follows the photo.</b> The car keeps moving the whole time.</p>
+     <p class="note">Keep scrolling: the camera follows the photo.</p>
+  </div>
+  <div class="th">
+   <h2>รถคันที่ 2: ภาพต้องเดินทาง</h2>
+   <p>รถคันเดิม แมวตัวเดิม คราวนี้ภาพต้องอัปโหลด เดินทางไปศูนย์ข้อมูล รอคิว ประมวลผล แล้วคำตอบเดินทางกลับ <b>กล้องจะบินตามภาพไป</b> ส่วนรถก็ยังวิ่งอยู่ตลอด</p>
+     <p class="note">เลื่อนต่อไป กล้องจะบินตามภาพ</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="budget">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>Where did the 145 ms go?</h2>
+   <p><b>End-to-end latency</b> is the time from “the sensor sees it” to “the system acts”. It is a sum of parts:</p>
+   <div class="formula">T = T<sub>capture</sub> + T<sub>pre</sub> + S/B<sub>up</sub> + T<sub>net</sub> + T<sub>queue</sub> + T<sub>infer</sub> + T<sub>down</sub> + T<sub>act</sub></div>
+   <p class="note">S = data size, B<sub>up</sub> = upload bandwidth, T<sub>net</sub> = network travel, T<sub>queue</sub> = waiting at the server.</p>
+   <table><tr><th>Part</th><th class="num">Edge</th><th class="num">Cloud</th><th>Source</th></tr>
+    <tr><td>Upload 200 KB at 20 Mbps</td><td class="num">—</td><td class="num">≈ 80 ms</td><td><span class="tag calc">calc from assumed</span></td></tr>
+    <tr><td>4G round trip</td><td class="num">—</td><td class="num">≈ 35 ms</td><td><span class="tag real">near Opensignal TH</span></td></tr>
+    <tr><td>Queue + inference</td><td class="num">≈ 10 ms</td><td class="num">≈ 30 ms</td><td><span class="tag ass">assumed</span></td></tr>
+    <tr class="sum"><td>Total</td><td class="num">≈ 10 ms</td><td class="num">≈ 145 ms</td><td></td></tr>
+    <tr><td>Distance travelled while waiting</td><td class="num">0.28 m</td><td class="num">4.0 m</td><td><span class="tag calc">calc</span></td></tr></table>
+   <div class="budget">
+    <div class="row"><span>Edge</span><div class="bar"><i style="width:6.7%;background:#C9A44A"></i></div><span class="mono">10 ms</span></div>
+    <div class="row"><span>Cloud</span><div class="bar"><i style="width:53%;background:#2F55A0"></i><i style="width:23%;background:#7EA0DC"></i><i style="width:20%;background:#C9A44A"></i></div><span class="mono">145 ms</span></div>
+    <div class="k"><span><i style="background:#2F55A0"></i>upload</span><span><i style="background:#7EA0DC"></i>network</span><span><i style="background:#C9A44A"></i>queue + model</span></div>
+   </div>
+   <p><b>Lesson:</b> most of the time goes to <b>uploading</b>, not computing. A faster server barely helps. Sending less data, or none, does.</p>
+   <p class="src">Opensignal measured 33.6 ms average 4G latency on one Thai operator in 2017 (<a href="https://opensignal.com/reports/2017/11/thailand/state-of-the-mobile-network">Opensignal</a>). Used here as an order of magnitude, not a current value.</p>
+  </div>
+    <div class="th">
+   <h2>145 ms หายไปไหน?</h2>
+   <p><b>End-to-end latency</b> คือเวลาตั้งแต่ “sensor เห็น” จนถึง “ระบบลงมือ” เป็นผลรวมของหลายส่วน</p>
+   <div class="formula">T = T<sub>capture</sub> + T<sub>pre</sub> + S/B<sub>up</sub> + T<sub>net</sub> + T<sub>queue</sub> + T<sub>infer</sub> + T<sub>down</sub> + T<sub>act</sub></div>
+   <p class="note">S = ขนาดข้อมูล, B<sub>up</sub> = ความเร็วอัปโหลด, T<sub>net</sub> = เวลาเดินทางในเครือข่าย, T<sub>queue</sub> = เวลารอคิวที่ server</p>
+   <table><tr><th>ส่วน</th><th class="num">Edge</th><th class="num">Cloud</th><th>ที่มา</th></tr>
+    <tr><td>อัปโหลดภาพ 200 KB ที่ 20 Mbps</td><td class="num">—</td><td class="num">≈ 80 ms</td><td><span class="tag calc">คำนวณจากค่าสมมติ</span></td></tr>
+    <tr><td>ไป–กลับในเครือข่าย 4G</td><td class="num">—</td><td class="num">≈ 35 ms</td><td><span class="tag real">ใกล้ค่า Opensignal ไทย</span></td></tr>
+    <tr><td>รอคิว + โมเดลคำนวณ</td><td class="num">≈ 10 ms</td><td class="num">≈ 30 ms</td><td><span class="tag ass">สมมติ</span></td></tr>
+    <tr class="sum"><td>รวม</td><td class="num">≈ 10 ms</td><td class="num">≈ 145 ms</td><td></td></tr>
+    <tr><td>ระยะที่รถวิ่งระหว่างรอ</td><td class="num">0.28 ม.</td><td class="num">4.0 ม.</td><td><span class="tag calc">คำนวณ</span></td></tr></table>
+   <div class="budget">
+    <div class="row"><span>Edge</span><div class="bar"><i style="width:6.7%;background:#C9A44A"></i></div><span class="mono">10 ms</span></div>
+    <div class="row"><span>Cloud</span><div class="bar"><i style="width:53%;background:#2F55A0"></i><i style="width:23%;background:#7EA0DC"></i><i style="width:20%;background:#C9A44A"></i></div><span class="mono">145 ms</span></div>
+    <div class="k"><span><i style="background:#2F55A0"></i>อัปโหลด</span><span><i style="background:#7EA0DC"></i>เครือข่าย</span><span><i style="background:#C9A44A"></i>คิว + โมเดล</span></div>
+   </div>
+   <p><b>บทเรียน:</b> เวลาส่วนใหญ่หมดไปกับ <b>การอัปโหลด</b> ไม่ใช่การคำนวณ การเพิ่ม server ที่เร็วขึ้นแทบไม่ช่วย สิ่งที่ช่วยคือลดข้อมูลที่ส่ง หรือไม่ส่งเลย</p>
+   <p class="src">Opensignal วัด latency 4G เฉลี่ยของผู้ให้บริการรายหนึ่งในไทยได้ 33.6 ms ในปี 2560 (<a href="https://opensignal.com/reports/2017/11/thailand/state-of-the-mobile-network">Opensignal</a>) ใช้เป็นลำดับขนาด ไม่ใช่ค่าปัจจุบัน</p>
+    </div>
+ </div>
+</section>
+
+<section class="step" data-s="deadline">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>Averages lie: deadlines, tails and outages</h2>
+   <ul>
+    <li><b>Deadline.</b> Each task has a maximum acceptable response time. In <b>hard real-time</b> tasks (braking a car) missing the deadline is a failure. In <b>soft real-time</b> tasks (recommending a song) a late answer is only worse.</li>
+    <li><b>Tail latency.</b> Safety systems are judged by the <b>99th percentile (p99)</b>: the time within which 99% of requests finish. Mobile networks have high <b>jitter</b>, so p99 can be far above the average.</li>
+    <li><b>Availability.</b> If the network drops, Cloud latency is infinite. Systems that must always work need a fallback on the device (<b>graceful degradation</b>).</li>
+    <li><b>What 5G can and cannot do.</b> ITU's IMT-2020 requirements set 1 ms user-plane latency and 99.999% reliability for <b>URLLC (Ultra-Reliable Low-Latency Communication)</b>. That covers the radio link to the base station only, not the trip to a data center. This is why 5G is paired with MEC servers placed near the tower.</li>
+   </ul>
+   <p class="src">IMT-2020 URLLC values as summarised in <a href="https://arxiv.org/pdf/2004.00366">“5G is Real” (arXiv:2004.00366)</a> from ITU-R M.2410.</p>
+  </div>
+  <div class="th">
+   <h2>ค่าเฉลี่ยหลอกได้: deadline, tail latency และเน็ตหลุด</h2>
+   <ul>
+    <li><b>Deadline:</b> งานแต่ละชนิดมีเวลาตอบสนองสูงสุดที่ยอมรับได้ งาน <b>hard real-time</b> เช่น เบรกรถ ถ้าช้าเกินคือล้มเหลว ส่วนงาน <b>soft real-time</b> เช่น แนะนำเพลง ช้าได้บ้างแค่คุณภาพลดลง</li>
+    <li><b>Tail latency:</b> ระบบความปลอดภัยต้องดูค่า <b>เปอร์เซ็นไทล์ที่ 99 (p99)</b> คือเวลาที่ 99% ของคำขอเสร็จภายใน เครือข่ายมือถือมีความแกว่ง (<b>jitter</b>) สูง p99 จึงอาจห่างจากค่าเฉลี่ยมาก</li>
+    <li><b>Availability:</b> ถ้าเครือข่ายหลุด latency ของ Cloud เท่ากับไม่มีที่สิ้นสุด ระบบที่ต้องทำงานตลอดจึงต้องมีทางสำรองบนอุปกรณ์ (<b>graceful degradation</b>)</li>
+    <li><b>5G ช่วยได้แค่ไหน:</b> ข้อกำหนด IMT-2020 ของ ITU ตั้ง user-plane latency ไว้ 1 ms และความน่าเชื่อถือ 99.999% สำหรับ <b>URLLC (Ultra-Reliable Low-Latency Communication)</b> แต่ครอบคลุมแค่ช่วงวิทยุถึงสถานีฐาน ไม่รวมการเดินทางไปศูนย์ข้อมูล 5G จึงมักใช้คู่กับ MEC ที่วาง server ไว้ใกล้เสาสัญญาณ</li>
+   </ul>
+   <p class="src">ค่า URLLC ของ IMT-2020 ตามที่สรุปใน <a href="https://arxiv.org/pdf/2004.00366">“5G is Real” (arXiv:2004.00366)</a> จาก ITU-R M.2410</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="distance">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>Where is the Cloud, and does distance matter?</h2>
+   <p>The Cloud is a physical data center in a specific place. Providers split it into <b>regions</b>, so choosing a region is part of the strategy.</p>
+   <p>Light in optical fibre travels at about <b>200,000 km/s</b>, roughly <b>1 ms per 100 km of round trip</b> <span class="tag real">physics, approx.</span></p>
+   <table><tr><th>Route</th><th class="num">Straight-line distance</th><th class="num">Minimum round trip</th></tr>
+    <tr><td>Surat Thani → Bangkok</td><td class="num">≈ 650 km</td><td class="num">≈ 6.5 ms <span class="tag calc">calc</span></td></tr>
+    <tr><td>Bangkok → Singapore</td><td class="num">≈ 1,400 km</td><td class="num">≈ 14 ms <span class="tag calc">calc</span></td></tr></table>
+   <p><b>A common misconception:</b> geography adds only a few milliseconds. The first network hop (4G/5G radio or Wi-Fi), the upload and the queue cost far more. Moving a region from Singapore to Thailand helps much less than not sending the image at all. Real routes are longer than straight lines, so treat these as lower bounds.</p>
+  </div>
+  <div class="th">
+   <h2>Cloud อยู่ที่ไหน และระยะทางมีผลแค่ไหน</h2>
+   <p>Cloud คืออาคารศูนย์ข้อมูลที่ตั้งอยู่จริงในพื้นที่หนึ่ง ผู้ให้บริการแบ่งเป็น <b>region</b> การเลือก region จึงเป็นส่วนหนึ่งของกลยุทธ์</p>
+   <p>แสงในใยแก้วนำแสงเดินทางราว <b>200,000 กม./วินาที</b> หรือประมาณ <b>1 ms ต่อระยะไป–กลับ 100 กม.</b> <span class="tag real">ค่าฟิสิกส์โดยประมาณ</span></p>
+   <table><tr><th>เส้นทาง</th><th class="num">ระยะทางตรง</th><th class="num">เวลาไป–กลับขั้นต่ำ</th></tr>
+    <tr><td>สุราษฎร์ธานี → กรุงเทพฯ</td><td class="num">≈ 650 กม.</td><td class="num">≈ 6.5 ms <span class="tag calc">คำนวณ</span></td></tr>
+    <tr><td>กรุงเทพฯ → สิงคโปร์</td><td class="num">≈ 1,400 กม.</td><td class="num">≈ 14 ms <span class="tag calc">คำนวณ</span></td></tr></table>
+   <p><b>ข้อสรุปที่มักเข้าใจผิด:</b> ระยะทางทางภูมิศาสตร์เพิ่มเวลาแค่ไม่กี่มิลลิวินาที ส่วนที่กินเวลามากกว่าคือเครือข่ายช่วงแรก (4G/5G หรือ Wi-Fi) การอัปโหลด และการรอคิว การย้าย region จากสิงคโปร์มาไทยจึงช่วยได้น้อยกว่าการไม่ต้องส่งภาพเลย เส้นทางจริงยาวกว่าเส้นตรง ตัวเลขนี้จึงเป็นค่าขั้นต่ำ</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="compress">
+ <div class="card">
+  <div class="kicker">Act 2 · Latency</div>
+  <div class="en">
+   <h2>The price of the Edge: the model must fit</h2>
+   <p>The Edge car is faster, but only if the model fits on a chip with limited memory, power and heat.</p>
+   <p><b>Edge hardware, real examples:</b> NVIDIA Jetson Orin Nano 8GB delivers up to 40 TOPS (trillion operations per second) at 7–15 W; the Super software update raises it to 67 TOPS at 7–25 W <span class="tag real">NVIDIA</span>. Microcontrollers for <b>TinyML</b> have kilobytes to a few megabytes of memory. A data-center GPU uses hundreds of watts per card.</p>
+   <table><tr><th>Technique</th><th>Idea</th><th>Reported result</th></tr>
+    <tr><td><b>Quantization</b></td><td>Store weights as 8-bit integers (INT8) instead of 32-bit floats (FP32)</td><td>Full integer quantization in LiteRT (formerly TensorFlow Lite): 4× smaller, 3×+ faster <span class="tag real">Google</span></td></tr>
+    <tr><td><b>Pruning</b></td><td>Remove low-weight connections, then retrain</td><td>Deep Compression (pruning + quantization + Huffman coding) shrank AlexNet from 240 MB to 6.9 MB (35×) with no accuracy loss <span class="tag real">Han et al.</span></td></tr>
+    <tr><td><b>Knowledge distillation</b></td><td>A small student model learns to imitate a large teacher</td><td>Transfers knowledge from a large ensemble into one deployable model <span class="tag real">Hinton et al.</span></td></tr></table>
+   <p><b>Practice:</b> always measure latency and accuracy on the target hardware. Decide in advance how much accuracy you will trade for speed.</p>
+   <p class="src">Sources: <a href="https://nvidianews.nvidia.com/news/nvidia-jetson-orin-nano-sets-new-standard-for-entry-level-edge-ai-and-robotics-with-80x-performance-leap">NVIDIA</a>, <a href="https://developers.google.com/edge/litert/models/post_training_quantization">Google AI Edge</a>, <a href="https://arxiv.org/abs/1510.00149">Han, Mao &amp; Dally (2016)</a>, <a href="https://research.google/pubs/distilling-the-knowledge-in-a-neural-network/">Hinton, Vinyals &amp; Dean (2015)</a></p>
+  </div>
+  <div class="th">
+   <h2>ราคาของ Edge: โมเดลต้องใส่ลงชิปได้</h2>
+   <p>รถ Edge เร็วกว่าก็จริง แต่มีเงื่อนไขว่าโมเดลต้องเล็กพอจะรันบนชิปที่มีหน่วยความจำ พลังงาน และความร้อนจำกัด</p>
+   <p><b>ฮาร์ดแวร์ฝั่ง Edge (ตัวอย่างจริง):</b> NVIDIA Jetson Orin Nano 8GB ประมวลผล AI ได้ถึง 40 TOPS (ล้านล้านคำสั่งต่อวินาที) ที่ 7–15 วัตต์ รุ่น Super ที่อัปเดตซอฟต์แวร์ได้ถึง 67 TOPS ที่ 7–25 วัตต์ <span class="tag real">NVIDIA</span> ไมโครคอนโทรลเลอร์สำหรับ <b>TinyML</b> มีหน่วยความจำระดับกิโลไบต์ถึงไม่กี่เมกะไบต์ ขณะที่ GPU ในศูนย์ข้อมูลใช้ไฟหลายร้อยวัตต์ต่อการ์ด</p>
+   <table><tr><th>เทคนิค</th><th>หลักการ</th><th>ผลที่มีรายงาน</th></tr>
+    <tr><td><b>Quantization</b></td><td>เก็บน้ำหนักเป็นจำนวนเต็ม 8 บิต (INT8) แทนทศนิยม 32 บิต (FP32)</td><td>Full integer quantization ใน LiteRT (ชื่อใหม่ของ TensorFlow Lite) เล็กลง 4 เท่า เร็วขึ้น 3 เท่าขึ้นไป <span class="tag real">Google</span></td></tr>
+    <tr><td><b>Pruning</b></td><td>ตัดการเชื่อมต่อที่น้ำหนักน้อยออก แล้วฝึกต่อ</td><td>Deep Compression (pruning + quantization + Huffman coding) ลด AlexNet จาก 240 MB เหลือ 6.9 MB (35 เท่า) โดยความแม่นยำไม่ลด <span class="tag real">Han et al.</span></td></tr>
+    <tr><td><b>Knowledge distillation</b></td><td>ให้โมเดลเล็ก (student) เลียนแบบคำตอบโมเดลใหญ่ (teacher)</td><td>ย้ายความรู้จากกลุ่มโมเดลใหญ่เข้าโมเดลเดียวที่ deploy ง่ายกว่า <span class="tag real">Hinton et al.</span></td></tr></table>
+   <p><b>หลักปฏิบัติ:</b> วัด latency และความแม่นยำบนฮาร์ดแวร์เป้าหมายจริงทุกครั้ง และตั้งเกณฑ์ไว้ก่อนว่ายอมแลกความแม่นยำกับความเร็วได้แค่ไหน</p>
+   <p class="src">ที่มา: <a href="https://nvidianews.nvidia.com/news/nvidia-jetson-orin-nano-sets-new-standard-for-entry-level-edge-ai-and-robotics-with-80x-performance-leap">NVIDIA</a>, <a href="https://developers.google.com/edge/litert/models/post_training_quantization">Google AI Edge</a>, <a href="https://arxiv.org/abs/1510.00149">Han, Mao &amp; Dally (2016)</a>, <a href="https://research.google/pubs/distilling-the-knowledge-in-a-neural-network/">Hinton, Vinyals &amp; Dean (2015)</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== ACT 3 ===================== -->
+<section class="step tall" data-s="truck" id="act3">
+ <div class="card">
+  <div class="kicker">Act 3 · The big picture</div>
+  <div class="en">
+   <h2>One house decides alone, and gets it wrong</h2>
+   <p>Each house has a shake sensor. A heavy truck drives past and House 1 shakes. If House 1 decides on its own, it sounds the alarm: “Earthquake!” It was only a truck.</p>
+   <p>This act flips Act 2. The Edge decides fast, but from <b>one point of view</b>. A truck and a small earthquake can look almost identical to a single sensor, which produces a <b>false positive</b>.</p>
+   <p>Statistically, even if each sensor rarely raises a false alarm, a network of thousands will raise one somewhere almost all the time. Frequent false alarms make people stop trusting the system.</p>
+  </div>
+  <div class="th">
+   <h2>บ้านหลังเดียวตัดสินใจเอง แล้วตัดสินใจผิด</h2>
+   <p>ทุกบ้านมีเซ็นเซอร์จับการสั่น รถบรรทุกหนักวิ่งผ่าน บ้านหลังที่ 1 สั่น ถ้าบ้านหลังที่ 1 ตัดสินใจเอง จะเปิดไซเรนว่า “แผ่นดินไหว!” แต่จริงๆ แค่รถบรรทุก</p>
+   <p>องก์นี้กลับด้านกับองก์ 2 Edge ตัดสินใจเร็วก็จริง แต่ตัดสินใจจาก <b>มุมมองเดียว</b> สัญญาณสั่นจากรถบรรทุกกับแผ่นดินไหวขนาดเล็กอาจหน้าตาคล้ายกันมากเมื่อมองจากเซ็นเซอร์ตัวเดียว ทำให้เกิด <b>false positive</b> (เตือนทั้งที่ไม่มีเหตุ)</p>
+   <p>ในทางสถิติ ถ้าเซ็นเซอร์แต่ละตัวเตือนผิดไม่บ่อย แต่มีเป็นพันตัว ทั้งระบบจะมีการเตือนผิดเกิดขึ้นที่ไหนสักแห่งเกือบตลอดเวลา การเตือนผิดบ่อยทำให้คนเลิกเชื่อระบบ</p>
+  </div>
+ </div>
+</section>
+
+<section class="step tall" data-s="aggregate">
+ <div class="card">
+  <div class="kicker">Act 3 · The big picture</div>
+  <div class="en">
+   <h2>Rise above the town: aggregation</h2>
+   <p>The camera rises. Each house now sends a <b>tiny note</b> to the Cloud instead of deciding alone.</p>
+   <ul>
+    <li>First, one house shakes → the Cloud sees one point → “just a truck”.</li>
+    <li>Then all houses shake in sequence → the Cloud sees the pattern → “earthquake” → warnings go back down.</li>
+   </ul>
+   <p>Some decisions need <b>spatial correlation</b>: an earthquake shakes many places in an order linked to distance from the epicentre; a truck shakes one. Only a tier that sees every device at once (Cloud or a regional server) can make that call. This is the Cloud's advantage the Edge cannot replace.</p>
+   <p>The same pattern appears in cross-line anomaly detection in a factory, nationwide demand forecasting, and training models on data from every device.</p>
+  </div>
+  <div class="th">
+   <h2>ลอยขึ้นเหนือเมือง: การรวมข้อมูล (aggregation)</h2>
+   <p>กล้องลอยขึ้น คราวนี้ทุกบ้านส่ง <b>โน้ตสั้นๆ</b> ขึ้นไปที่ Cloud แทนการตัดสินใจเอง</p>
+   <ul>
+    <li>ครั้งแรก สั่นหลังเดียว → Cloud เห็นจุดเดียว → “แค่รถบรรทุก”</li>
+    <li>ครั้งที่สอง สั่นทุกหลังไล่กัน → Cloud เห็นรูปแบบ → “แผ่นดินไหว” → ส่งคำเตือนกลับลงมา</li>
+   </ul>
+   <p>การตัดสินใจบางอย่างต้องใช้ <b>ความสัมพันธ์เชิงพื้นที่ (spatial correlation)</b> แผ่นดินไหวทำให้หลายจุดสั่นตามลำดับที่สัมพันธ์กับระยะจากจุดศูนย์กลาง ส่วนรถบรรทุกทำให้สั่นแค่จุดเดียว มีแค่ชั้นที่เห็นทุกอุปกรณ์พร้อมกัน (Cloud หรือ server ระดับภูมิภาค) ที่ตัดสินเรื่องนี้ได้ นี่คือข้อได้เปรียบที่ Edge ทดแทนไม่ได้</p>
+   <p>รูปแบบเดียวกันพบในการหาความผิดปกติข้ามสายการผลิตในโรงงาน การพยากรณ์ความต้องการทั้งประเทศ และการฝึกโมเดลจากข้อมูลของทุกอุปกรณ์</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="bandwidth">
+ <div class="card">
+  <div class="kicker">Act 3 · The big picture</div>
+  <div class="en">
+   <h2>Send a note, not a stream: bandwidth and energy</h2>
+   <p>Let the Edge filter, and send only <b>events</b> (event-driven) instead of raw data all the time (streaming).</p>
+   <table><tr><th>Scenario</th><th>Calculation</th><th class="num">Per day</th></tr>
+    <tr><td>1,000 shake sensors, raw stream</td><td>1,000 × 1.2 KB/s × 86,400 s <span class="tag ass">assumed rate</span></td><td class="num">≈ 104 GB <span class="tag calc">calc</span></td></tr>
+    <tr><td>1,000 shake sensors, events only</td><td>≈ 20 bytes per event <span class="tag ass">assumed</span></td><td class="num">kilobytes</td></tr>
+    <tr><td>20 factory cameras, compressed video</td><td>20 × 4 Mbps × 86,400 s ÷ 8 <span class="tag ass">4 Mbps assumed</span></td><td class="num">≈ 864 GB <span class="tag calc">calc</span></td></tr></table>
+   <ul>
+    <li><b>Bandwidth:</b> orders-of-magnitude differences mean network cost, Cloud storage cost, and the risk of a saturated network on the very day of a real event.</li>
+    <li><b>Energy:</b> on battery devices, turning on the radio usually costs more energy than computing on the chip. Fewer transmissions mean longer battery life.</li>
+    <li><b>Caution:</b> if the Edge filters too hard, the Cloud loses the data it needs to train the next model. Real systems also upload a <b>sample</b> of raw data.</li>
+   </ul>
+  </div>
+  <div class="th">
+   <h2>ส่งโน้ต ไม่ใช่ส่งทั้งสาย: bandwidth และพลังงาน</h2>
+   <p>ให้ Edge ทำหน้าที่กรอง แล้วส่งเฉพาะ <b>เหตุการณ์</b> (event-driven) แทนการส่งข้อมูลดิบตลอดเวลา (streaming)</p>
+   <table><tr><th>สถานการณ์</th><th>การคำนวณ</th><th class="num">ต่อวัน</th></tr>
+    <tr><td>เซ็นเซอร์สั่น 1,000 ตัว ส่งข้อมูลดิบตลอด</td><td>1,000 × 1.2 KB/วินาที × 86,400 วินาที <span class="tag ass">อัตราสมมติ</span></td><td class="num">≈ 104 GB <span class="tag calc">คำนวณ</span></td></tr>
+    <tr><td>เซ็นเซอร์สั่น 1,000 ตัว ส่งเฉพาะตอนสั่น</td><td>≈ 20 ไบต์ต่อเหตุการณ์ <span class="tag ass">สมมติ</span></td><td class="num">หลักกิโลไบต์</td></tr>
+    <tr><td>กล้องโรงงาน 20 ตัว ส่งวิดีโอบีบอัดตลอด</td><td>20 × 4 Mbps × 86,400 วินาที ÷ 8 <span class="tag ass">4 Mbps สมมติ</span></td><td class="num">≈ 864 GB <span class="tag calc">คำนวณ</span></td></tr></table>
+   <ul>
+    <li><b>Bandwidth:</b> ปริมาณข้อมูลที่ต่างกันหลายระดับหมายถึงค่าเครือข่าย ค่าเก็บข้อมูลบน Cloud และความเสี่ยงที่เครือข่ายจะเต็มในวันที่มีเหตุการณ์จริง</li>
+    <li><b>พลังงาน:</b> สำหรับอุปกรณ์ที่ใช้แบต การเปิดวิทยุส่งข้อมูลมักกินพลังงานมากกว่าการคำนวณบนชิป การส่งน้อยครั้งจึงทำให้แบตอยู่ได้นานขึ้น</li>
+    <li><b>ข้อควรระวัง:</b> ถ้ากรองที่ Edge แรงเกินไป ข้อมูลที่ Cloud ต้องใช้ฝึกโมเดลรุ่นถัดไปจะหายไปด้วย ระบบจริงจึงส่ง <b>ตัวอย่างข้อมูลดิบบางส่วน</b> (sampling) ขึ้นไปเก็บไว้ด้วย</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="privacy">
+ <div class="card">
+  <div class="kicker">Act 3 · The big picture</div>
+  <div class="en">
+   <h2>Privacy, cost and security</h2>
+   <ul>
+    <li><b>Privacy:</b> processing at the Edge keeps raw data such as faces or voices on site; only results leave. In Thailand, the PDPC notifications under Sections 28 and 29 of the Personal Data Protection Act B.E. 2562 (PDPA) govern cross-border transfers of personal data and took effect on 24 March 2024 <span class="tag real">Tilleke &amp; Gibbins</span>. Choosing a Cloud region abroad is therefore a legal question, not only a technical one.</li>
+    <li><b>Business confidentiality:</b> production plans and recipes are often confidential. Processing on site reduces the places data can leak.</li>
+    <li><b>Cost:</b> the Edge is mostly <b>CAPEX (capital expenditure)</b>: hardware at every point, plus maintaining many devices. The Cloud is mostly <b>OPEX (operating expenditure)</b> that grows with the number of inferences and the data volume. Steady 24-hour workloads at high volume tend to favour the Edge; bursty workloads favour the Cloud.</li>
+    <li><b>Security:</b> Edge devices sit where people can physically reach them, so models and firmware must be protected from theft or tampering. The Cloud concentrates risk in the communication channel and in one central store.</li>
+   </ul>
+   <p class="src"><a href="https://www.tilleke.com/insights/thailands-regulations-for-cross-border-personal-data-transfer-come-into-force/18/">Tilleke &amp; Gibbins: Thailand's cross-border transfer regulations come into force</a></p>
+  </div>
+  <div class="th">
+   <h2>ข้อมูลส่วนบุคคล ค่าใช้จ่าย และความปลอดภัย</h2>
+   <ul>
+    <li><b>ความเป็นส่วนตัว:</b> การประมวลผลที่ Edge ทำให้ข้อมูลดิบ เช่น ภาพใบหน้าหรือเสียง ไม่ต้องออกจากพื้นที่ ส่งแค่ผลลัพธ์ ในไทย ประกาศคณะกรรมการตามมาตรา 28 และ 29 ของ พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ว่าด้วยการส่งข้อมูลส่วนบุคคลไปต่างประเทศ มีผลตั้งแต่ 24 มีนาคม 2567 <span class="tag real">Tilleke &amp; Gibbins</span> การเลือก Cloud region นอกประเทศจึงเป็นคำถามด้านกฎหมายด้วย ไม่ใช่แค่ด้านเทคนิค</li>
+    <li><b>ข้อมูลลับทางธุรกิจ:</b> แผนการผลิตหรือสูตรมักเป็นความลับ การประมวลผลในพื้นที่ช่วยลดจุดที่ข้อมูลอาจรั่ว</li>
+    <li><b>ค่าใช้จ่าย:</b> Edge เป็นค่าลงทุนครั้งแรก (<b>CAPEX: Capital Expenditure</b>) เช่น ซื้อฮาร์ดแวร์ทุกจุด และมีค่าดูแลเครื่องจำนวนมาก ส่วน Cloud เป็นค่าใช้จ่ายตามการใช้งาน (<b>OPEX: Operating Expenditure</b>) ที่เพิ่มตามจำนวน inference และปริมาณข้อมูล งานที่รันตลอด 24 ชั่วโมงในปริมาณมากมักคุ้มที่จะทำบน Edge ส่วนงานที่ผันผวนเหมาะกับ Cloud</li>
+    <li><b>ความปลอดภัย:</b> อุปกรณ์ Edge อยู่ในที่ที่คนเข้าถึงตัวเครื่องได้ จึงต้องป้องกันการขโมยโมเดลหรือแก้ไขเฟิร์มแวร์ ส่วน Cloud มีจุดเสี่ยงที่ช่องทางสื่อสารและการรวมข้อมูลไว้ที่เดียว</li>
+   </ul>
+   <p class="src"><a href="https://www.tilleke.com/insights/thailands-regulations-for-cross-border-personal-data-transfer-come-into-force/18/">Tilleke &amp; Gibbins: ประกาศการส่งข้อมูลส่วนบุคคลไปต่างประเทศมีผลบังคับใช้</a></p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="hybrid">
+ <div class="card">
+  <div class="kicker">Act 3 · The big picture</div>
+  <div class="en">
+   <h2>Five hybrid patterns</h2>
+   <p>Real systems are almost never pure Edge or pure Cloud. They place each stage in the tier that suits it.</p>
+   <div class="pattern"><b>1. Filter-then-forward</b><div class="flow"><span class="e">Edge detects</span><i>→</i><span>short summary</span><i>→</i><span class="c">Cloud aggregates &amp; decides</span></div>Use when events are rare but need confirmation from many points. Example: the earthquake system in Act 4.</div>
+   <div class="pattern"><b>2. Cascade</b><div class="flow"><span class="e">small Edge model</span><i>→ confident? act</i><i>· unsure →</i><span class="c">large Cloud model</span></div>Example <span class="tag ass">hypothetical</span>: a sorting-line camera rejects clearly bad leaves at once and sends borderline images to a larger model or a human. Watch out: confidence scores must be <b>calibrated</b>.</div>
+   <div class="pattern"><b>3. Split computing</b><div class="flow"><span class="e">first layers on device</span><i>→ features →</i><span class="c">remaining layers in Cloud</span></div>Neurosurgeon (Kang et al., ASPLOS 2017) picks the split point automatically from network and server load; it reported 3.1× lower latency on average (up to 40.7×) and 59.5% less mobile energy on average versus Cloud-only <span class="tag real">ASPLOS 2017</span>. It works because CNN feature maps often shrink in deeper layers, so less is uploaded and raw images never leave the device.</div>
+   <div class="pattern"><b>4. Federated learning</b><div class="flow"><span class="e">each device trains locally</span><i>→ updates only →</i><span class="c">server averages</span></div>McMahan et al. (AISTATS 2017) introduced FederatedAveraging and reported 10–100× fewer communication rounds than synchronized SGD <span class="tag real">arXiv</span>. Watch out: data differs between devices (non-IID), and the coordinating server must still be trusted.</div>
+   <div class="pattern"><b>5. Train in Cloud, deploy to Edge + MLOps</b><div class="flow"><span class="c">train</span><i>→</i><span>compress</span><i>→ OTA →</i><span class="e">devices</span><i>→ monitor →</i><span class="c">retrain</span></div>The baseline of almost every Edge AI system. Needs a <b>model registry</b>, <b>canary rollout</b> (small group first), <b>shadow mode</b> (run new beside old without acting), <b>data drift monitoring</b>, and instant <b>rollback</b>. OTA = Over-the-Air update.</div>
+   <p class="src"><a href="https://www.cl.cam.ac.uk/~ey204/teaching/ACS/R244_2017_2018/papers/kang_asplos_2017.pdf">Kang et al. (2017)</a> · <a href="https://arxiv.org/abs/1602.05629">McMahan et al. (2017)</a></p>
+  </div>
+  <div class="th">
+   <h2>รูปแบบสถาปัตยกรรมแบบผสม 5 แบบ</h2>
+   <p>ระบบจริงแทบไม่เคยเป็น Edge ล้วนหรือ Cloud ล้วน แต่จัดแต่ละขั้นไปไว้ในชั้นที่เหมาะที่สุด</p>
+   <div class="pattern"><b>1. Filter-then-forward (กรองที่ Edge แล้วส่งต่อ)</b><div class="flow"><span class="e">Edge ตรวจจับ</span><i>→</i><span>สรุปสั้นๆ</span><i>→</i><span class="c">Cloud รวมและตัดสิน</span></div>เหมาะเมื่อเหตุการณ์เกิดนานๆ ครั้ง แต่ต้องยืนยันจากหลายจุด ตัวอย่าง: ระบบแผ่นดินไหวในองก์ 4</div>
+   <div class="pattern"><b>2. Cascade (ส่งต่อเมื่อไม่แน่ใจ)</b><div class="flow"><span class="e">โมเดลเล็กบน Edge</span><i>→ มั่นใจ ทำเลย</i><i>· ไม่แน่ใจ →</i><span class="c">โมเดลใหญ่บน Cloud</span></div>ตัวอย่าง <span class="tag ass">สมมติ</span>: กล้องไลน์คัดผักคัดใบเสียชัดเจนออกทันที ภาพที่กำกวมส่งให้โมเดลใหญ่หรือคนตรวจ ต้องระวัง: ค่าความมั่นใจต้องสะท้อนความแม่นยำจริง (<b>calibration</b>)</div>
+   <div class="pattern"><b>3. Split computing (แบ่งโมเดลครึ่งทาง)</b><div class="flow"><span class="e">layer ต้นๆ บนอุปกรณ์</span><i>→ feature →</i><span class="c">layer ที่เหลือบน Cloud</span></div>Neurosurgeon (Kang et al., ASPLOS 2017) เลือกจุดแบ่งตามสภาพเครือข่ายและภาระ server แบบอัตโนมัติ รายงานว่าลด latency ได้เฉลี่ย 3.1 เท่า (สูงสุด 40.7 เท่า) และลดพลังงานของอุปกรณ์เฉลี่ย 59.5% เทียบกับส่งทุกอย่างไป Cloud <span class="tag real">ASPLOS 2017</span> ได้ผลเพราะใน CNN ขนาดข้อมูลมักลดลงเมื่อผ่าน layer ลึกขึ้น จึงอัปโหลดน้อยลง และภาพดิบไม่ต้องออกจากอุปกรณ์</div>
+   <div class="pattern"><b>4. Federated learning (ฝึกโมเดลโดยไม่รวมข้อมูล)</b><div class="flow"><span class="e">แต่ละเครื่องฝึกเอง</span><i>→ ส่งแค่ค่าอัปเดต →</i><span class="c">server เฉลี่ยรวม</span></div>McMahan et al. (AISTATS 2017) เสนอ FederatedAveraging และรายงานว่าลดจำนวนรอบการสื่อสารได้ 10–100 เท่าเทียบกับ synchronized SGD <span class="tag real">arXiv</span> ต้องระวัง: ข้อมูลแต่ละเครื่องไม่เหมือนกัน (non-IID) และยังต้องไว้ใจ server ที่ควบคุมการฝึก</div>
+   <div class="pattern"><b>5. ฝึกบน Cloud ส่งลง Edge + MLOps</b><div class="flow"><span class="c">ฝึก</span><i>→</i><span>บีบอัด</span><i>→ OTA →</i><span class="e">อุปกรณ์</span><i>→ ติดตาม →</i><span class="c">ฝึกใหม่</span></div>เป็นพื้นฐานของระบบ Edge AI เกือบทุกระบบ ต้องมีทะเบียนเวอร์ชันโมเดล (<b>model registry</b>), ปล่อยทีละกลุ่มเล็กก่อน (<b>canary rollout</b>), รันคู่กับเวอร์ชันเก่าโดยยังไม่ใช้ผลจริง (<b>shadow mode</b>), ติดตามว่าข้อมูลจริงเปลี่ยนไปจากตอนฝึกหรือไม่ (<b>data drift monitoring</b>) และย้อนกลับได้ทันที (<b>rollback</b>) OTA = Over-the-Air (อัปเดตแบบไร้สาย)</div>
+   <p class="src"><a href="https://www.cl.cam.ac.uk/~ey204/teaching/ACS/R244_2017_2018/papers/kang_asplos_2017.pdf">Kang et al. (2017)</a> · <a href="https://arxiv.org/abs/1602.05629">McMahan et al. (2017)</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== ACT 4 ===================== -->
+<section class="step" data-s="aea" id="act4">
+ <div class="card">
+  <div class="kicker">Act 4 · A real system</div>
+  <div class="en">
+   <h2>Android Earthquake Alerts</h2>
+   <p>A real system that uses every idea from Acts 1–3, published in <i>Science</i> on 17 July 2025 (Allen et al.).</p>
+   <table><tr><th>Role</th><th>What it does</th><th>Scene</th></tr>
+    <tr><td><b>Edge</b> (phone)</td><td>The accelerometer of a stationary phone detects the P-wave (the first wave to arrive) and sends only a signal with a coarse, privacy-preserving location</td><td>Sensor, bandwidth, privacy</td></tr>
+    <tr><td><b>Cloud</b> (server)</td><td>Combines signals from many phones to confirm a real earthquake and estimate its location and magnitude</td><td>False alarm, aggregation</td></tr>
+    <tr><td><b>Back down</b></td><td>Alerts phones in areas expected to shake, before strong shaking arrives</td><td>Latency decides if the alert is in time</td></tr></table>
+   <ul>
+    <li>Nearly 100 countries; over 18,000 earthquakes detected (M1.9–7.8); alerts for over 2,000; 790 million alerts sent <span class="tag real">Google Research</span></li>
+    <li>People with access to early warning: about 250 million (2019) → about 2.5 billion <span class="tag real">Google Research</span></li>
+    <li>Philippines, Nov 2023 (M6.7): first alert 18.3 s after onset; up to 15 s of warning near the epicentre, up to a minute further away <span class="tag real">Google Research</span></li>
+    <li>Median error of the first magnitude estimate fell from 0.50 to 0.25 over three years <span class="tag real">Google Research</span></li>
+    <li>Over 1.5 million survey respondents; 85% rated alerts “very helpful” <span class="tag real">Google Research</span></li>
+   </ul>
+   <h3>Why this design</h3>
+   <ul>
+    <li>One phone never alerts alone: phones shake for many reasons (the truck problem).</li>
+    <li>Raw accelerometer data is never streamed: billions of phones would create enormous data, drain batteries and expose user locations.</li>
+    <li>18.3 s vs 15 s of warning near the epicentre: every second saved in detection and delivery is a second of preparation for many people.</li>
+    <li>Improving the Cloud algorithm after each event is part of the strategy.</li>
+   </ul>
+   <p class="src"><a href="https://rallen.berkeley.edu/pub/2025AllenBarski/AllenEtAl-AndroidEarthquakeAlerts-Science-2025.pdf">Allen et al. (2025), Science 389:254–259</a> · <a href="https://www.research.google/blog/android-earthquake-alerts-a-global-system-for-early-warning/">Google Research blog, 17 Jul 2025</a></p>
+  </div>
+  <div class="th">
+   <h2>Android Earthquake Alerts</h2>
+   <p>ระบบจริงที่ใช้ทุกแนวคิดในองก์ 1–3 พร้อมกัน ตีพิมพ์ในวารสาร <i>Science</i> เมื่อ 17 กรกฎาคม 2568 (Allen et al.)</p>
+   <table><tr><th>บทบาท</th><th>สิ่งที่ระบบทำ</th><th>เชื่อมกับฉาก</th></tr>
+    <tr><td><b>Edge</b> (มือถือ)</td><td>Accelerometer ของมือถือที่วางนิ่งตรวจจับคลื่น P (คลื่นแรกที่มาถึง) แล้วส่งแค่สัญญาณพร้อมตำแหน่งแบบคร่าวๆ ที่รักษาความเป็นส่วนตัว</td><td>Sensor, bandwidth, ความเป็นส่วนตัว</td></tr>
+    <tr><td><b>Cloud</b> (server)</td><td>รวมสัญญาณจากหลายเครื่องเพื่อยืนยันว่าเป็นแผ่นดินไหวจริง และประมาณจุดศูนย์กลางและขนาด</td><td>เตือนผิด, aggregation</td></tr>
+    <tr><td><b>ส่งกลับลงมา</b></td><td>ส่งคำเตือนให้มือถือในพื้นที่ที่คาดว่าจะสั่น ก่อนคลื่นที่รุนแรงจะมาถึง</td><td>latency กำหนดว่าเตือนทันไหม</td></tr></table>
+   <ul>
+    <li>ครอบคลุมเกือบ 100 ประเทศ ตรวจพบแผ่นดินไหวกว่า 18,000 ครั้ง (ขนาด 1.9–7.8) ออกคำเตือนกว่า 2,000 เหตุการณ์ รวม 790 ล้านคำเตือน <span class="tag real">Google Research</span></li>
+    <li>คนที่เข้าถึงระบบเตือนภัยล่วงหน้าเพิ่มจากราว 250 ล้านคน (ปี 2562) เป็นราว 2,500 ล้านคน <span class="tag real">Google Research</span></li>
+    <li>ฟิลิปปินส์ พ.ย. 2566 (ขนาด 6.7): คำเตือนแรกออกหลังแผ่นดินเริ่มไหว 18.3 วินาที คนใกล้จุดศูนย์กลางได้เวลาเตรียมตัวถึง 15 วินาที คนที่อยู่ไกลออกไปได้ถึงราว 1 นาที <span class="tag real">Google Research</span></li>
+    <li>ความคลาดเคลื่อนของการประมาณขนาดครั้งแรก (ค่ามัธยฐาน) ลดจาก 0.50 เหลือ 0.25 ใน 3 ปี <span class="tag real">Google Research</span></li>
+    <li>ผู้ตอบแบบสำรวจกว่า 1.5 ล้านคน 85% บอกว่าคำเตือน “มีประโยชน์มาก” <span class="tag real">Google Research</span></li>
+   </ul>
+   <h3>ทำไมออกแบบแบบนี้</h3>
+   <ul>
+    <li>ไม่ให้มือถือเครื่องเดียวออกคำเตือนเอง เพราะมือถือสั่นจากสาเหตุอื่นได้มาก (ปัญหาเดียวกับรถบรรทุก)</li>
+    <li>ไม่ส่งข้อมูล accelerometer ดิบตลอดเวลา เพราะมือถือหลายพันล้านเครื่องจะสร้างข้อมูลมหาศาล กินแบต และเปิดเผยตำแหน่งผู้ใช้</li>
+    <li>18.3 วินาทีเทียบกับ 15 วินาทีที่คนใกล้จุดศูนย์กลางได้รับ แสดงว่าทุกวินาทีที่ลดได้ในการตรวจจับและส่งคำเตือน เท่ากับเวลาเตรียมตัวที่เพิ่มขึ้นสำหรับคนจำนวนมาก</li>
+    <li>การปรับปรุงอัลกอริทึมที่ Cloud หลังเกิดเหตุเป็นส่วนหนึ่งของกลยุทธ์</li>
+   </ul>
+   <p class="src"><a href="https://rallen.berkeley.edu/pub/2025AllenBarski/AllenEtAl-AndroidEarthquakeAlerts-Science-2025.pdf">Allen et al. (2025), Science 389:254–259</a> · <a href="https://www.research.google/blog/android-earthquake-alerts-a-global-system-for-early-warning/">Google Research blog, 17 ก.ค. 2568</a></p>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="framework">
+ <div class="card">
+  <div class="kicker">Act 4 · Decide</div>
+  <div class="en">
+   <h2>A decision framework</h2>
+   <p>Ask these questions for <b>each stage</b> of the system, not once for the whole system.</p>
+   <table><tr><th>Question</th><th>Leans Edge if…</th><th>Leans Cloud if…</th></tr>
+    <tr><td>What is the deadline (incl. p99)?</td><td>Shorter than a network round trip</td><td>Hundreds of ms or more is fine</td></tr>
+    <tr><td>Must it work offline?</td><td>Yes</td><td>No</td></tr>
+    <tr><td>How many points does the decision need?</td><td>One</td><td>Many at once</td></tr>
+    <tr><td>Raw data size vs network?</td><td>Large (video, audio)</td><td>Small (a few numbers)</td></tr>
+    <tr><td>Personal or confidential data?</td><td>Yes</td><td>No, or legally handled</td></tr>
+    <tr><td>Model size?</td><td>Still accurate after compression</td><td>Needs a very large model</td></tr>
+    <tr><td>How often is the model updated?</td><td>Rarely</td><td>Daily or weekly</td></tr>
+    <tr><td>Workload shape?</td><td>Steady, 24 hours</td><td>Bursty with peaks</td></tr></table>
+   <p>When answers point both ways, the answer is a hybrid pattern, which is the most common case.</p>
+   <h3>Applying it: a vegetable sorting line <span class="tag ass">hypothetical</span></h3>
+   <table><tr><th>Stage</th><th>Placed at</th><th>Why</th></tr>
+    <tr><td>Detect bad leaves and trigger rejection</td><td>Device / Edge by the conveyor</td><td>Must act before the leaf passes the reject point; video is large; the line cannot stop when the network drops</td></tr>
+    <tr><td>Images the model is unsure about</td><td>Stored for human review and next training</td><td>Cascade + collect hard examples</td></tr>
+    <tr><td>Defect-rate summary across lines and shifts</td><td>Cloud or company server</td><td>Needs many lines at once; minutes of delay is fine; only numbers are sent</td></tr>
+    <tr><td>Retraining</td><td>Cloud, then OTA to the Edge</td><td>Heavy compute, done in rounds</td></tr></table>
+  </div>
+  <div class="th">
+   <h2>กรอบตัดสินใจ</h2>
+   <p>ใช้คำถามชุดนี้กับ <b>ทุกขั้น</b> ของระบบ ไม่ใช่กับทั้งระบบครั้งเดียว</p>
+   <table><tr><th>คำถาม</th><th>เอนไปทาง Edge ถ้า…</th><th>เอนไปทาง Cloud ถ้า…</th></tr>
+    <tr><td>Deadline ของงานเท่าไร (รวม p99)?</td><td>ต่ำกว่าเวลาไป–กลับของเครือข่าย</td><td>รอได้หลายร้อย ms ขึ้นไป</td></tr>
+    <tr><td>ต้องทำงานตอนไม่มีเน็ตไหม?</td><td>ต้อง</td><td>ไม่จำเป็น</td></tr>
+    <tr><td>การตัดสินใจต้องใช้ข้อมูลกี่จุด?</td><td>จุดเดียว</td><td>หลายจุดพร้อมกัน</td></tr>
+    <tr><td>ข้อมูลดิบใหญ่แค่ไหนเทียบกับเครือข่าย?</td><td>ใหญ่ (วิดีโอ เสียง)</td><td>เล็ก (ค่าตัวเลขไม่กี่ค่า)</td></tr>
+    <tr><td>เป็นข้อมูลส่วนบุคคลหรือความลับไหม?</td><td>ใช่</td><td>ไม่ใช่ หรือจัดการตามกฎหมายแล้ว</td></tr>
+    <tr><td>โมเดลใหญ่แค่ไหน?</td><td>บีบอัดแล้วยังแม่นพอ</td><td>ต้องใช้โมเดลใหญ่มาก</td></tr>
+    <tr><td>ต้องอัปเดตโมเดลบ่อยแค่ไหน?</td><td>นานๆ ครั้ง</td><td>ทุกวันหรือทุกสัปดาห์</td></tr>
+    <tr><td>ปริมาณงานคงที่หรือผันผวน?</td><td>คงที่ รัน 24 ชั่วโมง</td><td>ผันผวน มีช่วงพุ่งสูง</td></tr></table>
+   <p>ถ้าคำตอบชี้ไปคนละทาง คำตอบคือรูปแบบ hybrid ซึ่งเป็นกรณีที่พบบ่อยที่สุด</p>
+   <h3>ลองใช้: ไลน์คัดผักในโรงงานอาหาร <span class="tag ass">สถานการณ์สมมติ</span></h3>
+   <table><tr><th>ขั้นของระบบ</th><th>วางไว้ที่</th><th>เหตุผล</th></tr>
+    <tr><td>ตรวจผักเสียและสั่งคัดออก</td><td>Device / Edge ข้างสายพาน</td><td>ต้องสั่งก่อนผักเลยจุดคัด วิดีโอใหญ่ และสายพานหยุดไม่ได้เมื่อเน็ตหลุด</td></tr>
+    <tr><td>ภาพที่โมเดลไม่แน่ใจ</td><td>เก็บไว้ให้คนตรวจและใช้ฝึกรุ่นถัดไป</td><td>Cascade + เก็บตัวอย่างยาก</td></tr>
+    <tr><td>สรุปอัตราของเสียทุกสาย ทุกกะ</td><td>Cloud หรือ server กลางของบริษัท</td><td>ต้องเห็นหลายสายพร้อมกัน รอได้เป็นนาที ส่งแค่ตัวเลข</td></tr>
+    <tr><td>ฝึกโมเดลใหม่</td><td>Cloud แล้วส่งลง Edge ผ่าน OTA</td><td>คำนวณหนัก ทำเป็นรอบๆ</td></tr></table>
+  </div>
+ </div>
+</section>
+
+<section class="step" data-s="end">
+ <div class="card">
+  <div class="kicker">Summary</div>
+  <div class="en">
+   <h2>So, who should decide?</h2>
+   <p>A deployment strategy places each stage of an AI system in the tier that matches its constraints. Stages that must respond fast, keep working offline, or handle large raw data or personal data belong close to the source. Stages that must see many points, need large models, or retrain models belong in the Cloud. Most real systems connect the two with one of the hybrid patterns, and keep improving through MLOps.</p>
+   <h3>References</h3>
+   <ol class="src">
+    <li><a href="https://rallen.berkeley.edu/pub/2025AllenBarski/AllenEtAl-AndroidEarthquakeAlerts-Science-2025.pdf">Allen et al. (2025). Global earthquake detection and warning using Android phones. Science 389:254–259.</a></li>
+    <li><a href="https://www.research.google/blog/android-earthquake-alerts-a-global-system-for-early-warning/">Stogaitis, M. (2025). Android Earthquake Alerts: A global system for early warning. Google Research blog.</a></li>
+    <li><a href="https://www.cl.cam.ac.uk/~ey204/teaching/ACS/R244_2017_2018/papers/kang_asplos_2017.pdf">Kang et al. (2017). Neurosurgeon: Collaborative Intelligence Between the Cloud and Mobile Edge. ASPLOS.</a></li>
+    <li><a href="https://arxiv.org/abs/1602.05629">McMahan et al. (2017). Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS.</a></li>
+    <li><a href="https://arxiv.org/abs/1510.00149">Han, Mao &amp; Dally (2016). Deep Compression. ICLR.</a></li>
+    <li><a href="https://research.google/pubs/distilling-the-knowledge-in-a-neural-network/">Hinton, Vinyals &amp; Dean (2015). Distilling the Knowledge in a Neural Network.</a></li>
+    <li><a href="https://developers.google.com/edge/litert/models/post_training_quantization">Google AI Edge. Post-training quantization (LiteRT).</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-jetson-orin-nano-sets-new-standard-for-entry-level-edge-ai-and-robotics-with-80x-performance-leap">NVIDIA. Jetson Orin Nano.</a></li>
+    <li><a href="https://opensignal.com/reports/2017/11/thailand/state-of-the-mobile-network">Opensignal (2017). Thailand State of the Mobile Network.</a></li>
+    <li><a href="https://arxiv.org/pdf/2004.00366">“5G is Real”: Evaluating 3GPP 5G NR against ITU IMT-2020 requirements (arXiv:2004.00366).</a></li>
+    <li><a href="https://www.tilleke.com/insights/thailands-regulations-for-cross-border-personal-data-transfer-come-into-force/18/">Tilleke &amp; Gibbins. Thailand's Regulations for Cross-Border Personal Data Transfer Come into Force.</a></li>
+   </ol>
+  </div>
+  <div class="th">
+   <h2>สรุปแล้ว ใครควรเป็นคนตัดสินใจ?</h2>
+   <p>Deployment Strategy คือการวางแต่ละขั้นของระบบ AI ไว้ในชั้นที่ตรงกับข้อจำกัดของขั้นนั้น ขั้นที่ต้องตอบเร็ว ต้องทำงานตอนไม่มีเน็ต หรือเกี่ยวกับข้อมูลดิบขนาดใหญ่หรือข้อมูลส่วนบุคคล ควรอยู่ใกล้แหล่งข้อมูล ขั้นที่ต้องเห็นหลายจุด ใช้โมเดลใหญ่ หรือฝึกโมเดลใหม่ ควรอยู่ที่ Cloud ระบบจริงส่วนใหญ่เชื่อมสองฝั่งด้วยรูปแบบ hybrid และปรับปรุงต่อเนื่องผ่าน MLOps</p>
+   <h3>แหล่งอ้างอิง</h3>
+   <ol class="src">
+    <li><a href="https://rallen.berkeley.edu/pub/2025AllenBarski/AllenEtAl-AndroidEarthquakeAlerts-Science-2025.pdf">Allen et al. (2025). Global earthquake detection and warning using Android phones. Science 389:254–259.</a></li>
+    <li><a href="https://www.research.google/blog/android-earthquake-alerts-a-global-system-for-early-warning/">Stogaitis, M. (2025). Android Earthquake Alerts: A global system for early warning. Google Research blog.</a></li>
+    <li><a href="https://www.cl.cam.ac.uk/~ey204/teaching/ACS/R244_2017_2018/papers/kang_asplos_2017.pdf">Kang et al. (2017). Neurosurgeon. ASPLOS.</a></li>
+    <li><a href="https://arxiv.org/abs/1602.05629">McMahan et al. (2017). Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS.</a></li>
+    <li><a href="https://arxiv.org/abs/1510.00149">Han, Mao &amp; Dally (2016). Deep Compression. ICLR.</a></li>
+    <li><a href="https://research.google/pubs/distilling-the-knowledge-in-a-neural-network/">Hinton, Vinyals &amp; Dean (2015). Distilling the Knowledge in a Neural Network.</a></li>
+    <li><a href="https://developers.google.com/edge/litert/models/post_training_quantization">Google AI Edge. Post-training quantization (LiteRT).</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-jetson-orin-nano-sets-new-standard-for-entry-level-edge-ai-and-robotics-with-80x-performance-leap">NVIDIA. Jetson Orin Nano.</a></li>
+    <li><a href="https://opensignal.com/reports/2017/11/thailand/state-of-the-mobile-network">Opensignal (2560). Thailand State of the Mobile Network.</a></li>
+    <li><a href="https://arxiv.org/pdf/2004.00366">“5G is Real” (arXiv:2004.00366).</a></li>
+    <li><a href="https://www.tilleke.com/insights/thailands-regulations-for-cross-border-personal-data-transfer-come-into-force/18/">Tilleke &amp; Gibbins. ประกาศการส่งข้อมูลส่วนบุคคลไปต่างประเทศ.</a></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<!-- ===================== the world ===================== -->
+<div class="stage" aria-hidden="true">
+ <div id="world">
+  <img class="w cl" style="left:250px;top:180px;--w:300px" src="../story/img/cloud.png" alt="">
+  <img class="w cl" style="left:2550px;top:140px;--w:340px;animation-delay:-5s" src="../story/img/cloud.png" alt="">
+  <img class="w cl" style="left:700px;top:620px;--w:220px;animation-delay:-8s" src="../story/img/cloud.png" alt="">
+  <img class="w cl" style="left:2250px;top:760px;--w:240px;animation-delay:-3s" src="../story/img/cloud.png" alt="">
+  <img class="w cl" style="left:1150px;top:980px;--w:180px;animation-delay:-10s" src="../story/img/cloud.png" alt="">
+  <img class="w cl" style="left:2900px;top:1050px;--w:200px;animation-delay:-6s" src="../story/img/cloud.png" alt="">
+
+  <div class="w tierline" id="tl0" style="top:2050px"></div><div class="w tierline" id="tl1" style="top:1640px"></div><div class="w tierline" id="tl2" style="top:1180px"></div><div class="w tierline" id="tl3" style="top:520px"></div>
+  <div class="w tierlab" id="tb0" style="top:2050px"><span class="pill gold">Device</span></div>
+  <div class="w tierlab" id="tb1" style="top:1640px"><span class="pill">Edge</span></div>
+  <div class="w tierlab" id="tb2" style="top:1180px"><span class="pill">Fog / MEC</span></div>
+  <div class="w tierlab" id="tb3" style="top:520px"><span class="pill blue">Cloud</span></div>
+
+  <div class="w dc"><img class="big" src="../story/img/cloud.png" alt=""><img class="brain" src="../story/img/brain.png" alt=""><span class="lab pill blue">Cloud data center</span><span class="think pill gold" id="think">Cat! → Brake!</span></div>
+  <div class="w say" id="say"><span class="pill"></span></div>
+
+  <img class="w bgimg" style="left:0;top:1500px" src="../story/img/bg-car.jpg" alt="">
+  <img class="w bgimg" style="left:1600px;top:1500px" src="../story/img/bg-town.jpg" alt="">
+  <img class="w tower" src="../story/img/antenna.png" alt="">
+  <div class="w road"></div>
+  <div class="w brake" id="brake"></div>
+  <img class="w cat" id="cat" src="../story/img/cat.png" alt="">
+  <div class="w car" id="car"><img src="../story/img/car.png" alt=""><span class="chip" id="chip"></span>
+   <div class="cbrain" id="cbrain"><img src="../story/img/brain.png" alt=""><span class="pill" id="msize" style="font-size:22px">FP32 · 240 MB</span></div></div>
+  <div class="w gap" id="gap"><span class="pill"></span></div>
+  <div class="w pkt" id="pkt"><span class="pill blue">photo</span></div>
+
+  <div class="w ground2"></div>
+  <div id="homes"></div>
+  <img class="w truck" id="truck" src="../story/img/truck.png" alt="">
+  <div id="notes"></div>
+  <div class="w flash" id="flash"></div>
+ </div>
+ <div class="hud"><div class="ms" id="ms">0 ms</div><div><span class="sub" id="sub"></span></div></div>
+ <div class="scap" id="scap"></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let lang='en';try{lang=localStorage.getItem('story3-lang')||'en'}catch(e){}if(location.hash==='#th')lang='th';
+const L=(en,th)=>lang==='th'?th:en;
+function setLang(l){lang=l;document.documentElement.lang=l;$('langBtn').textContent=l==='en'?'ไทย':'English';try{localStorage.setItem('story3-lang',l)}catch(e){}buildNav();tick(true)}
+$('langBtn').onclick=()=>setLang(lang==='en'?'th':'en');
+
+/* ---------- world objects ---------- */
+const HX=[1760,2050,2340,2630,2920];
+$('homes').innerHTML=HX.map((x,i)=>`<div class="w home" id="h${i}" style="left:${x}px"><span class="bub pill" id="b${i}"></span><img class="al" src="../story/img/siren.png" alt=""><img class="sen" src="../story/img/vib.png" alt=""><img class="h" src="../story/img/house.png" alt=""></div>`).join('');
+$('notes').innerHTML=HX.map((x,i)=>`<div class="w pkt" id="n${i}"><span class="pill"></span></div>`).join('');
+const homes=HX.map((x,i)=>$('h'+i)),bubs=HX.map((x,i)=>$('b'+i)),notes=HX.map((x,i)=>$('n'+i));
+const DC={x:1600,y:420};
+
+/* ---------- camera presets (world px, zoom) ---------- */
+const CAM={hero:[1600,1250,.42],sensor:[900,1980,1.05],iot:[900,1700,.7],aiot:[800,1800,.8],tiers:[1600,1250,.42],
+ road:[980,1990,1.05],sky:[1600,450,.95],dist:[1300,1200,.5],compress:[0,2050,2.6],town:[2340,1950,1.0],townUp:[2000,1250,.45],
+ overview:[1600,1200,.4],end:[1600,1250,.42]};
+let cam={x:1600,y:1250,z:.42},target={x:1600,y:1250,z:.42};
+function setT(c,z){target.x=c[0];target.y=c[1];target.z=z??c[2]}
+
+/* ---------- scene state helpers ---------- */
+const car=$('car'),cat=$('cat'),brake=$('brake'),chip=$('chip'),gap=$('gap'),pkt=$('pkt'),ms=$('ms'),sub=$('sub'),scap=$('scap');
+function show(el,on){el.style.opacity=on?1:0}
+function pill(el,text,cls){const p=el.querySelector('.pill');p.innerHTML=text;if(cls)p.className='pill '+cls}
+function reset(){
+  ['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach(i=>show($(i),0));
+  show(cat,0);show(brake,0);show(gap,0);show(pkt,0);chip.classList.remove('on');show($('think'),0);show($('cbrain'),0);
+  ms.style.opacity=0;sub.style.opacity=0;scap.classList.remove('on');show($('say'),0);
+  homes.forEach(h=>h.classList.remove('shake','alarm'));bubs.forEach(b=>b.classList.remove('on'));notes.forEach(n=>show(n,0));
+  show($('truck'),0);$('flash').style.opacity=0;
+  car.style.left='560px';
+}
+function caption(en,th){scap.innerHTML=L(en,th);scap.classList.add('on')}
+function hud(v,s){ms.textContent=v;ms.style.opacity=1;if(s){sub.innerHTML=s;sub.style.opacity=1}}
+const qb=(a,b,m,k)=>(1-k)*(1-k)*a+2*(1-k)*k*m+k*k*b;
+
+/* ---------- each step ---------- */
+const S={
+ hero(t){setT(CAM.hero);caption('One road, one town, one sky. Scroll to begin.','ถนนหนึ่งเส้น เมืองหนึ่งเมือง ท้องฟ้าหนึ่งผืน เลื่อนลงเพื่อเริ่ม')},
+ sensor(t){setT(CAM.sensor);chip.classList.add('on');caption('The car camera senses the road: ≈ 187 MB/s of raw pixels.','กล้องหน้ารถรับรู้ถนน: พิกเซลดิบ ≈ 187 MB/วินาที')},
+ iot(t){setT(CAM.iot);const k=(performance.now()/1400)%1;pkt.style.left=lerp(560,1330,k)+'px';pkt.style.top=lerp(2000,1330,k)+'px';pill(pkt,L('data','ข้อมูล'),'blue');show(pkt,1);caption('Data leaves the car through a cell tower: IoT.','ข้อมูลออกจากรถผ่านเสาสัญญาณ: IoT')},
+ aiot(t){setT(CAM.aiot);show($('cbrain'),1);$('cbrain').style.setProperty('--bs','160px');pill($('cbrain'),'?',null);
+   caption('A brain can sit in the car… or far up in the Cloud.','สมองอยู่ในรถได้… หรืออยู่บน Cloud ที่ไกลขึ้นไป')},
+ tiers(t){setT(CAM.tiers);['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach((i,k)=>show($(i),t>(k%4)*.12));
+   caption('Higher tiers see more places, but sit further from the event.','ยิ่งชั้นสูง ยิ่งเห็นหลายที่ แต่ยิ่งไกลจากเหตุการณ์')},
+ edgecar(t){setT(CAM.road);
+   let x;const tc=.25,td=.33,tb=.36;
+   if(t<tb)x=lerp(150,1000,t/tb);else x=lerp(1000,1028,ease(seg(t,tb,.6)));
+   car.style.left=x+'px';show(cat,t>tc);chip.classList.toggle('on',t>tc&&t<td+.04);
+   const m=Math.round(10*seg(t,tc,td));if(t>tc)hud(m+' ms',L('inference in the car','inference ในรถ'));
+   if(t>tb){show(brake,1);brake.style.left='1000px';brake.style.width=Math.max(0,x-1000)+'px'}
+   if(t>.62){gap.style.left=(x+1250)/2+'px';gap.style.top='2010px';pill(gap,L('stops ≈ 4 m before the cat','หยุดห่างแมว ≈ 4 ม.'));show(gap,1)}
+   caption(t<tc?L('100 km/h. The brain is inside the car.','100 กม./ชม. สมองอยู่ในรถ'):t<tb?L('Cat! The chip decides in ≈ 10 ms.','แมว! ชิปตัดสินใจใน ≈ 10 ms'):L('Brakes at once. The camera never moved.','เบรกทันที กล้องไม่ต้องขยับไปไหนเลย'),'')},
+ cloudcar(t){
+   /* timeline: cat .12 · upload .18–.44 · think .44–.54 · return .54–.80 · brake .80 */
+   const c0=.12,u0=.18,u1=.44,r1=.54,r2=.80;
+   let x;if(t<r2)x=lerp(150,1150,t/r2);else x=lerp(1150,1215,ease(seg(t,r2,.9)));
+   car.style.left=x+'px';show(cat,t>c0);
+   const scare=seg(t,.9,1);cat.style.transform=`translate(calc(-50% + ${scare*160}px),calc(-100% - ${Math.sin(scare*Math.PI)*90}px))`;
+   let m=0;if(t>u0)m=Math.round(80*seg(t,u0,u1-.06)+35*seg(t,u1-.06,u1)+30*seg(t,u1,r1)+0*seg(t,r1,r2));
+   if(t>u0)hud(m+' ms',t<u1?L('uploading the photo','กำลังอัปโหลดภาพ'):t<r1?L('waiting in queue + inference','รอคิว + คำนวณ'):t<r2?L('answer travelling back','คำตอบเดินทางกลับ'):L('brake!','เบรก!'));
+   if(t>r1&&t<r2)ms.textContent=Math.round(145)+' ms';
+   let px=null,py=null;
+   if(t>u0&&t<u1){const k=ease(seg(t,u0,u1));px=qb(x,DC.x,(x+DC.x)/2,k);py=qb(2000,DC.y+80,900,k);pill(pkt,L('photo 200 KB','ภาพ 200 KB'),'blue')}
+   else if(t>r1&&t<r2){const k=ease(seg(t,r1,r2));px=qb(DC.x,x,(x+DC.x)/2,k);py=qb(DC.y+80,2000,900,k);pill(pkt,L('BRAKE!','เบรก!'),'red')}
+   if(px!==null){pkt.style.left=px+'px';pkt.style.top=py+'px';show(pkt,1);setT([px,py],.95)}
+   else if(t>=u1&&t<=r1){setT(CAM.sky);show($('think'),1)}
+   else setT(CAM.road);
+   if(t>r2){show(brake,1);brake.style.left='1150px';brake.style.width=Math.max(0,x-1150)+'px'}
+   if(t>.86){gap.style.left='1235px';gap.style.top='1990px';pill(gap,L('only ≈ 0.3 m left','เหลือแค่ ≈ 0.3 ม.'));show(gap,1)}
+   caption(t<u0?L('Same car, same cat. This time the photo must travel.','รถคันเดิม แมวตัวเดิม คราวนี้ภาพต้องเดินทาง'):t<u1?L('The camera follows the photo up. The car keeps moving.','กล้องบินตามภาพขึ้นไป รถยังวิ่งต่อ'):t<r1?L('In the data center: queue, then the model.','ที่ศูนย์ข้อมูล: รอคิว แล้วโมเดลคำนวณ'):t<r2?L('The answer flies back down…','คำตอบบินกลับลงมา…'):L('Brake! ≈ 145 ms ≈ 4 m travelled while waiting.','เบรก! รอ ≈ 145 ms รถวิ่งไป ≈ 4 ม.'),'')},
+ budget(t){setT(CAM.road);car.style.left='1215px';hud('145 ms',L('≈ 4 m travelled while waiting','รถวิ่งไป ≈ 4 ม. ระหว่างรอ'));caption('Most of the wait was the upload, not the model.','เวลาส่วนใหญ่หมดไปกับการอัปโหลด ไม่ใช่การคำนวณ')},
+ deadline(t){setT(CAM.road);car.style.left='1215px';show(cat,0);hud('p99',L('the slow tail matters','ค่าที่ช้าที่สุดสำคัญ'));
+   caption('In a tunnel the Cloud answer never arrives. The Edge still brakes.','ในอุโมงค์ คำตอบจาก Cloud ไม่มีวันมาถึง แต่ Edge ยังเบรกได้')},
+ distance(t){setT(CAM.dist);
+   const k=(performance.now()/2200)%1;const up=k<.5,kk=up?k*2:(k-.5)*2;pkt.style.left=(up?lerp(560,DC.x,kk):lerp(DC.x,560,kk))+'px';pkt.style.top=(up?qb(2000,DC.y+80,1100,kk):qb(DC.y+80,2000,1100,kk))+'px';pill(pkt,'',up?'blue':'red');pkt.querySelector('.pill').textContent=up?'↑':'↓';show(pkt,1);
+   caption('Fibre adds ≈ 1 ms per 100 km of round trip. The first hop and the upload cost more.','ใยแก้วเพิ่ม ≈ 1 ms ต่อไป–กลับ 100 กม. ช่วงเครือข่ายแรกและการอัปโหลดกินเวลามากกว่า')},
+ compress(t){const cx=parseFloat(car.style.left)||560;setT([cx,1850],1.6);show($('cbrain'),1);
+   const k=seg(t,.15,.75);$('cbrain').style.setProperty('--bs',lerp(260,90,k)+'px');
+   pill($('cbrain'),k<.33?'FP32 · 240 MB':k<.66?'INT8 · 4× smaller':'≈ 6.9 MB · 35×','gold');
+   caption('Quantize, prune, distil: shrink the brain until it fits the chip.','Quantize, prune, distil: หดสมองจนใส่ชิปได้')},
+ truck(t){setT(CAM.town);const tk=seg(t,.08,.7);const tx=lerp(1520,3300,tk);$('truck').style.left=tx+'px';show($('truck'),t>.08&&t<.72);
+   const near=Math.abs(tx-HX[0])<170;homes[0].classList.toggle('shake',near);
+   const alarm=t>.3;homes[0].classList.toggle('alarm',alarm&&t<.95);bubs[0].innerHTML=t>.6?L('<s>Earthquake!</s> only a truck','<s>แผ่นดินไหว!</s> แค่รถบรรทุก'):L('Earthquake!','แผ่นดินไหว!');bubs[0].classList.toggle('on',alarm);
+   caption(t<.3?L('A heavy truck passes House 1.','รถบรรทุกหนักวิ่งผ่านบ้านหลังที่ 1'):t<.6?L('House 1 decides alone: alarm!','บ้านหลังที่ 1 ตัดสินใจเอง: เปิดไซเรน!'):L('False positive: one point of view.','False positive: มองจากจุดเดียว'),'')},
+ aggregate(t){
+   const up=seg(t,0,.12);setT([lerp(2340,2000,up),lerp(1950,1250,up)],lerp(1,.45,up));
+   const tk=seg(t,.12,.4);$('truck').style.left=lerp(1520,3300,tk)+'px';show($('truck'),t>.12&&t<.42);
+   const near=Math.abs(lerp(1520,3300,tk)-HX[0])<170&&t<.42;
+   const quake=t>.55&&t<.85,order=i=>t>.55+i*.025;
+   homes.forEach((h,i)=>h.classList.toggle('shake',(i===0&&near)||(quake&&order(i))));
+   notes.forEach(n=>show(n,0));
+   const send=(i,k,cls)=>{const n=notes[i];n.style.left=qb(HX[i],DC.x,(HX[i]+DC.x)/2,k)+'px';n.style.top=qb(1880,DC.y+100,900,k)+'px';pill(n,L('shake!','สั่น!'),cls);show(n,1)};
+   if(t>.22&&t<.36)send(0,seg(t,.22,.36),'blue');
+   if(t>.6&&t<.74)HX.forEach((x,i)=>send(i,seg(t,.6+i*.01,.74),'red'));
+   const say=$('say');let msg='',cls='';if(t>.36&&t<.52){msg=L('1 house → just a truck ✓','1 หลัง → แค่รถบรรทุก ✓')}else if(t>.74){msg=L('5 houses in sequence → EARTHQUAKE','5 หลังไล่กัน → แผ่นดินไหว');cls='red'}
+   pill(say,msg,cls);show(say,!!msg);
+   homes.forEach(h=>h.classList.toggle('alarm',t>.8));
+   $('flash').style.opacity=t>.8&&t<.95?(.1+.06*Math.sin(performance.now()/120)):0;
+   caption(t<.36?L('Now every house reports a tiny note to the Cloud.','ตอนนี้ทุกบ้านส่งโน้ตสั้นๆ ขึ้นไปที่ Cloud'):t<.55?L('One point shaking = a truck.','สั่นจุดเดียว = รถบรรทุก'):L('Many points in sequence = an earthquake. Only the Cloud sees all.','หลายจุดไล่กัน = แผ่นดินไหว มีแค่ Cloud ที่เห็นทุกจุด'),'')},
+ bandwidth(t){setT(CAM.townUp);const k=(performance.now()/1600)%1;HX.forEach((x,i)=>{const n=notes[i],kk=(k+i*.17)%1;n.style.left=qb(x,DC.x,(x+DC.x)/2,kk)+'px';n.style.top=qb(1880,DC.y+100,900,kk)+'px';pill(n,'20 B','');show(n,kk<.9)});
+   hud('104 GB → KB',L('per day, 1,000 sensors','ต่อวัน เซ็นเซอร์ 1,000 ตัว'));
+   caption('Event notes instead of a raw stream.','ส่งโน้ตเฉพาะเหตุการณ์ แทนการส่งข้อมูลดิบทั้งสาย')},
+ privacy(t){setT(CAM.overview);caption('Raw images stay on site. Only results travel up.','ภาพดิบอยู่ในพื้นที่ ส่งขึ้นไปแค่ผลลัพธ์')},
+ hybrid(t){setT(CAM.overview);['tl0','tl1','tl2','tl3','tb0','tb1','tb2','tb3'].forEach(i=>show($(i),1));
+   caption('Each stage placed in the tier that suits it.','แต่ละขั้นอยู่ในชั้นที่เหมาะกับมัน')},
+ aea(t){setT(CAM.townUp);homes.forEach((h,i)=>{h.classList.toggle('alarm',t>.2);});const say=$('say');pill(say,L('Edge feels · Cloud confirms · alerts go back down','Edge รับรู้ · Cloud ยืนยัน · คำเตือนส่งกลับลงมา'),'blue');show(say,1);
+   caption('Android Earthquake Alerts: the same pattern with billions of phones.','Android Earthquake Alerts: รูปแบบเดียวกันกับมือถือหลายพันล้านเครื่อง')},
+ framework(t){setT(CAM.overview);car.style.left='900px';chip.classList.add('on');show($('think'),0);
+   caption('Ask the questions for each stage, not for the whole system.','ถามทีละขั้น ไม่ใช่ถามครั้งเดียวทั้งระบบ')},
+ end(t){setT(CAM.end);car.style.left='900px';caption('The Edge acts close to the event. The Cloud sees across all of them.','Edge ลงมือใกล้เหตุการณ์ Cloud มองเห็นข้ามทุกจุด')}
+};
+
+/* ---------- scroll machinery ---------- */
+const steps=[...document.querySelectorAll('.step')];
+const stage=document.querySelector('.stage'),world=$('world');
+let active=-1;
+function buildNav(){const acts=[['act1','1'],['act2','2'],['act3','3'],['act4','4']];$('nav').innerHTML=acts.map(([id,n])=>`<a href="#${id}">${L('Act','องก์')} ${n}</a>`).join('')}
+function tick(force){
+  const vh=innerHeight,mid=vh*.5;let idx=0,t=0;
+  steps.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){idx=i;t=clamp((mid-r.top)/r.height)}});
+  if(steps[0].getBoundingClientRect().top>mid){idx=0;t=0}
+  if(idx!==active){steps.forEach((s,i)=>s.classList.toggle('on',i===idx));active=idx}
+  reset();S[steps[idx].dataset.s](t);
+  $('bar').style.width=(scrollY/(document.documentElement.scrollHeight-vh)*100)+'%';
+  const navId=steps.slice(0,idx+1).reverse().find(s=>s.id&&s.id.startsWith('act'));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',navId&&a.getAttribute('href')==='#'+navId.id));
+  if(force){cam={...target}}
+}
+function frame(){
+  tick();
+  cam.x=lerp(cam.x,target.x,.09);cam.y=lerp(cam.y,target.y,.09);cam.z=lerp(cam.z,target.z,.09);
+  const W=stage.clientWidth,H=stage.clientHeight,s=cam.z*H/900;
+  world.style.transform=`translate(${W/2-cam.x*s}px,${H/2-cam.y*s}px) scale(${s})`;
+  requestAnimationFrame(frame);
+}
+setLang(lang);cam={...target};requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
