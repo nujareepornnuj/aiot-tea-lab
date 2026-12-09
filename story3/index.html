@@ -214,7 +214,7 @@ html[lang=th] .bridge{font-style:normal;font-size:18px}
    <table><tr><th>Sensor</th><th>Calculation</th><th class="num">Data rate</th></tr>
     <tr><td>Accelerometer</td><td>100 /s × 3 axes × 4 bytes <span class="tag ass">assumed</span></td><td class="num">≈ 1.2 KB/s <span class="tag calc">calc</span></td></tr>
     <tr><td>Video 1920×1080, uncompressed</td><td>1920 × 1080 × 3 bytes × 30 fps <span class="tag ass">30 fps assumed</span></td><td class="num">≈ 187 MB/s <span class="tag calc">calc</span></td></tr></table>
-   <p>The two rows differ by about <b>150,000×</b>. This matters because the data rate decides whether we can send the data to the Cloud. Small data goes easily; raw camera frames are too big to stream all the time, so the device usually has to think or shrink the data first.</p>
+   <p>The two rows differ by about <b>150,000×</b>. This matters because the data rate decides whether we can send the data to the Cloud. Small data goes easily; raw camera frames are too big to stream all the time, so the device usually has to think or shrink the data first. Small data does not have to go to the Cloud, though: if the job needs a very fast answer, it may still run on the Edge (see the car and the cat).</p>
   <p class="bridge">Data that stays inside one device helps only that device. To be useful anywhere else, it has to travel.</p>
   </div>
   <div class="th">
@@ -223,7 +223,7 @@ html[lang=th] .bridge{font-style:normal;font-size:18px}
    <table><tr><th>Sensor</th><th>การคำนวณ</th><th class="num">ปริมาณข้อมูล</th></tr>
     <tr><td>Accelerometer</td><td>100 ครั้ง/วินาที × 3 แกน × 4 ไบต์ <span class="tag ass">สมมติ</span></td><td class="num">≈ 1.2 KB/วินาที <span class="tag calc">คำนวณ</span></td></tr>
     <tr><td>วิดีโอ 1920×1080 ไม่บีบอัด</td><td>1920 × 1080 × 3 ไบต์ × 30 ภาพ/วินาที <span class="tag ass">30 fps สมมติ</span></td><td class="num">≈ 187 MB/วินาที <span class="tag calc">คำนวณ</span></td></tr></table>
-   <p>สองบรรทัดนี้ต่างกันราว <b>150,000 เท่า</b> ที่ต้องรู้เพราะปริมาณข้อมูลบอกว่าเราส่งข้อมูลไปให้ Cloud คิดได้ไหม ข้อมูลน้อยส่งได้สบาย แต่ภาพดิบจากกล้องเยอะเกินกว่าจะส่งขึ้น Cloud ได้ตลอดเวลา จึงมักต้องคิดหรือย่อข้อมูลที่ตัวอุปกรณ์ก่อน</p>
+   <p>สองบรรทัดนี้ต่างกันราว <b>150,000 เท่า</b> ที่ต้องรู้เพราะปริมาณข้อมูลบอกว่าเราส่งข้อมูลไปให้ Cloud คิดได้ไหม ข้อมูลน้อยส่งได้สบาย แต่ภาพดิบจากกล้องเยอะเกินกว่าจะส่งขึ้น Cloud ได้ตลอดเวลา จึงมักต้องคิดหรือย่อข้อมูลที่ตัวอุปกรณ์ก่อน แต่ข้อมูลเล็กก็ไม่ได้แปลว่าต้องส่งขึ้น Cloud เสมอ ถ้างานต้องการคำตอบเร็วมาก ก็อาจต้องคิดที่ Edge อยู่ดี (ดูตัวอย่างรถกับแมว)</p>
   <p class="bridge">ข้อมูลที่อยู่แค่ในอุปกรณ์เครื่องเดียวช่วยได้แค่เครื่องนั้น ถ้าจะใช้ที่อื่น ข้อมูลต้องเดินทาง</p>
   </div>
  </div>
