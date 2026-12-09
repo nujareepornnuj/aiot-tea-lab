@@ -163,18 +163,18 @@ html[lang=th] .bridge{font-style:normal;font-size:18px}
   <div class="en">
    <h2 style="font-size:clamp(40px,3.6vw,58px)">Who should decide?</h2>
    <p>Once a sensor has collected data, something has to think about it and decide. Every AI system has to choose: think right there on the device, or send the data to a computer far away (the Cloud) and let it think instead.</p>
-   <div class="def"><b>Deployment strategy</b> is the decision about where each stage of an AI system runs, on what hardware, and how it is updated. The stages are: data capture, preprocessing, inference, storage and aggregation, and (re)training.</div>
+   <div class="def"><b>Deployment strategy</b> means going through the system stage by stage (data capture, preprocessing, inference, storing results, and (re)training) and deciding where each stage should run, on what hardware, and how a new model gets updated.</div>
    <p>First we need to know what Edge and Cloud are. Two examples run through this page: a cat that jumps in front of a car, and an earthquake that shakes a whole town.</p>
    <p class="legend">Number labels: <span class="tag real">real · source</span> <span class="tag calc">calculated</span> <span class="tag ass">assumed example</span></p>
   <p class="bridge">Every decision the system makes is based on data, so we start where data is born: the sensor.</p>
   </div>
   <div class="th">
    <h2 style="font-size:clamp(36px,3.4vw,54px)">ใครควรเป็นคนตัดสินใจ?</h2>
-   <p>พอ sensor เก็บข้อมูลมาแล้ว ก็ต้องมีตัวที่เอาข้อมูลนั้นไปคิดและตัดสินใจ ทุกระบบต้องเลือกว่า จะให้คิดที่ตัวอุปกรณ์นั้นๆ เลย หรือส่งข้อมูลไปให้คอมพิวเตอร์ที่อยู่ไกลออกไป (Cloud) คิดแทน</p>
-   <div class="def"><b>Deployment Strategy</b> คือการตัดสินใจว่าแต่ละขั้นของระบบ AI จะไปทำงานที่ไหน บนฮาร์ดแวร์แบบใด และจะถูกอัปเดตอย่างไร ขั้นที่ต้องวางมี เก็บข้อมูล, เตรียมข้อมูล (preprocessing), ประมวลผลด้วยโมเดล (inference), เก็บ/รวมผล และฝึกโมเดลใหม่ (training/retraining)</div>
-   <p>ก่อนอื่นต้องรู้ก่อนว่า Edge กับ Cloud คืออะไร หน้านี้มีตัวอย่างประกอบสองเรื่อง คือแมวที่กระโดดตัดหน้ารถ กับแผ่นดินไหวที่ทำให้ทั้งเมืองสั่น</p>
+   <p>วันนี้จะมาเล่าเรื่อง Deployment Strategy หรือกลยุทธ์การนำระบบ AI ไปใช้งานจริง เน้นที่การเลือกระหว่าง Edge กับ Cloud เริ่มจากตอนที่ sensor เก็บข้อมูลมาแล้ว ก็ต้องมีตัวที่เอาข้อมูลนั้นไปคิดและตัดสินใจ ทุกระบบต้องเลือกว่า จะให้คิดที่ตัวอุปกรณ์นั้นๆ เลย หรือส่งข้อมูลไปให้ Cloud คิดแทน</p>
+   <div class="def"><b>Deployment Strategy</b> คือการไล่ดูทีละขั้นของระบบ ตั้งแต่เก็บข้อมูล, เตรียมข้อมูล (preprocessing), ให้ model ประมวลผล (inference), เก็บผล ไปจนถึงฝึก model ใหม่ (training/retraining) ว่าแต่ละขั้นควรไปทำที่ไหน ใช้เครื่องแบบไหน และเวลามี model ใหม่จะอัปเดตยังไง</div>
+   <p>ก่อนอื่นต้องรู้ก่อนว่า Edge กับ Cloud คืออะไร วันนี้จะมีตัวอย่างมาประกอบสองเรื่อง คือแมวที่กระโดดตัดหน้ารถ กับแผ่นดินไหวที่ทำให้ทั้งเมืองสั่น</p>
    <p class="legend">ป้ายตัวเลข: <span class="tag real">ค่าจริง · มีแหล่งอ้างอิง</span> <span class="tag calc">คำนวณ</span> <span class="tag ass">ค่าสมมติ</span></p>
-  <p class="bridge">ทุกการตัดสินใจของระบบอ้างอิงจากข้อมูล เราจึงเริ่มจากจุดกำเนิดของข้อมูลก่อน นั่นคือ sensor</p>
+  <p class="bridge">เพราะทุกการตัดสินใจของระบบอ้างอิงจากข้อมูล เราจึงจะเริ่มจากจุดกำเนิดของข้อมูลก่อน นั่นคือ sensor</p>
   </div>
  </div>
 </section>
@@ -184,23 +184,23 @@ html[lang=th] .bridge{font-style:normal;font-size:18px}
   <div class="kicker">Act 1 · Meaning</div>
   <div class="en">
    <h2>Sense: the sensor</h2>
-   <p>Before a system can think, something has to collect the data. That is the <b>sensor</b>: it turns what happens in the real world into numbers a computer can read. The main types:</p>
-   <table><tr><th>Type</th><th>Measures</th><th>Example</th></tr>
-    <tr><td>Image / light</td><td>light, colour</td><td>camera, light sensor</td></tr>
-    <tr><td>Sound</td><td>sound waves</td><td>microphone</td></tr>
-    <tr><td>Motion</td><td>vibration, tilt, rotation</td><td><b>accelerometer</b> (x, y, z), gyroscope</td></tr>
-    <tr><td>Environment</td><td>temperature, humidity, gas</td><td>thermometer, humidity sensor</td></tr>
-    <tr><td>Position / distance</td><td>location, distance</td><td>GPS, ultrasonic, LiDAR</td></tr></table>
+   <p>Before a system can think, something has to collect the data. That is the <b>sensor</b>: it turns what happens in the real world into numbers a computer can read. Sensors fall into five main types:</p>
+   <table><tr><th>Type</th><th>Measures</th></tr>
+    <tr><td>Image / light</td><td>light, colour</td></tr>
+    <tr><td>Sound</td><td>sound waves</td></tr>
+    <tr><td>Motion</td><td>vibration, tilt, rotation</td></tr>
+    <tr><td>Environment</td><td>temperature, humidity, gas</td></tr>
+    <tr><td>Position / distance</td><td>location, distance</td></tr></table>
   </div>
   <div class="th">
    <h2>รับรู้: Sensor</h2>
-   <p>ก่อนจะมีข้อมูลให้ระบบคิด ต้องมีตัวเก็บข้อมูลก่อน ตัวนี้คือ <b>sensor</b> หน้าที่ของมันคือแปลงสิ่งที่เกิดขึ้นจริงให้เป็นตัวเลขที่คอมพิวเตอร์อ่านได้ แบ่งประเภทหลักๆ ได้แบบนี้</p>
-   <table><tr><th>ประเภท</th><th>วัดอะไร</th><th>ตัวอย่าง</th></tr>
-    <tr><td>ภาพ / แสง</td><td>แสง, สี</td><td>กล้อง, sensor วัดแสง</td></tr>
-    <tr><td>เสียง</td><td>คลื่นเสียง</td><td>ไมโครโฟน</td></tr>
-    <tr><td>การเคลื่อนไหว</td><td>การสั่น, เอียง, หมุน</td><td><b>Accelerometer</b> (แกน x, y, z), Gyroscope</td></tr>
-    <tr><td>สิ่งแวดล้อม</td><td>อุณหภูมิ, ความชื้น, ก๊าซ</td><td>เทอร์โมมิเตอร์, sensor วัดความชื้น</td></tr>
-    <tr><td>ตำแหน่ง / ระยะ</td><td>พิกัด, ระยะทาง</td><td>GPS, Ultrasonic, LiDAR</td></tr></table>
+   <p>ก่อนจะมีข้อมูลให้ระบบคิด ต้องมีตัวเก็บข้อมูลก่อน ตัวนี้คือ <b>sensor</b> หน้าที่ของ sensor คือแปลงสิ่งที่เกิดขึ้นจริงให้เป็นตัวเลขที่คอมพิวเตอร์อ่านได้ sensor แบ่งเป็นประเภทหลักๆ ได้ห้าแบบ</p>
+   <table><tr><th>ประเภท</th><th>วัดอะไร</th></tr>
+    <tr><td>ภาพ / แสง</td><td>แสง, สี</td></tr>
+    <tr><td>เสียง</td><td>คลื่นเสียง</td></tr>
+    <tr><td>การเคลื่อนไหว</td><td>การสั่น, เอียง, หมุน</td></tr>
+    <tr><td>สิ่งแวดล้อม</td><td>อุณหภูมิ, ความชื้น, ก๊าซ</td></tr>
+    <tr><td>ตำแหน่ง / ระยะ</td><td>พิกัด, ระยะทาง</td></tr></table>
   </div>
  </div>
 </section>
@@ -214,16 +214,16 @@ html[lang=th] .bridge{font-style:normal;font-size:18px}
    <table><tr><th>Sensor</th><th>Calculation</th><th class="num">Data rate</th></tr>
     <tr><td>Accelerometer</td><td>100 /s × 3 axes × 4 bytes <span class="tag ass">assumed</span></td><td class="num">≈ 1.2 KB/s <span class="tag calc">calc</span></td></tr>
     <tr><td>Video 1920×1080, uncompressed</td><td>1920 × 1080 × 3 bytes × 30 fps <span class="tag ass">30 fps assumed</span></td><td class="num">≈ 187 MB/s <span class="tag calc">calc</span></td></tr></table>
-   <p>The two rows differ by about <b>150,000×</b>. This matters because the data rate decides whether we can send the data to the Cloud. Small data goes easily; raw camera frames are too big to stream all the time, so the device usually has to think or shrink the data first. Small data does not have to go to the Cloud, though: if the job needs a very fast answer, it may still run on the Edge (see the car and the cat).</p>
+   <p>The two rows differ by about <b>150,000×</b>. This matters because the data rate decides whether we can send the data to the Cloud. Small data goes easily; raw camera frames are too big to stream all the time, so the device usually has to think or shrink the data first. Small data does not have to go to the Cloud, though: if the job needs a very fast answer, it may still run on the Edge.</p>
   <p class="bridge">Data that stays inside one device helps only that device. To be useful anywhere else, it has to travel.</p>
   </div>
   <div class="th">
    <h2>ข้อมูลเยอะแค่ไหน?</h2>
-   <p>sensor แต่ละตัวปล่อยข้อมูลออกมาไม่เท่ากัน ขึ้นกับ <b>sampling rate</b> คือวัดกี่ครั้งต่อวินาที (100 ครั้ง/วินาที = วัดทุก 0.01 วินาที) และ <b>ขนาดข้อมูลต่อครั้ง</b> คูณกันได้ปริมาณข้อมูลต่อวินาที</p>
+   <p>sensor แต่ละตัวปล่อยข้อมูลออกมาไม่เท่ากัน ขึ้นกับสองอย่าง คือในหนึ่งวินาทีวัดกี่ครั้ง (<b>sampling rate</b>; 100 ครั้ง/วินาที = วัดทุก 0.01 วินาที) กับวัดแต่ละครั้งได้ข้อมูลใหญ่แค่ไหน เอาสองค่านี้มาคูณกัน ก็จะรู้ว่า sensor ตัวนั้นปล่อยข้อมูลออกมาวินาทีละเท่าไร</p>
    <table><tr><th>Sensor</th><th>การคำนวณ</th><th class="num">ปริมาณข้อมูล</th></tr>
     <tr><td>Accelerometer</td><td>100 ครั้ง/วินาที × 3 แกน × 4 ไบต์ <span class="tag ass">สมมติ</span></td><td class="num">≈ 1.2 KB/วินาที <span class="tag calc">คำนวณ</span></td></tr>
     <tr><td>วิดีโอ 1920×1080 ไม่บีบอัด</td><td>1920 × 1080 × 3 ไบต์ × 30 ภาพ/วินาที <span class="tag ass">30 fps สมมติ</span></td><td class="num">≈ 187 MB/วินาที <span class="tag calc">คำนวณ</span></td></tr></table>
-   <p>สองบรรทัดนี้ต่างกันราว <b>150,000 เท่า</b> ที่ต้องรู้เพราะปริมาณข้อมูลบอกว่าเราส่งข้อมูลไปให้ Cloud คิดได้ไหม ข้อมูลน้อยส่งได้สบาย แต่ภาพดิบจากกล้องเยอะเกินกว่าจะส่งขึ้น Cloud ได้ตลอดเวลา จึงมักต้องคิดหรือย่อข้อมูลที่ตัวอุปกรณ์ก่อน แต่ข้อมูลเล็กก็ไม่ได้แปลว่าต้องส่งขึ้น Cloud เสมอ ถ้างานต้องการคำตอบเร็วมาก ก็อาจต้องคิดที่ Edge อยู่ดี (ดูตัวอย่างรถกับแมว)</p>
+   <p>สองบรรทัดนี้ต่างกันราว <b>150,000 เท่า</b> ที่ต้องรู้เรื่องนี้ เพราะปริมาณข้อมูลเป็นตัวช่วยตัดสินใจว่า เราส่งข้อมูลไปให้ Cloud คิดได้ไหม ข้อมูลน้อยๆ แบบ accelerometer ส่งขึ้น Cloud ได้สบาย แต่ข้อมูลจากกล้องเยอะเกินกว่าจะส่งภาพดิบขึ้น Cloud ได้ตลอดเวลา จึงมักต้องคิดหรือย่อข้อมูลที่ตัวอุปกรณ์ก่อน แต่ข้อมูลเล็กก็ไม่ได้แปลว่าต้องส่งขึ้น Cloud เสมอ ถ้างานนั้นต้องการคำตอบเร็วมาก ก็อาจต้องคิดที่ Edge อยู่ดี</p>
   <p class="bridge">ข้อมูลที่อยู่แค่ในอุปกรณ์เครื่องเดียวช่วยได้แค่เครื่องนั้น ถ้าจะใช้ที่อื่น ข้อมูลต้องเดินทาง</p>
   </div>
  </div>
