@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 Evidence A · HW-Spy</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#060504}
+.mono{font-family:'IBM Plex Mono',monospace}
+.room{position:relative;width:100%;height:100vh;min-height:720px;overflow:hidden;background:radial-gradient(ellipse at 72% 40%,#3a2a1c 0%,#140e0a 45%,#050403 100%);font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.kb{position:absolute;left:-10%;right:-10%;bottom:-6%;height:28%;transform:perspective(700px) rotateX(58deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,#191512 0 54px,#070605 54px 60px),#070605;-webkit-mask:repeating-linear-gradient(0deg,#000 0 44px,transparent 44px 50px);mask:repeating-linear-gradient(0deg,#000 0 44px,transparent 44px 50px);filter:blur(2px);opacity:.85}
+.stage{position:absolute;inset:0;perspective:1500px;perspective-origin:70% 42%}
+.mon{position:absolute;right:3%;top:5%;height:82%;width:128%;transform-origin:100% 50%;transition:width .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);background:#121315;border:12px solid #1a1b1d;border-radius:16px;box-shadow:0 50px 140px rgba(0,0,0,.8),0 0 0 1px #2d2e31;display:flex;overflow:hidden}
+.tilt{animation:cam 12s ease-in-out infinite alternate}
+@keyframes cam{from{transform:rotateY(-27deg)}to{transform:rotateY(-31deg) translateZ(-40px)}}
+.flat{width:94%;transform:none;animation:none}
+.ed{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;position:relative}
+.pan{background:#1a1b1e;border:1px solid #2a2b2f;border-radius:4px;padding:6px 8px;box-sizing:border-box;overflow:hidden;min-height:0}
+.ph{margin:0 0 4px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:#7f8389}
+.ln{margin:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.5;white-space:nowrap}
+.trk{display:flex;gap:3px;height:20px}
+.clip{border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:#111;padding:2px 5px;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+.secbtn{display:block;width:100%;text-align:left;min-height:30px;margin:0 0 3px;padding:4px 8px;border:1px solid #2a2b2f;border-radius:3px;background:#202125;color:#cfd2d6;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer}
+.secbtn.on{background:#d42d1c;border-color:#d42d1c;color:#fff}
+.scr{position:relative;width:54%;flex:none;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;background:#efe6d2;scrollbar-width:thin;scrollbar-color:#d42d1c transparent}
+.flat .scr{width:60%}
+.sec{position:relative;padding:60px 60px 70px;box-sizing:border-box;overflow:hidden;isolation:isolate}
+.R{background:#d42d1c;color:#fff}.C{background:#efe6d2;color:#1d1a16}.D{background:#231c16;color:#f3ead6}
+.k{margin:0;font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.14em}
+.R .k{color:#ffd9cf}.C .k{color:#d42d1c}.D .k{color:#ff6b55}
+.h{margin:10px 0 0;font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(54px,4.4vw,92px);line-height:1.04;letter-spacing:-.01em}
+.h .a{color:#d42d1c}.R .h .a{color:#141414}.D .h .a{color:#ff4a33}
+.lead{margin:12px 0 0;font-family:'Kanit',sans-serif;font-weight:300;font-size:28px;line-height:1.3}
+.p{margin:12px 0 0;font-size:18px;line-height:1.65}
+.R .p{color:#ffeae4}.C .p{color:#3d372f}.D .p{color:#d9cfbb}
+.lbl{margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.1em}
+.R .lbl{color:#ffd9cf}.C .lbl{color:#d42d1c}.D .lbl{color:#ff6b55}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px;margin-top:28px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.blk{border-top:3px solid currentColor;padding-top:10px}
+.R .blk{border-color:rgba(255,255,255,.6)}.D .blk{border-color:rgba(243,234,214,.35)}.C .blk{border-color:#141414}
+.blk h3{margin:0;font-family:'Kanit',sans-serif;font-weight:600;font-size:24px;line-height:1.25}
+.blk p,.blk li{font-size:16.5px;line-height:1.6;margin:6px 0 0}
+.R .blk p,.R .blk li{color:#ffeae4}.C .blk p,.C .blk li{color:#3d372f}.D .blk p,.D .blk li{color:#d9cfbb}
+.blk ul,.blk ol{margin:4px 0 0;padding-left:20px}
+.num{font-family:'Kanit',sans-serif;font-weight:700;line-height:1;font-size:72px}
+.C .num.a{color:#d42d1c}.D .num.a{color:#ff4a33}.R .num.a{color:#141414}
+table.t{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.15)}
+.D table.t th,.D table.t td{border-color:rgba(243,234,214,.18)}
+table.t th{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.06em;font-weight:500}
+.C table.t th{color:#d42d1c}.D table.t th{color:#ff6b55}
+table.t td.n{font-family:'Kanit';font-weight:600;font-size:20px;white-space:nowrap}
+.bar{display:grid;grid-template-columns:170px 1fr 48px;gap:10px;align-items:center;margin-top:7px;font-size:15px}
+.bar span.tr{height:16px;background:rgba(0,0,0,.08)}.D .bar span.tr{background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%}
+.note{margin:14px 0 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;opacity:.75}
+.circ{position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
+.w{display:inline-block;animation:wd .6s cubic-bezier(.2,1.2,.3,1) both}
+.w:nth-child(2){animation-delay:.15s}.w:nth-child(3){animation-delay:.3s}.w:nth-child(4){animation-delay:.45s}
+@keyframes wd{from{opacity:0;transform:translateY(40%);filter:blur(6px)}}
+.cur{position:absolute;z-index:6;pointer-events:none;display:flex;align-items:flex-start;gap:2px}
+.cur b{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#111;padding:1px 6px;border-radius:3px;margin-top:12px;white-space:nowrap}
+.c1{animation:m1 9s ease-in-out infinite}.c2{animation:m2 11s ease-in-out infinite}.c3{animation:m3 8s ease-in-out infinite}
+@keyframes m1{0%,100%{right:12%;top:20%}50%{right:36%;top:46%}}
+@keyframes m2{0%,100%{right:30%;top:72%}50%{right:8%;top:58%}}
+@keyframes m3{0%,100%{right:45%;top:30%}50%{right:20%;top:84%}}
+.ph-head{position:absolute;top:0;bottom:0;width:2px;background:#ff4a33;animation:sweep 6s linear infinite}
+@keyframes sweep{from{left:0}to{left:100%}}
+.blink{animation:bl 1.1s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+.fog{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,4,3,.9) 0%,rgba(5,4,3,.3) 35%,rgba(5,4,3,0) 60%)}
+.btn{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border:1px solid #3a3b3f;background:rgba(20,20,22,.85);color:#d9d9d9;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer;text-decoration:none}
+.btn.red{border-color:#e0442f;color:#ff7a66}
+@media (prefers-reduced-motion: reduce){.tilt,.w,.c1,.c2,.c3,.ph-head,.blink{animation:none}.tilt{transform:rotateY(-29deg)}.scr{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<template id="tpl">
+
+<div class="room">
+<div class="kb" aria-hidden="true"></div>
+<div class="stage">
+<div class="mon {{tiltCls}}">
+<div class="ed">
+<div class="mono" style="display:flex;align-items:center;gap:10px;font-size:10.5px;color:#8b8f94;height:20px" aria-hidden="true">
+<span style="display:flex;gap:3px"><i style="width:9px;height:9px;border-radius:50%;background:#e0442f"></i><i style="width:9px;height:9px;border-radius:50%;background:#f2b33d"></i><i style="width:9px;height:9px;border-radius:50%;background:#46c37b"></i></span>
+<span style="color:#e6e6e6">spy_console</span><span>File</span><span>Edit</span><span>Analyse</span>
+<span style="margin-left:auto;color:#e6e6e6"><span class="blink" style="color:#ff4a33">●</span> 3 agents working</span>
+<span style="background:#d7f24a;color:#111;padding:1px 8px;border-radius:3px">Export</span>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:1.1fr 1.2fr 1.2fr;gap:6px;min-height:0">
+<div class="pan" style="display:flex;flex-direction:column"><p class="ph">TOPICS · CLICK TO JUMP</p>
+<sc-for list="{{secs}}" as="s" hint-placeholder-count="4"><button type="button" class="secbtn {{s.cls}}" onClick="{{s.go}}">{{s.label}}</button></sc-for>
+<p class="ph" style="margin-top:8px">CAMERAS</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px" aria-hidden="true">
+<sc-for list="{{cams}}" as="c" hint-placeholder-count="4"><div style="position:relative;aspect-ratio:16/10;background:#000;border:1px solid {{c.bd}};overflow:hidden"><video src="{{c.src}}" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2) brightness(.85)"></video><span class="mono" style="position:absolute;left:3px;top:2px;font-size:8.5px;color:#eee;background:rgba(0,0,0,.6);padding:0 3px">{{c.label}}</span></div></sc-for>
+</div>
+</div>
+<div class="pan" aria-hidden="true"><p class="ph">PROCESSING LOG</p>
+<sc-for list="{{logs}}" as="l" hint-placeholder-count="16"><p class="ln" style="color:{{l.c}}">{{l.t}}</p></sc-for>
+</div>
+<div class="pan" aria-hidden="true"><p class="ph">CODE WRITTEN BY THE AGENT</p>
+<sc-for list="{{code}}" as="l" hint-placeholder-count="16"><p class="ln" style="color:{{l.c}}">{{l.t}}</p></sc-for>
+</div>
+</div>
+<div class="pan" style="flex:none;height:26%;display:flex;flex-direction:column;gap:4px;position:relative" aria-hidden="true">
+<p class="ph">TIMELINE</p>
+<sc-for list="{{tracks}}" as="t" hint-placeholder-count="4"><div class="trk"><sc-for list="{{t.clips}}" as="k" hint-placeholder-count="5"><div class="clip" style="flex:{{k.f}};background:{{k.c}}">{{k.n}}</div></sc-for></div></sc-for>
+<svg viewBox="0 0 400 30" preserveAspectRatio="none" style="width:100%;height:26px"><path d="M0 15 L5 22 L10 5 L15 25 L20 10 L25 20 L30 4 L35 26 L40 12 L45 18 L50 6 L55 24 L60 9 L65 21 L70 3 L75 27 L80 8 L85 22 L90 5 L95 25 L100 10 L105 20 L110 4 L115 26 L120 12 L125 18 L130 6 L135 24 L140 9 L145 21 L150 3 L155 27 L160 8 L165 22 L170 5 L175 25 L180 10 L185 20 L190 4 L195 26 L200 12 L205 18 L210 6 L215 24 L220 9 L225 21 L230 3 L235 27 L240 8 L245 22 L250 5 L255 25 L260 10 L265 20 L270 4 L275 26 L280 12 L285 18 L290 6 L295 24 L300 9 L305 21 L310 3 L315 27 L320 8 L325 22 L330 5 L335 25 L340 10 L345 20 L350 4 L355 26 L360 12 L365 18 L370 6 L375 24 L380 9 L385 21 L390 3 L395 27" fill="none" stroke="#46c37b" stroke-width="1"/></svg>
+<div class="ph-head"></div>
+</div>
+<div class="fog"></div>
+</div>
+<div class="scr" id="scr" tabindex="0" aria-label="03 / 04 Evidence A · HW-Spy">
+<section id="sec0" class="sec R"><div style="display:flex;gap:36px;align-items:center"><div style="flex:1;min-width:0"><p class="k">THE PRINCIPLE · MY CHANNEL</p><h2 class="h"><span class="w">Side</span><br><span class="w a">channel.</span></h2><p class="lead">Information that leaks out indirectly</p></div><div style="width:260px;height:260px;border-radius:50%;background:#efe6d2;padding:12px;box-sizing:border-box;flex:none"><video src="../v/cam06.mp4" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" aria-hidden="true" style="width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.25)"></video></div></div><div class="g2"><div class="blk"><h3>Definition</h3><p>In security research, when information leaks through a channel that was never meant to carry it, we call it a side channel.</p><p>Off the Record defines H as the hidden target, for example handwritten text or a 4-digit PIN. H must not be directly visible in the clip.</p></div><div class="blk"><h3>Our example</h3><p>When we write on paper, the top of the pen moves along with each letter. Even if the camera cannot see the pen tip or the paper, that movement still gives away what is written.</p></div><div class="blk"><h3>Channels found in 80 viral clips</h3><div class="bar"><span>Handwriting</span><span class="tr"><i style="width:100.0%;background:#141414"></i></span><b class="mono">30</b></div><div class="bar"><span>Typing</span><span class="tr"><i style="width:50.0%;background:rgba(255,255,255,.75)"></i></span><b class="mono">15</b></div><div class="bar"><span>Audio only</span><span class="tr"><i style="width:36.7%;background:rgba(255,255,255,.75)"></i></span><b class="mono">11</b></div><div class="bar"><span>Lip reading</span><span class="tr"><i style="width:30.0%;background:rgba(255,255,255,.75)"></i></span><b class="mono">9</b></div><div class="bar"><span>Hidden cards/objects</span><span class="tr"><i style="width:16.7%;background:rgba(255,255,255,.75)"></i></span><b class="mono">5</b></div><div class="bar"><span>Blurred text</span><span class="tr"><i style="width:13.3%;background:rgba(255,255,255,.75)"></i></span><b class="mono">4</b></div><div class="bar"><span>Reflections & shadows</span><span class="tr"><i style="width:10.0%;background:rgba(255,255,255,.75)"></i></span><b class="mono">3</b></div><div class="bar"><span>Phone PIN</span><span class="tr"><i style="width:10.0%;background:rgba(255,255,255,.75)"></i></span><b class="mono">3</b></div><p>From the public test collection gathered by Off the Record. Handwriting is the channel people tested most, so it is the main case study of this talk.</p></div><div class="blk"><h3>It used to need special equipment</h3><p>Earlier research read handwriting through</p><ul><li>motion sensors in a smartwatch</li><li>a microphone next to the writing area, listening to the pen</li><li>magnetic sensors measuring signals from a stylus</li><li>watching network traffic while someone writes on a touchscreen</li><li>radio-frequency (RF) signals</li></ul><p><b>What changed:</b> the camera method needs no special device and no need to be close to the target. Cameras we already live with become sensors immediately.</p></div></div></section><section id="sec1" class="sec C"><div class="circ" aria-hidden="true" style="right:-160px;top:-120px;width:420px;height:420px;background:#d42d1c"></div><p class="k">EVIDENCE A · MY FIRST TOOL</p><h2 class="h"><span class="w">HW-</span><span class="w a">Spy.</span></h2><p class="lead">Reading handwriting from the movement of the pen tail</p><p class="p">Long Huang and Kang G. Shin, University of Michigan · ACM CCS 2025, Taipei</p><div class="g3"><div class="blk"><h3>01 · Webcam in a Zoom meeting</h3><p>720p at 30 frames per second</p></div><div class="blk"><h3>02 · Phone camera in a public place</h3><p>About 5 metres away</p></div><div class="blk"><h3>03 · Ceiling CCTV camera</h3><p>About 3 metres high, tilted 25–35 degrees, in a bank-style office</p></div></div><p class="p"><b>In every case:</b> the attacker sees only the tail of the pen, not the paper and not the pen tip.</p><p class="lbl" style="margin-top:30px">THE 5-STEP PIPELINE</p><div class="g2" style="margin-top:6px"><div class="blk"><h3>01 · Find the pen — Segment Anything Model</h3><p>Separate the pen pixels from every frame, fit a straight line through them as the pen axis. The top point is the pen-tail position.</p></div><div class="blk"><h3>02 · On paper or in the air — 1D U-Net</h3><p>Predict whether each point is a real stroke on paper or a moment when the pen is lifted.</p><svg viewBox="0 0 430 135" style="width:100%;margin-top:8px" aria-label="Illustration: solid lines are strokes, dashed lines are pen lifts"><path d="M20 15 L20 120 M20 65 L70 65 M70 15 L70 120 M100 15 L100 120 L150 120 M100 15 L150 15 M100 65 L140 65 M180 15 L180 120 L225 120 M255 15 L255 120 L300 120 M350 65 C350 10, 410 10, 410 65 C410 120, 350 120, 350 65" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 120 Q85 40 100 15 M140 65 Q160 30 180 15 M225 120 Q240 50 255 15 M300 120 Q325 60 350 65" fill="none" stroke="#d42d1c" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/></svg><p class="note">Illustration · solid = writing · red dashed = pen lifted</p></div><div class="blk"><h3>03 · Split into letters — speed and acceleration</h3><p>Find where each letter starts and ends from peaks in speed, acceleration and moving standard deviation.</p></div><div class="blk"><h3>04 · Rebuild the handwriting — Bidirectional LSTM</h3><p>A 3-layer Bidirectional Long Short-Term Memory network (200 / 400 / 800 units, dropout 0.2) turns pen-tail positions into pen-tip handwriting.</p></div><div class="blk"><h3>05 · Guess the letter — Transformer + CNN</h3><p>A Transformer encoder (3 layers, dimension 512, 8 heads) with a multi-scale Convolutional Neural Network and softmax predicts which letter it is.</p></div><div class="blk"><h3>What it means for an attacker</h3><p>The model is small enough to run on an ordinary computer. No big server needed.</p></div></div><div class="g3"><div class="blk"><p class="num a" style="margin:0;font-size:72px">~170K</p><p>parameters in the letter model</p></div><div class="blk"><p class="num" style="margin:0;font-size:72px">&lt;0.7 MB</p><p>model file size</p></div><div class="blk"><p class="num" style="margin:0;font-size:72px">16.8M</p><p>FLOPs (floating-point operations) per prediction</p></div></div></section><section id="sec2" class="sec D"><p class="k">EVIDENCE A · HOW WELL DOES IT WORK?</p><h2 class="h"><span class="w">About</span> <span class="w a">8 in 10 letters.</span></h2><p class="lead">Even without ever seeing the victim’s handwriting</p><div class="g2"><div class="blk"><h3>Participants and data collection</h3><ul><li>20 people (8 women, 12 men), aged 21–38</li><li>Each used their own gel pen on letter-size paper</li><li>2 sessions, 2–4 weeks apart</li><li>Session 1 for training and 5-fold cross-validation, session 2 for testing</li></ul></div><div class="blk"><h3>What they wrote</h3><ul><li>26 capitals, 26 lowercase, 10 digits, 10 symbols, each written 20 times per session</li><li>Continuous text: 5 pangrams, an address, a 14-character password, a phone number, a social security number and a birth date, 10 times each</li></ul><p><b>How to read the tables:</b> “seen writer” means the model was trained on that person’s handwriting. “Unseen” means no data from the victim at all, which matches a real attack.</p></div><div class="blk"><h3>Letter-level accuracy (%)</h3><table class="t"><thead><tr><th scope="col">Type</th><th scope="col">Seen writer</th><th scope="col">Unseen</th></tr></thead><tbody><tr><td>Capitals</td><td class="n">84.2</td><td class="n" style="color:#ff4a33">79.5</td></tr><tr><td>Lowercase</td><td class="n">78.1</td><td class="n" style="color:#ff4a33">73.3</td></tr><tr><td>Digits</td><td class="n">91.3</td><td class="n" style="color:#ff4a33">87.4</td></tr><tr><td>Symbols</td><td class="n">87.5</td><td class="n" style="color:#ff4a33">83.8</td></tr></tbody></table></div><div class="blk"><h3>Continuous text: letter / word / sentence (%)</h3><table class="t"><thead><tr><th scope="col">Writing style</th><th scope="col">Seen writer</th><th scope="col">Unseen</th></tr></thead><tbody><tr><td>Separate letters</td><td>87.9 / 90.3 / 92.0</td><td style="color:#ff4a33">84.5 / 87.3 / 89.8</td></tr><tr><td>Joined-up (cursive)</td><td>68.5 / 70.7 / 71.8</td><td style="color:#ff4a33">66.7 / 68.3 / 70.1</td></tr><tr><td>Free writing, 100+ words</td><td colspan="2">83.7</td></tr></tbody></table><p>Compared with earlier work: most other side channels without victim data scored under 30%. The closest camera-based work (Patil et al.) reached 61.7% and tested digits only.</p></div><div class="blk"><h3>Results by condition (capitals)</h3><ul><li>Scenario: online 84.2% · CCTV 79.3% · phone at 5 m 77.6%</li><li>Only 10% of the pen visible: still 81.3%, and above 30% visible accuracy barely rises</li><li>Camera angle −30°, 0°, +30°: similar results, the middle slightly higher</li><li>Writing speed: slow writing 85.9%, fast writing drops by no more than 2.8%</li><li>Desk tilted about 3°: drops by about 1.2% on average</li></ul></div><div class="blk"><h3>What the attacker concludes</h3><p>No sample of the victim’s handwriting, no view of the whole pen and no perfect camera angle are needed to read about 8 out of 10 letters.</p></div></div></section><section id="sec3" class="sec C"><div class="circ" aria-hidden="true" style="right:-200px;top:40%;width:380px;height:380px;background:#d42d1c"></div><p class="k">EVIDENCE A · WEAK SPOTS IN THE PLAN</p><h2 class="h"><span class="w">The plan</span> <span class="w a">has holes.</span></h2><p class="p">Huang &amp; Shin, ACM CCS 2025</p><div class="g2"><div class="blk"><h3>Limits the authors admit</h3><ul><li>Pen tracking depends on image segmentation. If the pen colour is close to the background, the system may lose the pen.</li><li>Only horizontal camera angles were tested. Up/down angles, distance and image resolution were not studied.</li><li>Several sub-experiments used only 5 participants.</li><li>Joined-up cursive reaches only about 67–70%, clearly lower than separate letters.</li></ul></div><div class="blk"><h3>A risk that may grow</h3><p>The authors note that an attacker with two cameras, a depth camera or LiDAR could capture pen motion in 3D, which might be even more accurate. This was not tested.</p></div><div class="blk"><h3>Seen from the attacker’s side</h3><p>The method needs a good image, a clearly visible pen and separate letters. If the victim removes these conditions, the plan fails.</p></div><div class="blk"><h3>Defences the authors suggest</h3><ul><li>Keep the pen out of the camera view</li><li>Cover the pen and hand movement with an object or your other hand</li><li>Check for cameras and sensors before writing anything sensitive</li><li>Online meeting platforms should offer an option to blur the writing area, like background blur</li></ul></div></div></section>
+</div>
+<div class="cur c1" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#f2b33d" stroke="#111"/></svg><b style="background:#f2b33d">SAM</b></div><div class="cur c2" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#4cc3e8" stroke="#111"/></svg><b style="background:#4cc3e8">Bi-LSTM</b></div><div class="cur c3" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#8bd450" stroke="#111"/></svg><b style="background:#8bd450">CNN</b></div>
+</div>
+</div>
+<nav class="mono" style="position:absolute;left:24px;right:24px;bottom:14px;height:44px;display:flex;align-items:center;gap:8px;font-size:12px;color:#8b8f94;z-index:10">
+<a class="btn" href="wall.html">← Previous page</a>
+<button type="button" class="btn" onClick="{{prev}}">▲ Previous topic</button>
+<button type="button" class="btn red" onClick="{{next}}">Next topic ▼</button>
+<button type="button" class="btn" onClick="{{toggleTilt}}">{{tiltLabel}}</button>
+<span style="margin-left:auto">03 / 04 Evidence A · HW-Spy · Topic {{secNo}} / 4 · scroll inside the screen to read more</span>
+<a class="btn red" href="offrecord.html">Next page →</a>
+</nav>
+</div>
+</template>
+<div id="root"></div>
+<a href="../hwspy.html" style="position:fixed;top:58px;right:22px;z-index:50;min-height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:18px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);window.__dcRender();}}
+
+
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { sec: 0, flat: false }; this._k = null; }
+componentDidMount(){
+  try {
+    this._k = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (e.preventDefault) e.preventDefault(); this.go(this.state.sec + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (e.preventDefault) e.preventDefault(); this.go(this.state.sec - 1); }
+    };
+    window.addEventListener('keydown', this._k);
+  } catch (err) {}
+}
+componentWillUnmount(){ try { if (this._k) window.removeEventListener('keydown', this._k); } catch (err) {} }
+go(n){
+  n = Math.max(0, Math.min(3, n));
+  this.setState({ sec: n });
+  try { const sc = document.getElementById('scr'); const el = document.getElementById('sec' + n); if (sc && el) sc.scrollTo({ top: el.offsetTop, behavior: 'smooth' }); } catch (err) {}
+}
+renderVals() {
+  const s = this.state.sec;
+  const names = ["What is a side channel?", "How HW-Spy works", "Experiment results", "Limits and defences"];
+  const bw = ['cam01.mp4','cam07.mp4','cam06.mp4','cam02.mp4'].map(x => '../v/'+x);
+  const camL = ['CAM 01','CAM 07','CAM 06','CAM 02'];
+  const logs = [];
+  names.forEach((n, i) => { logs.push({ t: '[' + String(i + 1).padStart(2, '0') + '] ' + n, c: i === s ? '#ff6b55' : (i < s ? '#9fd8a8' : '#6f7378') }); logs.push({ t: i <= s ? '     done' : '     queued', c: i === s ? '#e6e6e6' : '#3d3f44' }); });
+  const code = [{"t": "import torch, cv2", "c": "#c9a8f5"}, {"t": "from sam import Predictor", "c": "#c9a8f5"}, {"t": "", "c": "#6f7378"}, {"t": "frames = load(\"cam06.mp4\")", "c": "#e6e6e6"}, {"t": "for f in frames:", "c": "#f2c94c"}, {"t": "  m = sam.mask(f, \"pen\")", "c": "#e6e6e6"}, {"t": "  axis = fit_line(m)", "c": "#e6e6e6"}, {"t": "  tail.append(axis.top)", "c": "#e6e6e6"}, {"t": "", "c": "#6f7378"}, {"t": "lab = unet1d(tail)  # 1=stroke", "c": "#7cc7e8"}, {"t": "seg = cut_by_speed(tail)", "c": "#7cc7e8"}, {"t": "tip = bilstm(seg)", "c": "#7cc7e8"}, {"t": "out = classify(tip)", "c": "#ff6b55"}, {"t": "print(out)  # \"HELLO\"", "c": "#9fd8a8"}, {"t": "", "c": "#6f7378"}, {"t": "# ~170K params · <0.7 MB", "c": "#6f7378"}];
+  const mk = (arr) => arr.map(a => ({ n:a[0], f:a[1], c:a[2] }));
+  const tracks = [
+    { clips: mk([['V1 cam06',5,'#c9a8f5'],['zoom',2,'#f27ab8'],['edit',3,'#c9a8f5']]) },
+    { clips: mk([['mask',4,'#f2c94c'],['',1,'#2a2b2f'],['pen tail',4,'#f2c94c']]) },
+    { clips: mk([['stroke',2,'#8bd450'],['lift',1,'#e0442f'],['stroke',3,'#8bd450'],['lift',1,'#e0442f']]) },
+    { clips: mk([['H',2,'#7cc7e8'],['E',2,'#7cc7e8'],['L',2,'#7cc7e8'],['L',2,'#7cc7e8'],['O',2,'#7cc7e8']]) }
+  ];
+  let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  return { secNo: s + 1, auto: !reduce, logs, code, tracks,
+    secs: names.map((label, i) => ({ label: String(i + 1).padStart(2, '0') + ' ' + label, cls: i === s ? 'on' : '', go: () => this.go(i) })),
+    cams: bw.map((src, i) => ({ src, label: camL[i], bd: i === 2 ? '#ff4a33' : '#2a2b2f' })),
+    tiltCls: this.state.flat ? 'flat' : 'tilt',
+    tiltLabel: this.state.flat ? 'Tilted view' : 'Straight view',
+    toggleTilt: () => this.setState({ flat: !this.state.flat }),
+    next: () => this.go(s + 1), prev: () => this.go(s - 1) };
+}
+}
+
+(function(){
+function ev(e,s){try{return Function('s','with(s){return ('+e+')}')(s);}catch(err){return undefined;}}
+function ip(str,s){var m=str.match(/^\{\{([^}]+)\}\}$/);if(m)return ev(m[1],s);return str.replace(/\{\{([^}]+)\}\}/g,function(_,e){var v=ev(e,s);return v==null?'':v;});}
+var BOOL={autoplay:1,muted:1,loop:1,playsinline:1};
+function build(n,s,out){
+ if(n.nodeType===3){out.appendChild(document.createTextNode(ip(n.nodeValue,s)));return;}
+ if(n.nodeType!==1)return;
+ var tag=n.localName;
+ if(tag==='sc-for'){var list=ip(n.getAttribute('list'),s)||[],as=n.getAttribute('as');list.forEach(function(it){var c=Object.create(s);c[as]=it;n.childNodes.forEach(function(k){build(k,c,out);});});return;}
+ if(tag==='sc-if'){if(ip(n.getAttribute('value'),s))n.childNodes.forEach(function(k){build(k,s,out);});return;}
+ var el=n.namespaceURI&&n.namespaceURI!=='http://www.w3.org/1999/xhtml'?document.createElementNS(n.namespaceURI,n.localName):document.createElement(n.localName);
+ for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i],nm=a.name;if(nm.indexOf('hint-')===0)continue;var v=ip(a.value,s);
+  if(nm.indexOf('on')===0&&typeof v==='function'){el.addEventListener(nm.slice(2),v);continue;}
+  if(BOOL[nm]){if(v===true||v==='true'){el.setAttribute(nm,'');if(nm==='muted')el.muted=true;}continue;}
+  if(v===false||v==null)continue;el.setAttribute(nm,v===true?'':v);}
+ n.childNodes.forEach(function(k){build(k,s,el);});out.appendChild(el);}
+var tpl=document.getElementById('tpl'),root=document.getElementById('root'),C=new Component({});
+window.__dcRender=function(){var keep={};root.querySelectorAll('[id]').forEach(function(e){if(e.scrollTop)keep[e.id]=e.scrollTop;});
+ var frag=document.createDocumentFragment(),vals=C.renderVals();tpl.content.childNodes.forEach(function(k){build(k,vals,frag);});
+ root.replaceChildren(frag);for(var id in keep){var e=document.getElementById(id);if(e)e.scrollTop=keep[id];}};
+window.__dcRender();if(C.componentDidMount)C.componentDidMount();
+})();
+
+</script>
+</body>
+</html>

@@ -64,9 +64,11 @@ body{margin:0}
 </div>
 </template>
 <div id="root"></div>
+<a href="en/index.html" style="position:fixed;top:58px;right:22px;z-index:50;min-height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:18px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#ff6b55">TH</span><span style="opacity:.5">/</span><span style="color:#9a9ea4">EN</span></a>
 <script>
 
 class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);window.__dcRender();}}
+
 
 class Component extends DCLogic {
 renderVals() {
