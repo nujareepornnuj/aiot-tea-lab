@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 ผนังจอ · บอร์ดวางแผนของมิจฉาชีพ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'IBM Plex Mono',monospace}
+.tile{position:relative;display:block;width:100%;height:100%;padding:0;margin:0;border:1px solid #2a2f2d;background:#0b0d0c;cursor:pointer;overflow:hidden;font:inherit;color:inherit}
+.tile:hover{border-color:#e5484d}
+.tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.step{background:#f8f3e7;border:1px solid #d3c6ab;padding:12px 14px;display:flex;gap:14px;align-items:center}
+@keyframes blink{50%{opacity:.2}}
+.blink{animation:blink 1.4s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.blink{animation:none}}
+</style>
+
+</head>
+<body>
+<template id="tpl">
+
+<div style="position:relative;width:100%;height:100vh;min-height:720px;box-sizing:border-box;font-family:'IBM Plex Sans Thai',system-ui,sans-serif">
+
+<sc-if value="{{showWall}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;inset:0;background:#050606;color:#e6e6e6;display:flex;flex-direction:column;padding:20px 24px 72px;box-sizing:border-box;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:14px">
+<span class="blink" style="width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block" aria-hidden="true"></span>
+<p class="mono" style="margin:0;font-size:14px;letter-spacing:.12em;color:#e5484d">จอเฝ้าดู · 30 อุปกรณ์ทั่วเมือง</p>
+<h1 style="margin:0;font-size:22px;font-weight:600;color:#ffffff">ทุกเว็บแคม มือถือ และกล้องวงจรปิด กลายเป็นตาของฉัน</h1>
+</div>
+<p class="mono" style="margin:0;font-size:13px;color:#9aa09d">คลิกจอใดก็ได้เพื่อส่งไปประมวลผล</p>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px;min-height:0">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="30">
+<button type="button" class="tile" onClick="{{t.open}}" aria-label="{{t.aria}}">
+<video src="{{t.src}}" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{t.pos}};transform:{{t.tf}};filter:grayscale(1) contrast(1.15) brightness(.9)"></video>
+<span class="mono" style="position:absolute;left:6px;top:5px;font-size:10.5px;color:#f2f2f2;background:rgba(0,0,0,.6);padding:1px 5px">{{t.label}}</span>
+<span class="mono" style="position:absolute;right:6px;bottom:5px;font-size:10px;color:#f2f2f2;background:rgba(0,0,0,.6);padding:1px 5px">{{t.stamp}}</span>
+<span class="blink" style="position:absolute;right:8px;top:8px;width:7px;height:7px;border-radius:50%;background:#e5484d" aria-hidden="true"></span>
+</button>
+</sc-for>
+</div>
+<nav class="mono" style="position:absolute;left:24px;right:24px;bottom:16px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#9aa09d">
+<a href="index.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #2a2f2d;color:#e6e6e6;text-decoration:none">← ก่อนหน้า</a>
+<span>02 / 04 · ผนังจอ</span>
+<a href="hwspy.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #e6e6e6;color:#e6e6e6;text-decoration:none">ถัดไป →</a>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{showProc}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:#efe6d2;color:#24211c;display:flex;gap:28px;padding:32px 40px 80px;box-sizing:border-box">
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">
+<p class="mono" style="margin:0;font-size:14px;letter-spacing:.12em;color:#d42d1c">จอประมวลผล · {{sel.id}}</p>
+<h1 style="margin:0;font-size:32px;line-height:1.25;font-weight:700;color:#141414">{{sel.place}} · {{sel.doing}}</h1>
+<p style="margin:0;font-size:15px;color:#5d554a">{{sel.view}} · เห็นเพียงท้ายปากกา ไม่เห็นกระดาษและปลายปากกา</p>
+<div style="flex:1;position:relative;background:#101413;border:1px solid #2a3032;overflow:hidden;min-height:0">
+<video src="{{sel.src}}" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1)"></video>
+</div>
+</div>
+<div style="width:600px;flex-shrink:0;display:flex;flex-direction:column;gap:12px">
+<div class="step">
+<p class="mono" style="margin:0;font-size:12px;color:#d42d1c;min-width:28px">01</p>
+<svg width="150" height="64" viewBox="0 0 300 130" aria-hidden="true"><path d="{{sel.trace}}" stroke="#d42d1c" stroke-width="3" fill="none" stroke-dasharray="5 6"/></svg>
+<div><p style="margin:0;font-size:16px;font-weight:600;color:#141414">ติดตามท้ายปากกา</p><p style="margin:2px 0 0;font-size:14px;color:#5d554a">Segment Anything Model หาปากกาในทุกเฟรม แล้วจับพิกัดท้ายปากกา</p></div>
+</div>
+<div class="step">
+<p class="mono" style="margin:0;font-size:12px;color:#d42d1c;min-width:28px">02</p>
+<svg width="150" height="64" viewBox="0 0 300 130" aria-hidden="true"><path d="{{sel.trace}}" stroke="#d3c6ab" stroke-width="3" fill="none"/><path d="{{sel.trace}}" stroke="#d42d1c" stroke-width="5" fill="none" stroke-dasharray="40 26"/></svg>
+<div><p style="margin:0;font-size:16px;font-weight:600;color:#141414">แยกช่วงที่แตะกระดาษ</p><p style="margin:2px 0 0;font-size:14px;color:#5d554a">1D U-Net ตัดช่วงที่ยกปากกาลอยกลางอากาศออก</p></div>
+</div>
+<div class="step">
+<p class="mono" style="margin:0;font-size:12px;color:#d42d1c;min-width:28px">03</p>
+<svg width="150" height="64" viewBox="0 0 300 130" aria-hidden="true"><path d="{{sel.trace}}" stroke="#141414" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p style="margin:0;font-size:16px;font-weight:600;color:#141414">แปลงกลับเป็นลายมือ</p><p style="margin:2px 0 0;font-size:14px;color:#5d554a">Bidirectional LSTM คำนวณเส้นที่ปลายปากกาลาก</p></div>
+</div>
+<div style="background:#f8f3e7;border:2px solid {{sel.statusColor}};padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+<p class="mono" style="margin:0;font-size:12px;letter-spacing:.1em;color:#70675a">04 · ผลที่ถอดได้</p>
+<p class="mono" style="margin:0;font-size:40px;line-height:1.15;font-weight:600;color:{{sel.statusColor}};letter-spacing:.06em">{{sel.out}}</p>
+<p style="margin:0;font-size:15px;color:#141414">{{sel.status}}</p>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#5d554a">{{sel.why}}</p>
+</div>
+<div style="display:flex;gap:16px;align-items:baseline;border-top:1px solid #d3c6ab;padding-top:12px">
+<p style="margin:0;font-size:34px;font-weight:700;color:#d42d1c;min-width:110px">{{sel.acc}}</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#5d554a">{{sel.accNote}}</p>
+</div>
+<p style="margin:auto 0 0;font-size:12px;line-height:1.5;color:#70675a">ข้อความที่ถอดได้เป็นตัวอย่างจำลองเพื่ออธิบาย ส่วนตัวเลข % มาจากงานวิจัย · HW-Spy (ACM CCS 2025) · Off the Record (arXiv 2612.29847)</p>
+</div>
+<nav class="mono" style="position:absolute;left:40px;right:40px;bottom:20px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#70675a">
+<button type="button" onClick="{{back}}" style="min-height:44px;padding:0 16px;border:1px solid #c9bb9d;background:#f8f3e7;color:#2f2a24;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer">← กลับไปผนังจอ</button>
+<span>02 / 04 · จอประมวลผล</span>
+<a href="hwspy.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #d42d1c;color:#d42d1c;text-decoration:none">ถัดไป →</a>
+</nav>
+</div>
+</sc-if>
+
+</div>
+</template>
+<div id="root"></div>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);window.__dcRender();}}
+
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { view: 'wall', pick: 0 }; }
+renderVals() {
+const ok = '#1f6b45', part = '#9a6a00', fail = '#b3261e';
+const list = [
+{id:'CAM 01', view:'เว็บแคม 720p', place:'ประชุมออนไลน์', doing:'จดโน้ตระหว่างประชุม', tf:'translate(0,10)',
+ trace:'M20 120 L60 15 L100 120 M35 80 L85 80 M130 15 L130 120 L180 120 M210 15 L210 120 L260 120',
+ out:'ALL OK', statusColor: ok, status:'ถอดได้ครบ', why:'วลีสั้นและคุ้นเคย ระบบเดาจากคำที่มีความหมายได้ง่าย',
+ acc:'84.2%', accNote:'ความแม่นยำกับตัวพิมพ์ใหญ่ เมื่อแอบดูผ่านเว็บแคมระหว่างประชุมออนไลน์ (HW-Spy)'},
+{id:'CAM 02', view:'ติดเพดาน สูงราว 3 ม.', place:'เคาน์เตอร์ธนาคาร', doing:'กรอกแบบฟอร์ม', tf:'translate(380,0) scale(-1,1)',
+ trace:'M20 15 L20 120 L70 120 M100 120 L100 15 L150 120 L150 15 M180 15 L180 120 M180 15 C 240 15, 240 65, 180 65 C 245 65, 245 120, 180 120',
+ out:'LNB', statusColor: ok, status:'ถอดได้ครบ', why:'ตัวพิมพ์ใหญ่ที่เขียนแยกตัวกัน เป็นกรณีที่ระบบทำได้ดีที่สุด',
+ acc:'79.3%', accNote:'ความแม่นยำกับตัวพิมพ์ใหญ่ จากกล้องวงจรปิดบนเพดาน มุมเอียง 25–35 องศา (HW-Spy)'},
+{id:'CAM 03', view:'กล้องมือถือ ห่างราว 5 ม.', place:'ร้านกาแฟ', doing:'เขียนที่อยู่ลงซองจดหมาย', tf:'translate(30,20) scale(0.85)',
+ trace:'M20 15 L20 120 M20 65 L70 65 M70 15 L70 120 M110 15 L110 120 L160 120 M110 15 L160 15 M110 65 L150 65 M190 15 L190 120 L240 120',
+ out:'HEL_', statusColor: part, status:'ถอดได้บางส่วน', why:'ระยะไกล ภาพเล็ก บางตัวอักษรยังทายไม่ได้',
+ acc:'77.6%', accNote:'ความแม่นยำกับตัวพิมพ์ใหญ่ เมื่อถ่ายด้วยมือถือจากระยะราว 5 เมตร (HW-Spy)'},
+{id:'CAM 04', view:'กล้องหน้าห้อง', place:'ห้องเรียน', doing:'จดรหัส Wi-Fi แบบสุ่ม', tf:'translate(380,10) scale(-1,1)',
+ trace:'M20 15 L80 120 M80 15 L20 120 M110 15 L170 15 L130 120 M200 60 C 200 10, 260 10, 260 60 C 260 110, 200 110, 200 60',
+ out:'?7??', statusColor: fail, status:'ถอดไม่ได้', why:'ข้อความแบบสุ่มไม่มีคำให้เดา งาน Off the Record ไม่พบกรณีที่ถอดข้อความสุ่มได้เลย',
+ acc:'0', accNote:'จำนวนข้อความแบบสุ่มที่ถอดได้สำเร็จ ในคลิปทดสอบสาธารณะ 78 ชิ้น (Off the Record)'},
+{id:'CAM 05', view:'กล้องล็อบบี้', place:'สำนักงาน', doing:'เซ็นชื่อแบบตัวเขียนต่อเนื่อง', tf:'translate(20,0) scale(0.95)',
+ trace:'M20 100 C 40 10, 70 10, 70 100 C 80 60, 110 50, 120 100 C 140 40, 170 40, 175 100 C 190 60, 230 60, 250 100 C 260 80, 270 80, 280 100',
+ out:'Ar~~', statusColor: part, status:'ถอดได้บางส่วน', why:'ลายมือตัวเขียนต่อเนื่องแยกตัวอักษรได้ยาก ความแม่นยำลดลงชัดเจน',
+ acc:'66.7%', accNote:'ความแม่นยำระดับตัวอักษรของลายมือแบบเขียนต่อเนื่อง โดยไม่เคยเห็นลายมือคนนั้นมาก่อน (HW-Spy)'},
+{id:'CAM 06', view:'คลิปที่โพสต์ไว้', place:'คลิปบนโซเชียลมีเดีย', doing:'เขียนการ์ดอวยพร', tf:'translate(0,0)',
+ trace:'M20 15 L20 120 M20 65 L70 65 M70 15 L70 120 M100 120 L130 15 L160 120 M112 80 L148 80 M190 120 L190 15 C 240 15, 240 65, 190 65',
+ out:'HAPPY NEW YEAR', statusColor: ok, status:'ถอดได้ครบ', why:'วลีสั้นที่คนใช้บ่อย คล้ายกรณีที่สำเร็จในคลิปไวรัล',
+ acc:'69%', accNote:'ของคลิปไวรัลที่ทดลองเพียงรอบเดียว และเมื่อมีคนลองซ้ำ 6 กรณี ผลตรงกันเพียง 1 กรณี (Off the Record)'},
+{id:'CAM 07', view:'กล้องเพดาน มุมสูง', place:'เคาน์เตอร์ร้านค้า', doing:'เขียนยอดเงินลงใบเสร็จ', tf:'',
+ trace:'M30 30 L50 15 L50 120 M90 40 C 90 10, 150 10, 150 40 C 150 70, 90 90, 90 120 L155 120 M240 15 L190 15 L185 60 C 230 50, 250 80, 240 105 C 230 125, 195 125, 185 110',
+ out:'125', statusColor: ok, status:'ถอดได้ครบ', why:'ตัวเลขมีรูปแบบจำกัด เป็นกลุ่มที่ระบบทำได้แม่นที่สุด',
+ acc:'87.4%', accNote:'ความแม่นยำกับตัวเลข โดยไม่เคยเห็นลายมือคนนั้นมาก่อน (HW-Spy)'},
+{id:'CAM 08', view:'กล้องด้านหลังเฉียง', place:'ห้องสมุด', doing:'จดโน้ตลงสมุด', tf:'',
+ trace:'M70 50 C 50 35, 20 45, 35 70 C 50 90, 75 95, 60 115 C 45 130, 15 120, 20 105 M100 85 L160 85 C 160 55, 105 55, 105 90 C 105 125, 150 125, 162 110 M190 85 L250 85 C 250 55, 195 55, 195 90 C 195 125, 240 125, 252 110',
+ out:'see_', statusColor: part, status:'ถอดได้บางส่วน', why:'ตัวพิมพ์เล็กมีขนาดเล็กและหลายตัวคล้ายกัน ระบบจึงสับสนได้ง่ายกว่าตัวพิมพ์ใหญ่',
+ acc:'73.3%', accNote:'ความแม่นยำกับตัวพิมพ์เล็ก โดยไม่เคยเห็นลายมือคนนั้นมาก่อน (HW-Spy)'},
+{id:'CAM 09', view:'กล้องเพดานในห้องตรวจ', place:'โรงพยาบาล', doing:'เขียนใบสั่งยาแบบตัวเขียนต่อเนื่อง', tf:'',
+ trace:'M20 110 C 35 20, 60 20, 65 110 C 75 70, 100 60, 105 110 C 115 70, 140 60, 145 110 C 160 50, 190 50, 195 110 C 210 80, 240 80, 250 110 C 260 90, 275 90, 285 110',
+ out:'Am~~', statusColor: part, status:'ถอดได้บางส่วน', why:'ลายมือที่เขียนต่อเนื่องแยกตัวอักษรได้ยาก ความแม่นยำลดลงชัดเจน',
+ acc:'66.7%', accNote:'ความแม่นยำระดับตัวอักษรของลายมือแบบเขียนต่อเนื่อง โดยไม่เคยเห็นลายมือคนนั้นมาก่อน (HW-Spy)'}
+];
+const bw = ['v/cam01.mp4','v/cam02.mp4','v/cam03.mp4','v/cam04.mp4','v/cam05.mp4','v/cam06.mp4','v/cam07.mp4','v/cam08.mp4','v/cam09.mp4'];
+const sonar = ['/_blob/d85699e7cbf65eb10f4fb3afd401ab13','/_blob/3274d270967fcb9b1408e6f3829e52d9','/_blob/441f158d46447d867335fb3dda6af1d4','/_blob/ea2c8d01beb38be9bd790c0ec088d055','/_blob/58a98c2e3eae007535d91011dfcb81a1','/_blob/40a0c2cf62ed896f7ba8cd03f8bf451b'];
+const dev = ['เว็บแคม','CCTV','มือถือ','CCTV','CCTV','มือถือ','CCTV','CCTV','CCTV'];
+const order = [0,6,5,1,7,2, 8,3,4,6,0,1, 2,7,5,8,3,4, 6,1,8,0,7,5, 3,2,4,8,6,7];
+const pos = ['50% 50%','20% 30%','80% 40%','40% 70%','60% 20%','30% 60%'];
+const tiles = order.map((c, i) => ({
+ src: bw[c] + '#t=' + ((i * 0.37) % 3.5).toFixed(2),
+ pos: pos[i % 6],
+ tf: (i % 4 === 1 ? 'scale(1.35)' : i % 4 === 3 ? 'scale(1.15) scaleX(-1)' : 'none'),
+ label: dev[c] + ' ' + String(1000 + ((i * 7919) % 9000)).slice(0, 4),
+ stamp: '25-12-2026 13:' + String(10 + (i * 13) % 50) + ':' + String(10 + (i * 29) % 50),
+ aria: 'จอ ' + (i + 1) + ' ' + dev[c],
+ open: () => this.setState({ view: 'proc', pick: c })
+}));
+let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+const p = this.state.pick;
+return {
+ showWall: this.state.view === 'wall',
+ showProc: this.state.view === 'proc',
+ tiles,
+ sel: { ...list[p], src: bw[p] },
+ auto: !reduce,
+ back: () => this.setState({ view: 'wall' })
+};
+}
+}
+
+(function(){
+function ev(e,s){try{return Function('s','with(s){return ('+e+')}')(s);}catch(err){return undefined;}}
+function ip(str,s){var m=str.match(/^\{\{([^}]+)\}\}$/);if(m)return ev(m[1],s);return str.replace(/\{\{([^}]+)\}\}/g,function(_,e){var v=ev(e,s);return v==null?'':v;});}
+var BOOL={autoplay:1,muted:1,loop:1,playsinline:1};
+function build(n,s,out){
+ if(n.nodeType===3){out.appendChild(document.createTextNode(ip(n.nodeValue,s)));return;}
+ if(n.nodeType!==1)return;
+ var tag=n.localName;
+ if(tag==='sc-for'){var list=ip(n.getAttribute('list'),s)||[],as=n.getAttribute('as');list.forEach(function(it){var c=Object.create(s);c[as]=it;n.childNodes.forEach(function(k){build(k,c,out);});});return;}
+ if(tag==='sc-if'){if(ip(n.getAttribute('value'),s))n.childNodes.forEach(function(k){build(k,s,out);});return;}
+ var el=n.namespaceURI&&n.namespaceURI!=='http://www.w3.org/1999/xhtml'?document.createElementNS(n.namespaceURI,n.localName):document.createElement(n.localName);
+ for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i],nm=a.name;if(nm.indexOf('hint-')===0)continue;var v=ip(a.value,s);
+  if(nm.indexOf('on')===0&&typeof v==='function'){el.addEventListener(nm.slice(2),v);continue;}
+  if(BOOL[nm]){if(v===true||v==='true'){el.setAttribute(nm,'');if(nm==='muted')el.muted=true;}continue;}
+  if(v===false||v==null)continue;el.setAttribute(nm,v===true?'':v);}
+ n.childNodes.forEach(function(k){build(k,s,el);});out.appendChild(el);}
+var tpl=document.getElementById('tpl'),root=document.getElementById('root'),C=new Component({});
+window.__dcRender=function(){var keep={};root.querySelectorAll('[id]').forEach(function(e){if(e.scrollTop)keep[e.id]=e.scrollTop;});
+ var frag=document.createDocumentFragment(),vals=C.renderVals();tpl.content.childNodes.forEach(function(k){build(k,vals,frag);});
+ root.replaceChildren(frag);for(var id in keep){var e=document.getElementById(id);if(e)e.scrollTop=keep[id];}};
+window.__dcRender();if(C.componentDidMount)C.componentDidMount();
+})();
+
+</script>
+</body>
+</html>
