@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#05060a;color:#efe9dc}
-body{height:1000vh;font-family:'Cormorant Garamond','Noto Serif Thai',serif}
+body{height:700vh;font-family:'Cormorant Garamond','Noto Serif Thai',serif}
 canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .ov{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9vh !important;box-sizing:border-box;text-align:center;padding:0 8vw;opacity:0;transition:none}
 .ov .k{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.32em;color:#ff6b55;margin:0 0 18px}
@@ -77,7 +77,7 @@ const hemi=new THREE.HemisphereLight(0xeaf7ec,0x8e9a90,1.4);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0x8fa6ff,0.6); moon.position.set(-30,50,30); scene.add(moon);
 
 // ---------- station (clean white tiles, Mobil Ave style)
-const SW_=9, SH_=5.2, SL=60, S0=10; // width, height, length, start z
+const SW_=9, SH_=5.2, SL=34, S0=10; // width, height, length, start z
 const tileW=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#c4d2c6';g.fillRect(0,0,w,h);const s=64;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=rnd()*10;g.fillStyle=`rgb(${226+v|0},${236+v|0},${226+v|0})`;g.fillRect(c*s+1.5,r*s+1.5,s-3,s-3);}});
 tileW.wrapS=tileW.wrapT=THREE.RepeatWrapping;
 function tileMat(rx,ry){const t=tileW.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshStandardMaterial({map:t,roughness:.22,metalness:.05,color:0xffffff});}
@@ -86,10 +86,10 @@ const wl=new THREE.Mesh(new THREE.PlaneGeometry(SL,SH_),tileMat(SL/2,SH_/1));wl.
 const wr=wl.clone();wr.rotation.y=-Math.PI/2;wr.position.x=SW_/2;scene.add(wr);
 // station name painted on the wall, letter-spaced
 const nameT=canvasTex(2048,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#1b201d';g.font='500 150px "IBM Plex Mono",monospace';g.textAlign='center';g.textBaseline='middle';const s=HUD.building.split('').join(' ');g.fillText(s,w/2,h/2);});
-for(const z of [S0-8,S0-30,S0-52]){for(const s of [-1,1]){const n=new THREE.Mesh(new THREE.PlaneGeometry(6,.75),new THREE.MeshBasicMaterial({map:nameT,transparent:true,color:0xffffff}));n.rotation.y=-s*Math.PI/2;n.position.set(s*(SW_/2-.02),2.9,z);scene.add(n);}}
+for(const z of [S0-6,S0-22]){for(const s of [-1,1]){const n=new THREE.Mesh(new THREE.PlaneGeometry(6,.75),new THREE.MeshBasicMaterial({map:nameT,transparent:true,color:0xffffff}));n.rotation.y=-s*Math.PI/2;n.position.set(s*(SW_/2-.02),2.9,z);scene.add(n);}}
 // long white benches along walls
 const benchM=new THREE.MeshStandardMaterial({color:0xeef3ee,roughness:.35});
-for(const z of [S0-12,S0-34]){for(const s of [-1,1]){const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.07,6),benchM);seat.position.set(s*(SW_/2-.45),.48,z);scene.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,6),benchM);back.position.set(s*(SW_/2-.12),.8,z);scene.add(back);for(const dz of [-2.6,2.6]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.05,.48,.05),new THREE.MeshStandardMaterial({color:0x9aa39b,metalness:.8,roughness:.3}));leg.position.set(s*(SW_/2-.45),.24,z+dz);scene.add(leg);}}}
+for(const z of [S0-11,S0-25]){for(const s of [-1,1]){const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.07,6),benchM);seat.position.set(s*(SW_/2-.45),.48,z);scene.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,6),benchM);back.position.set(s*(SW_/2-.12),.8,z);scene.add(back);for(const dz of [-2.6,2.6]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.05,.48,.05),new THREE.MeshStandardMaterial({color:0x9aa39b,metalness:.8,roughness:.3}));leg.position.set(s*(SW_/2-.45),.24,z+dz);scene.add(leg);}}}
 // floor
 const floorT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#a9b5aa';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=196+rnd()*12|0;g.fillStyle=`rgb(${v},${v+6},${v})`;g.fillRect(c*64+2,r*64+2,60,60);}});
 floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping;floorT.repeat.set(SW_/2,SL/2);
@@ -97,7 +97,7 @@ const fl=new THREE.Mesh(new THREE.PlaneGeometry(SW_,SL),new THREE.MeshStandardMa
 // ceiling
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(SW_,SL),new THREE.MeshStandardMaterial({color:0xdfe8df,roughness:.7,emissive:0xdce8dd,emissiveIntensity:.55}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,SH_,S0-SL/2);scene.add(ceil);
 for(const x of [-2.2,2.2]){const st=new THREE.Mesh(new THREE.PlaneGeometry(.22,SL-2),new THREE.MeshBasicMaterial({color:0xf4fbff}));st.rotation.x=Math.PI/2;st.position.set(x,SH_-.01,S0-SL/2);scene.add(st);}
-for(let i=0;i<7;i++){const L=new THREE.PointLight(0xe6fff0,16,16,1.3);L.position.set(0,SH_-.4,S0-4-i*8.5);scene.add(L);}
+for(let i=0;i<4;i++){const L=new THREE.PointLight(0xe6fff0,16,16,1.3);L.position.set(0,SH_-.4,S0-4-i*8.5);scene.add(L);}
 // station clock + far wall with doorway
 const D0=S0-SL;
 const endWall=[[-3.9,SH_/2,4.2,SH_],[3.9,SH_/2,4.2,SH_],[0,SH_-.95,3.6,1.9]];
@@ -163,13 +163,13 @@ const standMat=new THREE.MeshBasicMaterial({map:standTex,transparent:true,alphaT
 const stand=new THREE.Mesh(new THREE.PlaneGeometry(manH*1.02*233/610,manH*1.02),standMat);stand.renderOrder=2;stand.visible=false;scene.add(stand);
 const STOPZ=wallZ+R-7.5,LEAD=4.0;let walked=0,lastMZ=null;const manDay=new THREE.Color(0xffffff),manNight=new THREE.Color(0x707a96);let kDark=0;
 // ---------- camera path
-const P=[[0,1.65,S0+1],[0,1.65,S0-12],[0,1.65,S0-26],[0,1.65,S0-40],[0,1.7,D1+4],[0,1.75,D1-1.5],[0,1.95,D1-6],[0,1.9,wallZ+R-.5]].map(a=>new THREE.Vector3(...a));
-const T=[[0,1.9,S0-20],[0,1.8,S0-30],[0,1.8,S0-45],[0,2.2,D1],[0,2.4,D1-6],[0,2.5,wallZ],[0,2.8,wallZ],[0,2.9,wallZ]].map(a=>new THREE.Vector3(...a));
+const P=[[0,1.65,S0+1],[0,1.65,S0-8],[0,1.65,S0-16],[0,1.65,S0-24],[0,1.7,D1+4],[0,1.75,D1-1.5],[0,1.95,D1-6],[0,1.9,wallZ+R-.5]].map(a=>new THREE.Vector3(...a));
+const T=[[0,1.9,S0-16],[0,1.8,S0-24],[0,1.8,S0-32],[0,2.2,D1],[0,2.4,D1-6],[0,2.5,wallZ],[0,2.8,wallZ],[0,2.9,wallZ]].map(a=>new THREE.Vector3(...a));
 const pc=new THREE.CatmullRomCurve3(P,false,'centripetal'),tc=new THREE.CatmullRomCurve3(T,false,'centripetal');
-let target=0,cur=0;
+let jumping=false;let target=0,cur=0;const MAXV=2.0;const PLEN=pc.getLength();
 function readScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;}
 addEventListener('scroll',readScroll,{passive:true});
-function jumpHall(){if(location.hash==='#hall'){history.scrollRestoration='manual';const go=()=>{scrollTo(0,document.documentElement.scrollHeight);readScroll();cur=target;};go();requestAnimationFrame(go);setTimeout(go,120);}}
+function jumpHall(){if(location.hash==='#hall'){history.scrollRestoration='manual';const go=()=>{scrollTo(0,document.documentElement.scrollHeight);readScroll();cur=target;jumping=true;setTimeout(()=>{jumping=false;},400);};go();requestAnimationFrame(go);setTimeout(go,120);}}
 jumpHall();addEventListener('hashchange',jumpHall);readScroll();
 const swEl=document.querySelector('.sw');const swBase=swEl.getAttribute('href');
 function onResize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
@@ -183,7 +183,7 @@ const ss=x=>x*x*(3-2*x);
 const clock=new THREE.Clock();
 function tick(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- cur+=(target-cur)*(reduce?1:1-Math.pow(.0015,dt));
+ {let d=(target-cur)*(reduce?1:1-Math.pow(.004,dt));const lim=MAXV*dt/PLEN;if(!jumping)d=Math.max(-lim,Math.min(lim,d));cur+=d;}
  const u=clamp(cur);
  camera.position.copy(pc.getPointAt(u));
  const look=tc.getPointAt(u);
@@ -209,7 +209,7 @@ function tick(){
  {const dark=camera.position.z<D1+1;const r=document.documentElement.style;r.setProperty('--fg',dark?'#efe9dc':'#141a16');r.setProperty('--fg2',dark?'#ddd5c6':'#2f3a33');r.setProperty('--sh',dark?'0 2px 30px rgba(0,0,0,.7)':'none');document.querySelector('.hud').style.color=dark?'#cfc8ba':'#2f3a33';hint.style.color=dark?'#cfc8ba':'#2f3a33';}
  swEl.setAttribute('href',swBase+(u>.85?'#hall':''));
  bar.style.width=(u*100).toFixed(2)+'%';hint.style.opacity=(1-clamp(u/.04)).toFixed(2);
- const zone=camera.position.z>S0-20?0:(camera.position.z>D1?1:2);camEl.textContent='CAM 0'+zone+' · '+HUD.zones[zone];
+ const zone=camera.position.z>S0-14?0:(camera.position.z>D1?1:2);camEl.textContent='CAM 0'+zone+' · '+HUD.zones[zone];
  const s=Math.floor(u*600);tcEl.textContent='00:'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
  renderer.render(scene,camera);requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
