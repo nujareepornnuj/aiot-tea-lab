@@ -49,15 +49,18 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 </head>
 <body>
+<canvas id="vid" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;display:block"></canvas>
 <canvas id="c" aria-hidden="true"></canvas>
+<div id="w2d" aria-hidden="true" style="position:fixed;left:50%;bottom:3vh;height:50vh;aspect-ratio:273/592;transform-origin:50% 100%;background-repeat:no-repeat;background-size:400% 400%;pointer-events:none;filter:drop-shadow(0 18px 10px rgba(0,0,0,.25))"></div>
+<div id="flash" aria-hidden="true" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none"></div>
 <div class="wipe" id="wipe"></div>
 <div class="hud" aria-hidden="true"><i></i><span id="cam">CAM 00 · PLATFORM</span><span id="tc">00:00:00</span></div>
 <a class="sw" href="../"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a>
 <section class="ov " data-a="0.0" data-b="0.07"><p class="k">AIOT · TEA TIME · DEC 2026</p><h1>Today I am not here<br>as a student.</h1></section>
-<section class="ov " data-a="0.11" data-b="0.19"><h1>I am here as<br><em>a scammer.</em></h1></section>
-<section class="ov " data-a="0.24" data-b="0.31"><h2>Every place has cameras.<br>Every camera has a watcher.</h2></section>
-<section class="ov " data-a="0.4" data-b="0.5"><p class="k">MY PLAN</p><h2>Read what you write<br>without seeing the paper.</h2><p>Using only the cameras around you and AI that anyone can use.</p></section>
-<section class="ov " data-a="0.56" data-b="0.66"><p class="k">THREE QUESTIONS TONIGHT</p><ol><li><b>01</b>Can AI really read handwriting from how a pen moves?</li><li><b>02</b>How much can we trust the viral clips on social media?</li><li><b>03</b>If anyone can do it, how do we protect ourselves?</li></ol></section>
+<section class="ov " data-a="0.1" data-b="0.17"><h1>I am here as<br><em>a scammer.</em></h1></section>
+<section class="ov " data-a="0.21" data-b="0.28"><h2>Every place has cameras.<br>Every camera has a watcher.</h2></section>
+<section class="ov " data-a="0.33" data-b="0.41"><p class="k">MY PLAN</p><h2>Read what you write<br>without seeing the paper.</h2><p>Using only the cameras around you and AI that anyone can use.</p></section>
+<section class="ov " data-a="0.45" data-b="0.53"><p class="k">THREE QUESTIONS TONIGHT</p><ol><li><b>01</b>Can AI really read handwriting from how a pen moves?</li><li><b>02</b>How much can we trust the viral clips on social media?</li><li><b>03</b>If anyone can do it, how do we protect ourselves?</li></ol></section>
 <section class="ov " data-a="0.88" data-b="1.03"><p class="k">CONTROL ROOM · 30 CAMERAS ACROSS THE CITY</p><h1>Every camera<br>is my eye.</h1><div class="rooms"><a data-room="1" href="wall.html"><b>01</b><span>Monitor wall</span><i>demo · 30 cameras</i></a><a data-room="2" href="hwspy.html"><b>02</b><span>Evidence A</span><i>HW-Spy</i></a><a data-room="3" href="offrecord.html"><b>03</b><span>Evidence B</span><i>Off the Record</i></a><a data-room="4" href="summary.html"><b>04</b><span>Wrap-up</span><i>answers · defence</i></a></div><p class="rnote">Start at room 01, then press “Next room” in each room · visited rooms get a ✓ · <button type="button" class="reset">clear ✓</button></p></section>
 
 <div class="hint" id="hint">SCROLL TO WALK IN<span></span></div>
@@ -177,7 +180,17 @@ const STOPZ=wallZ+R-7.5,LEAD=4.0;let walked=0,lastMZ=null;const manDay=new THREE
 const P=[[0,1.65,S0+1],[0,1.65,S0-8],[0,1.65,S0-16],[0,1.65,S0-24],[0,1.7,D1+4],[0,1.75,D1-1.5],[0,1.95,D1-6],[0,1.9,wallZ+R-.5]].map(a=>new THREE.Vector3(...a));
 const T=[[0,1.9,S0-16],[0,1.8,S0-24],[0,1.8,S0-32],[0,2.2,D1],[0,2.4,D1-6],[0,2.5,wallZ],[0,2.8,wallZ],[0,2.9,wallZ]].map(a=>new THREE.Vector3(...a));
 const pc=new THREE.CatmullRomCurve3(P,false,'centripetal'),tc=new THREE.CatmullRomCurve3(T,false,'centripetal');
-let jumping=false;let target=0,cur=0;const MAXV=4.0;const PLEN=pc.getLength();
+let jumping=false;let target=0,cur=0;
+const U1=0.6;
+const hp=new THREE.CatmullRomCurve3([[0,1.8,D1+.6],[0,1.85,D1-3],[0,1.95,D1-7],[0,1.9,wallZ+R-.5]].map(a=>new THREE.Vector3(...a)),false,'centripetal');
+const ht=new THREE.CatmullRomCurve3([[0,2.2,D1-8],[0,2.5,wallZ],[0,2.8,wallZ],[0,2.9,wallZ]].map(a=>new THREE.Vector3(...a)),false,'centripetal');
+const NF=160,frames=[];for(let i=0;i<NF;i++){const im=new Image();im.decoding='async';im.src=LIB+'sub/f'+String(i+1).padStart(3,'0')+'.jpg';frames.push(im);}
+const vc=document.getElementById('vid'),vx=vc.getContext('2d');let lastF=-1;
+function sizeV(){vc.width=Math.round(innerWidth*Math.min(devicePixelRatio,1.5));vc.height=Math.round(innerHeight*Math.min(devicePixelRatio,1.5));lastF=-1;}
+sizeV();addEventListener('resize',sizeV);
+function drawF(i){let k=i;while(k>0&&!(frames[k].complete&&frames[k].naturalWidth))k--;const im=frames[k];if(!(im.complete&&im.naturalWidth))return;if(k===lastF)return;lastF=k;
+ const cw=vc.width,ch=vc.height,s=Math.max(cw/im.naturalWidth,ch/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;vx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);}
+const w2d=document.getElementById('w2d'),flash=document.getElementById('flash');w2d.style.backgroundImage='url('+LIB+'walker.webp)';
 function readScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;}
 addEventListener('scroll',readScroll,{passive:true});
 function jumpHall(){if(location.hash==='#hall'){history.scrollRestoration='manual';const go=()=>{scrollTo(0,document.documentElement.scrollHeight);readScroll();cur=target;jumping=true;setTimeout(()=>{jumping=false;},400);};go();requestAnimationFrame(go);setTimeout(go,120);}}
@@ -200,35 +213,40 @@ const ss=x=>x*x*(3-2*x);
 const clock=new THREE.Clock();
 function tick(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- {let d=(target-cur)*(reduce?1:1-Math.pow(.0004,dt));const lim=MAXV*dt/PLEN;if(!jumping)d=Math.max(-lim,Math.min(lim,d));cur+=d;}
+ {const d=(target-cur)*(reduce?1:1-Math.pow(.0004,dt));cur+=d;}
  const u=clamp(cur);
- camera.position.copy(pc.getPointAt(u));
- const look=tc.getPointAt(u);
- if(!reduce){camera.position.y+=Math.sin(u*120)*.025*(u>.3&&u<.8?1:0);}
- camera.lookAt(look);
+ const inVid=u<U1;
+ canvas.style.visibility=inVid?'hidden':'visible';vc.style.visibility=inVid?'visible':'hidden';
+ if(inVid){const p=u/U1;drawF(Math.min(NF-1,Math.round(p*(NF-1))));
+  const wf=Math.floor(p*16*9)%16;w2d.style.backgroundPosition=((wf%4)*100/3)+'% '+(Math.floor(wf/4)*100/3)+'%';
+  const q=ss(clamp((p-.70)/.23));const sc=1-.58*q;const bottom=3+30*q;const op=1-clamp((p-.88)/.08);
+  w2d.style.transform=`translateX(-50%) scale(${sc.toFixed(3)})`;w2d.style.bottom=bottom.toFixed(2)+'vh';w2d.style.opacity=op.toFixed(3);w2d.style.visibility='visible';
+  flash.style.opacity='0';
+ } else { w2d.style.visibility='hidden';const s2=(u-U1)/(1-U1);flash.style.opacity=(1-clamp(s2/.1)).toFixed(3);
+  camera.position.copy(hp.getPointAt(s2));camera.lookAt(ht.getPointAt(s2)); }
  // doors
-  {const k=ss(clamp(((D1+2)-camera.position.z)/6));kDark=k;scene.fog.color.copy(fogA).lerp(fogB,k);scene.background.copy(scene.fog.color);scene.fog.density=.02-.012*k;hemi.intensity=1.4*(1-k)+.25*k;}
+  {const k=inVid?0:1;kDark=k;scene.fog.color.copy(fogA).lerp(fogB,k);scene.background.copy(scene.fog.color);scene.fog.density=.02-.012*k;hemi.intensity=1.4*(1-k)+.25*k;}
  const mz=Math.max(camera.position.z-LEAD,STOPZ);
  man.position.set(0,manH/2,mz);shadow.position.set(0,.016,mz);man.lookAt(camera.position.x,manH/2,camera.position.z);
  if(lastMZ!==null)walked+=Math.abs(mz-lastMZ);lastMZ=mz;
- const moving=mz>STOPZ+.03;man.visible=moving;stand.visible=!moving;
+ const moving=mz>STOPZ+.03;man.visible=moving&&!inVid;stand.visible=!moving&&!inVid;shadow.visible=!inVid;
  stand.position.set(0,manH*1.02/2,mz);stand.lookAt(camera.position.x,manH/2,camera.position.z);
  const fr=moving?Math.floor(walked/.11)%16:0;sheetTex.offset.set((fr%4)*.25,.75-Math.floor(fr/4)*.25);
  const sf=Math.floor(t*5)%15;standTex.offset.set((sf%4)*.25,.75-Math.floor(sf/4)*.25);standMat.color.copy(manDay).lerp(manNight,kDark);
  manMat.color.copy(manDay).lerp(manNight,kDark);shadow.material.opacity=.28*(1-kDark)+.4*kDark;
- const op2=ss(clamp(((D1+3)-mz)/3));cdL.position.x=-.9-op2*1.8;cdR.position.x=.9+op2*1.8;doorGlow.intensity=op2*25;
+ const op2=1;cdL.position.x=-.9-op2*1.8;cdR.position.x=.9+op2*1.8;doorGlow.intensity=op2*25;
  // exterior cctv sweep
  camArm.rotation.y=-.6+Math.sin(t*.4)*.5; led.visible=Math.floor(t*1.6)%2===0;
  // overlays
  for(const o of ovs){let v=0;const w=.03;if(u>o.a-w&&u<o.b+w){v=Math.min(clamp((u-(o.a-w))/w),clamp(((o.b+w)-u)/w));}o.el.style.opacity=v.toFixed(3);o.el.style.transform=`translateY(${(1-v)*14}px)`;o.el.style.visibility=v>0?'visible':'hidden';}
  // wipe through doors
- const wv=Math.max(0,1-Math.abs(camera.position.z-(D1+.2))/1.4)*.6;wipe.style.opacity=wv.toFixed(3);
- {const dark=camera.position.z<D1+1;const r=document.documentElement.style;r.setProperty('--fg',dark?'#efe9dc':'#141a16');r.setProperty('--fg2',dark?'#ddd5c6':'#2f3a33');r.setProperty('--sh',dark?'0 2px 30px rgba(0,0,0,.7)':'none');document.querySelector('.hud').style.color=dark?'#cfc8ba':'#2f3a33';hint.style.color=dark?'#cfc8ba':'#2f3a33';}
+ wipe.style.opacity='0';
+ {const dark=!inVid;const r=document.documentElement.style;r.setProperty('--fg',dark?'#efe9dc':'#141a16');r.setProperty('--fg2',dark?'#ddd5c6':'#2f3a33');r.setProperty('--sh',dark?'0 2px 30px rgba(0,0,0,.7)':'none');document.querySelector('.hud').style.color=dark?'#cfc8ba':'#2f3a33';hint.style.color=dark?'#cfc8ba':'#2f3a33';}
  swEl.setAttribute('href',swBase+(u>.85?'#hall':''));
  bar.style.width=(u*100).toFixed(2)+'%';hint.style.opacity=(1-clamp(u/.04)).toFixed(2);
- const zone=camera.position.z>S0-14?0:(camera.position.z>D1?1:2);camEl.textContent='CAM 0'+zone+' · '+HUD.zones[zone];
+ const zone=inVid?(u/U1<.7?0:1):2;camEl.textContent='CAM 0'+zone+' · '+HUD.zones[zone];
  const s=Math.floor(u*600);tcEl.textContent='00:'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- renderer.render(scene,camera);requestAnimationFrame(tick);}
+ if(!inVid)renderer.render(scene,camera);requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
 </script>
 </body>
