@@ -25,28 +25,29 @@ body{margin:0;background:#060504}
 .clip{border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:#111;padding:2px 5px;box-sizing:border-box;overflow:hidden;white-space:nowrap}
 .secbtn{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:30px;margin:0 0 3px;padding:7px 8px;border:1px solid #2a2b2f;border-radius:3px;background:#202125;color:#cfd2d6;font-family:'IBM Plex Mono',monospace;font-size:11px;transition:background .3s}
 .secbtn.on{background:#d42d1c;border-color:#d42d1c;color:#fff}
-.scr{position:relative;width:60%;flex:none;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;background:#efe6d2;scrollbar-width:thin;scrollbar-color:#d42d1c transparent}
+.scr{position:relative;width:68%;flex:none;overflow:hidden;background:#efe6d2}
 .flat .scr{width:60%}
-.sec{position:relative;padding:60px 60px 70px;box-sizing:border-box;overflow:hidden;isolation:isolate}
+.sec{position:relative;height:100%;padding:34px 44px 30px;box-sizing:border-box;overflow:hidden;isolation:isolate}
+.fit{transform-origin:0 0}
 .R{background:#d42d1c;color:#fff}.C{background:#efe6d2;color:#1d1a16}.D{background:#231c16;color:#f3ead6}
 .k{margin:0;font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.14em}
 .R .k{color:#ffd9cf}.C .k{color:#d42d1c}.D .k{color:#ff6b55}
-.h{margin:10px 0 0;font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(54px,4.4vw,92px);line-height:1.04;letter-spacing:-.01em}
+.h{margin:6px 0 0;font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(46px,3.6vw,76px);line-height:1.04;letter-spacing:-.01em}
 .h .a{color:#d42d1c}.R .h .a{color:#141414}.D .h .a{color:#ff4a33}
-.lead{margin:12px 0 0;font-family:'Kanit',sans-serif;font-weight:300;font-size:28px;line-height:1.3}
-.p{margin:12px 0 0;font-size:18px;line-height:1.65}
+.lead{margin:8px 0 0;font-family:'Kanit',sans-serif;font-weight:300;font-size:24px;line-height:1.3}
+.p{margin:8px 0 0;font-size:16.5px;line-height:1.6}
 .R .p{color:#ffeae4}.C .p{color:#3d372f}.D .p{color:#d9cfbb}
 .lbl{margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.1em}
 .R .lbl{color:#ffd9cf}.C .lbl{color:#d42d1c}.D .lbl{color:#ff6b55}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px;margin-top:28px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px;margin-top:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin-top:18px}
 .blk{border-top:3px solid currentColor;padding-top:10px}
 .R .blk{border-color:rgba(255,255,255,.6)}.D .blk{border-color:rgba(243,234,214,.35)}.C .blk{border-color:#141414}
-.blk h3{margin:0;font-family:'Kanit',sans-serif;font-weight:600;font-size:24px;line-height:1.25}
-.blk p,.blk li{font-size:16.5px;line-height:1.6;margin:6px 0 0}
+.blk h3{margin:0;font-family:'Kanit',sans-serif;font-weight:600;font-size:21px;line-height:1.25}
+.blk p,.blk li{font-size:15.5px;line-height:1.55;margin:5px 0 0}
 .R .blk p,.R .blk li{color:#ffeae4}.C .blk p,.C .blk li{color:#3d372f}.D .blk p,.D .blk li{color:#d9cfbb}
 .blk ul,.blk ol{margin:4px 0 0;padding-left:20px}
-.num{font-family:'Kanit',sans-serif;font-weight:700;line-height:1;font-size:72px}
+.num{font-family:'Kanit',sans-serif;font-weight:700;line-height:1;font-size:60px}
 .C .num.a{color:#d42d1c}.D .num.a{color:#ff4a33}.R .num.a{color:#141414}
 table.t{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}
 table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.15)}
@@ -116,14 +117,14 @@ table.t td.n{font-family:'Kanit';font-weight:600;font-size:20px;white-space:nowr
 <div class="fog"></div>
 </div>
 <div class="scr" id="scr" tabindex="0" aria-label="ห้อง 2 / 4 · หลักฐาน A">
-<section id="sec0" class="sec C"><div class="circ" aria-hidden="true" style="right:-160px;top:-120px;width:420px;height:420px;background:#d42d1c"></div><p class="k">ห้อง 2 · หลักฐาน A</p><h2 class="h"><span class="w">HW-</span><span class="w a">Spy.</span></h2><p class="lead">ถอดลายมือจากการขยับของท้ายปากกา</p><p class="p">Long Huang และ Kang G. Shin, University of Michigan · ACM CCS 2025</p><p class="p"><b>Side channel</b> คือข้อมูลที่รั่วออกมาทางอ้อม ในที่นี้คือการขยับของปากกา ที่เปิดเผยสิ่งที่เขียนแม้กล้องไม่เห็นกระดาษ</p><div class="g3"><div class="blk"><h3>01 · เว็บแคมประชุม Zoom</h3><p>720p · 30 เฟรมต่อวินาที</p></div><div class="blk"><h3>02 · มือถือในที่สาธารณะ</h3><p>ห่างราว 5 เมตร</p></div><div class="blk"><h3>03 · กล้องวงจรปิดบนเพดาน</h3><p>สูงราว 3 เมตร เอียง 25–35 องศา</p></div></div><p class="lbl" style="margin-top:30px">5 ขั้นตอน · เห็นแค่ท้ายปากกา</p><div class="g2" style="margin-top:6px"><div class="blk"><h3>01 · หาปากกา</h3><p>Segment Anything Model แยกปากกาออกจากทุกเฟรม แล้วหาพิกัดท้ายปากกา</p></div><div class="blk"><h3>02 · แตะกระดาษ หรือลอย</h3><p>1D U-Net แยกเส้นที่เขียนจริงออกจากช่วงยกปากกา</p><svg viewBox="0 0 430 135" style="width:100%;margin-top:8px" aria-label="ภาพประกอบ เส้นทึบคือเขียน เส้นประคือยกปากกา"><path d="M20 15 L20 120 M20 65 L70 65 M70 15 L70 120 M100 15 L100 120 L150 120 M100 15 L150 15 M100 65 L140 65 M180 15 L180 120 L225 120 M255 15 L255 120 L300 120 M350 65 C350 10, 410 10, 410 65 C410 120, 350 120, 350 65" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 120 Q85 40 100 15 M140 65 Q160 30 180 15 M225 120 Q240 50 255 15 M300 120 Q325 60 350 65" fill="none" stroke="#d42d1c" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/></svg><p class="note">ภาพประกอบ</p></div><div class="blk"><h3>03 · ตัดเป็นตัวอักษร</h3><p>ดูจากจังหวะที่มือชะลอแล้วเร่งใหม่ (ความเร็วและความเร่ง)</p></div><div class="blk"><h3>04 · สร้างลายมือคืน</h3><p>Bidirectional LSTM แปลงท้ายปากกาเป็นลายมือที่ปลายปากกา</p></div><div class="blk"><h3>05 · ทายตัวอักษร</h3><p>Transformer ร่วมกับ CNN ทายว่าเป็นตัวอะไร</p></div><div class="blk"><h3>เล็กพอจะรันบนแล็ปท็อป</h3><p class="num a" style="margin:4px 0 0;font-size:54px">~170K</p><p>พารามิเตอร์ · ไฟล์ไม่ถึง 0.7 MB</p></div></div></section><section id="sec1" class="sec D"><p class="k">ห้อง 2 · ได้ผลแค่ไหน</p><h2 class="h"><span class="w">ราว</span><span class="w a">8 ใน 10 ตัว.</span></h2><p class="lead">แม้ไม่เคยเห็นลายมือของเหยื่อมาก่อน</p><p class="p">ทดสอบกับคน 20 คน เก็บข้อมูล 2 รอบห่างกัน 2–4 สัปดาห์ ตัวเลขด้านล่างเป็นกรณี “ไม่เคยเห็นลายมือ” ซึ่งตรงกับสถานการณ์จริงของคนร้าย</p><div class="g3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="blk"><p class="num a" style="margin:0;font-size:72px">87.4%</p><p>ตัวเลข</p></div><div class="blk"><p class="num" style="margin:0;font-size:72px">83.8%</p><p>สัญลักษณ์</p></div><div class="blk"><p class="num" style="margin:0;font-size:72px">79.5%</p><p>ตัวพิมพ์ใหญ่</p></div><div class="blk"><p class="num" style="margin:0;font-size:72px">73.3%</p><p>ตัวพิมพ์เล็ก</p></div></div><div class="g2"><div class="blk"><h3>ข้อความต่อเนื่อง (ระดับตัวอักษร)</h3><ul><li>เขียนแยกตัว 84.5%</li><li>เขียนติดกันแบบตัวเขียน 66.7% (ยากกว่า)</li></ul><p>เทียบงานก่อนหน้าที่ใช้กล้อง: 61.7% และทดสอบแค่ตัวเลข</p></div><div class="blk"><h3>สภาพไม่ดีก็ยังได้</h3><ul><li>ออนไลน์ 84.2% · กล้องวงจรปิด 79.3% · มือถือ 5 เมตร 77.6%</li><li>เห็นปากกาแค่ 10% ยังได้ 81.3%</li><li>เขียนเร็ว ความแม่นยำลดไม่เกิน 2.8%</li></ul></div></div></section><section id="sec2" class="sec C"><div class="circ" aria-hidden="true" style="right:-200px;top:40%;width:380px;height:380px;background:#d42d1c"></div><p class="k">ห้อง 2 · จุดอ่อนของแผน</p><h2 class="h"><span class="w">แผนนี้</span><span class="w a">มีรู.</span></h2><div class="g2"><div class="blk"><h3>ข้อจำกัดที่ผู้วิจัยยอมรับ</h3><ul><li>ถ้าสีปากกาใกล้ฉากหลัง ระบบอาจหาปากกาไม่เจอ</li><li>ทดสอบแค่มุมกล้องแนวนอน</li><li>การทดลองย่อยหลายชุดใช้คนแค่ 5 คน</li><li>ลายมือตัวเขียนต่อเนื่องได้แค่ราว 67–70%</li></ul></div><div class="blk"><h3>มองจากฝั่งคนร้าย</h3><p>วิธีนี้ต้องการภาพที่ดี ปากกาที่มองเห็นชัด และการเขียนแยกตัวอักษร ถ้าเหยื่อปิดเงื่อนไขเหล่านี้ได้ แผนก็ใช้ไม่ได้</p><p><b>ความเสี่ยงอนาคต:</b> กล้องวัดความลึกหรือ LiDAR อาจทำให้แม่นขึ้นอีก (ยังไม่ได้ทดสอบ)</p></div></div></section>
+<section id="sec0" class="sec C"><div class="fit"><div class="circ" aria-hidden="true" style="right:-160px;top:-120px;width:420px;height:420px;background:#d42d1c"></div><p class="k">ห้อง 2 · หลักฐาน A</p><h2 class="h"><span class="w">HW-</span><span class="w a">Spy.</span></h2><p class="lead">ถอดลายมือจากการขยับของท้ายปากกา</p><p class="p">Long Huang และ Kang G. Shin, University of Michigan · ACM CCS 2025</p><p class="p"><b>Side channel</b> คือข้อมูลที่รั่วออกมาทางอ้อม ในที่นี้คือการขยับของปากกา ที่เปิดเผยสิ่งที่เขียนแม้กล้องไม่เห็นกระดาษ</p><div class="g3"><div class="blk"><h3>01 · เว็บแคมประชุม Zoom</h3><p>720p · 30 เฟรมต่อวินาที</p></div><div class="blk"><h3>02 · มือถือในที่สาธารณะ</h3><p>ห่างราว 5 เมตร</p></div><div class="blk"><h3>03 · กล้องวงจรปิดบนเพดาน</h3><p>สูงราว 3 เมตร เอียง 25–35 องศา</p></div></div><p class="lbl" style="margin-top:30px">5 ขั้นตอน · เห็นแค่ท้ายปากกา</p><div class="g3" style="margin-top:6px"><div class="blk"><h3>01 · หาปากกา</h3><p>Segment Anything Model แยกปากกาออกจากทุกเฟรม แล้วหาพิกัดท้ายปากกา</p></div><div class="blk"><h3>02 · แตะกระดาษ หรือลอย</h3><p>1D U-Net แยกเส้นที่เขียนจริงออกจากช่วงยกปากกา</p><svg viewBox="0 0 430 135" style="width:100%;max-height:84px;margin-top:6px" aria-label="ภาพประกอบ เส้นทึบคือเขียน เส้นประคือยกปากกา"><path d="M20 15 L20 120 M20 65 L70 65 M70 15 L70 120 M100 15 L100 120 L150 120 M100 15 L150 15 M100 65 L140 65 M180 15 L180 120 L225 120 M255 15 L255 120 L300 120 M350 65 C350 10, 410 10, 410 65 C410 120, 350 120, 350 65" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 120 Q85 40 100 15 M140 65 Q160 30 180 15 M225 120 Q240 50 255 15 M300 120 Q325 60 350 65" fill="none" stroke="#d42d1c" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/></svg><p class="note">ภาพประกอบ</p></div><div class="blk"><h3>03 · ตัดเป็นตัวอักษร</h3><p>ดูจากจังหวะที่มือชะลอแล้วเร่งใหม่ (ความเร็วและความเร่ง)</p></div><div class="blk"><h3>04 · สร้างลายมือคืน</h3><p>Bidirectional LSTM แปลงท้ายปากกาเป็นลายมือที่ปลายปากกา</p></div><div class="blk"><h3>05 · ทายตัวอักษร</h3><p>Transformer ร่วมกับ CNN ทายว่าเป็นตัวอะไร</p></div><div class="blk"><h3>เล็กพอจะรันบนแล็ปท็อป</h3><p class="num a" style="margin:4px 0 0;font-size:54px">~170K</p><p>พารามิเตอร์ · ไฟล์ไม่ถึง 0.7 MB</p></div></div></div></section><section id="sec1" class="sec D"><div class="fit"><p class="k">ห้อง 2 · ได้ผลแค่ไหน</p><h2 class="h"><span class="w">ราว</span><span class="w a">8 ใน 10 ตัว.</span></h2><p class="lead">แม้ไม่เคยเห็นลายมือของเหยื่อมาก่อน</p><p class="p">ทดสอบกับคน 20 คน เก็บข้อมูล 2 รอบห่างกัน 2–4 สัปดาห์ ตัวเลขด้านล่างเป็นกรณี “ไม่เคยเห็นลายมือ” ซึ่งตรงกับสถานการณ์จริงของคนร้าย</p><div class="g3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="blk"><p class="num a" style="margin:0;font-size:clamp(30px,2.9vw,64px);white-space:nowrap">87.4%</p><p>ตัวเลข</p></div><div class="blk"><p class="num" style="margin:0;font-size:clamp(30px,2.9vw,64px);white-space:nowrap">83.8%</p><p>สัญลักษณ์</p></div><div class="blk"><p class="num" style="margin:0;font-size:clamp(30px,2.9vw,64px);white-space:nowrap">79.5%</p><p>ตัวพิมพ์ใหญ่</p></div><div class="blk"><p class="num" style="margin:0;font-size:clamp(30px,2.9vw,64px);white-space:nowrap">73.3%</p><p>ตัวพิมพ์เล็ก</p></div></div><div class="g2"><div class="blk"><h3>ข้อความต่อเนื่อง (ระดับตัวอักษร)</h3><ul><li>เขียนแยกตัว 84.5%</li><li>เขียนติดกันแบบตัวเขียน 66.7% (ยากกว่า)</li></ul><p>เทียบงานก่อนหน้าที่ใช้กล้อง: 61.7% และทดสอบแค่ตัวเลข</p></div><div class="blk"><h3>สภาพไม่ดีก็ยังได้</h3><ul><li>ออนไลน์ 84.2% · กล้องวงจรปิด 79.3% · มือถือ 5 เมตร 77.6%</li><li>เห็นปากกาแค่ 10% ยังได้ 81.3%</li><li>เขียนเร็ว ความแม่นยำลดไม่เกิน 2.8%</li></ul></div></div></div></section><section id="sec2" class="sec C"><div class="fit"><div class="circ" aria-hidden="true" style="right:-200px;top:40%;width:380px;height:380px;background:#d42d1c"></div><p class="k">ห้อง 2 · จุดอ่อนของแผน</p><h2 class="h"><span class="w">แผนนี้</span><span class="w a">มีรู.</span></h2><div class="g2"><div class="blk"><h3>ข้อจำกัดที่ผู้วิจัยยอมรับ</h3><ul><li>ถ้าสีปากกาใกล้ฉากหลัง ระบบอาจหาปากกาไม่เจอ</li><li>ทดสอบแค่มุมกล้องแนวนอน</li><li>การทดลองย่อยหลายชุดใช้คนแค่ 5 คน</li><li>ลายมือตัวเขียนต่อเนื่องได้แค่ราว 67–70%</li></ul></div><div class="blk"><h3>มองจากฝั่งคนร้าย</h3><p>วิธีนี้ต้องการภาพที่ดี ปากกาที่มองเห็นชัด และการเขียนแยกตัวอักษร ถ้าเหยื่อปิดเงื่อนไขเหล่านี้ได้ แผนก็ใช้ไม่ได้</p><p><b>ความเสี่ยงอนาคต:</b> กล้องวัดความลึกหรือ LiDAR อาจทำให้แม่นขึ้นอีก (ยังไม่ได้ทดสอบ)</p></div></div></div></section>
 </div>
 <div class="cur c1" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#f2b33d" stroke="#111"/></svg><b style="background:#f2b33d">SAM</b></div><div class="cur c2" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#4cc3e8" stroke="#111"/></svg><b style="background:#4cc3e8">Bi-LSTM</b></div><div class="cur c3" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L14 9 L8 10 L5 17 Z" fill="#8bd450" stroke="#111"/></svg><b style="background:#8bd450">CNN</b></div>
 </div>
 </div>
 <nav class="mono" style="position:absolute;left:24px;right:24px;bottom:14px;height:44px;display:flex;align-items:center;gap:8px;font-size:12px;color:#8b8f94;z-index:10">
 <a class="btn" href="wall.html">← ห้องก่อนหน้า</a><div style="display:flex;gap:8px;align-items:center"><a href="index.html#hall" style="min-height:40px;display:flex;align-items:center;padding:0 14px;background:#141414;border:1px solid #ff4a33;border-radius:20px;color:#fff;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none">⌂ กลับห้องควบคุม</a><a href="en/hwspy.html" style="min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:20px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#ff6b55">TH</span><span style="opacity:.5">/</span><span style="color:#9a9ea4">EN</span></a></div>
-<span style="margin-left:auto">ห้อง 2 / 4 · หลักฐาน A · หัวข้อ <span id="secno">1</span> / 3 · เลื่อนลงเพื่ออ่านต่อ</span>
+<span style="margin-left:auto">ห้อง 2 / 4 · หลักฐาน A · หัวข้อ <span id="secno">1</span> / 3 · เลื่อน 1 ครั้ง = หัวข้อถัดไป</span>
 <a class="btn red" href="offrecord.html" style="font-size:15px;padding:0 22px">ห้องถัดไป · หลักฐาน B →</a>
 </nav>
 </div>
@@ -140,20 +141,41 @@ constructor(p){ super(p); this.state = { sec: 0 }; }
 componentDidMount(){
   try {
     const sc = document.getElementById('scr');
-    sc.focus({ preventScroll: true });
-    window.addEventListener('wheel', (e) => { if (!sc.contains(e.target)) { sc.scrollBy({ top: e.deltaY, behavior: 'auto' }); } }, { passive: true });
-    window.addEventListener('keydown', (e) => {
-      if (document.activeElement === sc) return;
-      const k = { ArrowDown: 80, ArrowUp: -80, PageDown: sc.clientHeight * .85, PageUp: -sc.clientHeight * .85, ' ': sc.clientHeight * .85 }[e.key];
-      if (k) { e.preventDefault(); sc.scrollBy({ top: k, behavior: 'smooth' }); }
-    });
-    const upd = () => {
-      const secs = [...sc.querySelectorAll('section.sec')];
-      let n = 0; secs.forEach((s, i) => { if (s.offsetTop - sc.scrollTop < sc.clientHeight * .4) n = i; });
-      document.querySelectorAll('.secbtn').forEach((b, i) => b.classList.toggle('on', i === n));
-      const el = document.getElementById('secno'); if (el) el.textContent = n + 1;
+    const secs = [...sc.querySelectorAll('section.sec')];
+    let cur = 0, lock = 0;
+    const fit = () => {
+      secs.forEach(s => {
+        const f = s.querySelector('.fit'); f.style.transform = 'none'; f.style.width = '100%';
+        const cs = getComputedStyle(s);
+        const avail = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const need = f.scrollHeight;
+        const k = Math.min(1, avail / need);
+        if (k < 1) { f.style.transform = 'scale(' + k + ')'; f.style.width = (100 / k) + '%'; }
+      });
+      sc.scrollTop = secs[cur].offsetTop;
     };
-    sc.addEventListener('scroll', upd, { passive: true }); upd();
+    const mark = () => {
+      document.querySelectorAll('.secbtn').forEach((b, i) => b.classList.toggle('on', i === cur));
+      const el = document.getElementById('secno'); if (el) el.textContent = cur + 1;
+    };
+    const go = (n) => {
+      n = Math.max(0, Math.min(secs.length - 1, n)); if (n === cur) return;
+      cur = n; sc.scrollTo({ top: secs[n].offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); mark();
+    };
+    window.addEventListener('wheel', (e) => {
+      e.preventDefault(); const now = Date.now(); if (now < lock || Math.abs(e.deltaY) < 8) return;
+      lock = now + 750; go(cur + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); go(cur + d); }
+    });
+    let ty = null;
+    window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', (e) => { if (ty === null) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) go(cur + (dy > 0 ? 1 : -1)); ty = null; }, { passive: true });
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    setTimeout(fit, 300); fit(); mark();
   } catch (err) {}
 }
 renderVals() {
