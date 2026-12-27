@@ -12,6 +12,13 @@ body{margin:0}
 .mono{font-family:'IBM Plex Mono',monospace}
 .tile{position:relative;display:block;width:100%;height:100%;padding:0;margin:0;border:1px solid #2a2f2d;background:#0b0d0c;cursor:pointer;overflow:hidden;font:inherit;color:inherit}
 .tile:hover{border-color:#e5484d}
+.tile.rec{border:0;outline:5px solid #ff2a1a;outline-offset:-5px;z-index:2;animation:recp 1.4s ease-in-out infinite}
+.tile.rec2{border:0;outline:3px dashed #ff8a75;outline-offset:-3px;z-index:2}
+@keyframes recp{50%{outline-color:#ff8a75;box-shadow:0 0 28px rgba(255,42,26,.65)}}
+.pick{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:6px 12px;background:#ff2a1a;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.tile.rec .pick{display:block}.tile.rec2 .pick{display:block;background:rgba(10,10,10,.85);border:1px dashed #ff8a75;color:#ffd2c8;font-weight:500}
+@media (prefers-reduced-motion: reduce){.tile.rec{animation:none}}
+
 .tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
 .step{background:#f8f3e7;border:1px solid #d3c6ab;padding:12px 14px;display:flex;gap:14px;align-items:center}
 @keyframes blink{50%{opacity:.2}}
@@ -33,11 +40,12 @@ body{margin:0}
 <p class="mono" style="margin:0;font-size:14px;letter-spacing:.12em;color:#e5484d">Monitor wall · 30 devices across the city</p>
 <h1 style="margin:0;font-size:22px;font-weight:600;color:#ffffff">Every webcam, phone and CCTV camera becomes my eyes</h1>
 </div>
-<p class="mono" style="margin:0;font-size:13px;color:#9aa09d">Click any screen to send it for processing</p>
+<p class="mono" style="margin:0;font-size:13px;color:#9aa09d">Start with the red-framed screen, then try the dashed one to compare</p>
 </div>
 <div style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px;min-height:0">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="30">
-<button type="button" class="tile" onClick="{{t.open}}" aria-label="{{t.aria}}">
+<button type="button" class="tile {{t.cls}}" onClick="{{t.open}}" aria-label="{{t.aria}}">
+<span class="pick">{{t.pick}}</span>
 <video src="{{t.src}}" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{t.pos}};transform:{{t.tf}};filter:grayscale(1) contrast(1.15) brightness(.9)"></video>
 <span class="mono" style="position:absolute;left:6px;top:5px;font-size:10.5px;color:#f2f2f2;background:rgba(0,0,0,.6);padding:1px 5px">{{t.label}}</span>
 <span class="mono" style="position:absolute;right:6px;bottom:5px;font-size:10px;color:#f2f2f2;background:rgba(0,0,0,.6);padding:1px 5px">{{t.stamp}}</span>
@@ -46,7 +54,7 @@ body{margin:0}
 </sc-for>
 </div>
 <nav class="mono" style="position:absolute;left:24px;right:24px;bottom:16px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#9aa09d">
-<a href="index.html#hall" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #2a2f2d;color:#e6e6e6;text-decoration:none">← Control room</a>
+<a href="index.html#hall" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #2a2f2d;color:#e6e6e6;text-decoration:none">← Control room</a><div style="display:flex;gap:8px;align-items:center"><a href="index.html#hall" style="min-height:40px;display:flex;align-items:center;padding:0 14px;background:#141414;border:1px solid #ff4a33;border-radius:20px;color:#fff;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none">⌂ Back to control room</a><a href="../wall.html" style="min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:20px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a></div>
 <span>Room 1 / 4 · Monitor wall</span>
 <a href="hwspy.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #e6e6e6;color:#e6e6e6;text-decoration:none">Next room · Evidence A →</a>
 </nav>
@@ -92,7 +100,7 @@ body{margin:0}
 <p style="margin:auto 0 0;font-size:12px;line-height:1.5;color:#70675a">The decoded text is a simulated example for explanation. The % figures come from the papers · HW-Spy (ACM CCS 2025) · Off the Record (arXiv 2612.29847)</p>
 </div>
 <nav class="mono" style="position:absolute;left:40px;right:40px;bottom:20px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#70675a">
-<button type="button" onClick="{{back}}" style="min-height:44px;padding:0 16px;border:1px solid #c9bb9d;background:#f8f3e7;color:#2f2a24;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer">← Back to the wall</button>
+<button type="button" onClick="{{back}}" style="min-height:44px;padding:0 16px;border:1px solid #c9bb9d;background:#f8f3e7;color:#2f2a24;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer">← Back to the wall</button><div style="display:flex;gap:8px;align-items:center"><a href="index.html#hall" style="min-height:40px;display:flex;align-items:center;padding:0 14px;background:#141414;border:1px solid #ff4a33;border-radius:20px;color:#fff;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none">⌂ Back to control room</a><a href="../wall.html" style="min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:20px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a></div>
 <span>Room 1 / 4 · Processing screen</span>
 <a href="hwspy.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid #d42d1c;color:#d42d1c;text-decoration:none">Next room · Evidence A →</a>
 </nav>
@@ -102,7 +110,7 @@ body{margin:0}
 </div>
 </template>
 <div id="root"></div>
-<a href="../wall.html" style="position:fixed;top:58px;right:22px;z-index:50;min-height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:18px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a><a href="index.html#hall" style="position:fixed;top:58px;right:112px;z-index:50;min-height:36px;display:flex;align-items:center;padding:0 14px;background:#141414;border:1px solid #ff4a33;border-radius:18px;color:#fff;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none">⌂ Back to control room</a>
+
 <script>
 
 class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);window.__dcRender();}}
@@ -162,6 +170,8 @@ const tiles = order.map((c, i) => ({
  label: dev[c] + ' ' + String(1000 + ((i * 7919) % 9000)).slice(0, 4),
  stamp: '25-12-2026 13:' + String(10 + (i * 13) % 50) + ':' + String(10 + (i * 29) % 50),
  aria: 'Screen ' + (i + 1) + ' ' + dev[c],
+ cls: i === 14 ? 'rec' : (i === 16 ? 'rec2' : ''),
+ pick: i === 14 ? '▶ Start here' : (i === 16 ? 'Compare: random text' : ''),
  open: () => this.setState({ view: 'proc', pick: c })
 }));
 let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
