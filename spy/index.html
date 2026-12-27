@@ -47,7 +47,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <section class="ov " data-a="0.24" data-b="0.31"><h2>ทุกที่มีกล้อง<br>และทุกกล้อง มีคนเฝ้า</h2></section>
 <section class="ov " data-a="0.4" data-b="0.5"><p class="k">แผนของฉัน</p><h2>อ่านสิ่งที่คุณเขียน<br>โดยไม่ต้องเห็นกระดาษ</h2><p>อาศัยเพียงกล้องที่อยู่รอบตัวคุณ กับ AI ที่ใครก็ใช้ได้</p></section>
 <section class="ov " data-a="0.56" data-b="0.66"><p class="k">สามคำถามคืนนี้</p><ol><li><b>01</b>AI อ่านลายมือจากการขยับของปากกาได้จริงไหม</li><li><b>02</b>คลิปไวรัลที่เห็นกันบนโซเชียล เชื่อได้แค่ไหน</li><li><b>03</b>เมื่อใครก็ทำได้ เราจะป้องกันตัวเองอย่างไร</li></ol></section>
-<section class="ov " data-a="0.9" data-b="1.03"><p class="k">ห้องควบคุม · 30 กล้องทั่วเมือง</p><h1>ทุกกล้อง<br>คือตาของฉัน</h1><div class="cta"><a href="wall.html">ดูผนังจอ</a><a class="red" href="hwspy.html">เข้าห้องหลักฐาน →</a></div></section>
+<section class="ov " data-a="0.88" data-b="1.03"><p class="k">ห้องควบคุม · 30 กล้องทั่วเมือง</p><h1>ทุกกล้อง<br>คือตาของฉัน</h1><div class="cta"><a href="wall.html">ผนังจอ 30 กล้อง</a><a class="red" href="hwspy.html">หลักฐาน A · HW-Spy</a><a class="red" href="offrecord.html">หลักฐาน B · Off the Record</a></div><p style="font-size:15px;margin-top:16px">ดูห้องไหนเสร็จ กด “กลับห้องควบคุม” เพื่อกลับมาที่นี่</p></section>
 
 <div class="hint" id="hint">เลื่อนลงเพื่อเดินเข้าไป<span></span></div>
 <div class="bar" aria-hidden="true"><b id="bar"></b></div>
@@ -157,7 +157,10 @@ const T=[[0,1.9,S0-20],[0,1.8,S0-30],[0,1.8,S0-45],[0,2.2,D1],[0,2.4,D1-6],[0,2.
 const pc=new THREE.CatmullRomCurve3(P,false,'centripetal'),tc=new THREE.CatmullRomCurve3(T,false,'centripetal');
 let target=0,cur=0;
 function readScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;}
-addEventListener('scroll',readScroll,{passive:true});readScroll();
+addEventListener('scroll',readScroll,{passive:true});
+function jumpHall(){if(location.hash==='#hall'){history.scrollRestoration='manual';const go=()=>{scrollTo(0,document.documentElement.scrollHeight);readScroll();cur=target;};go();requestAnimationFrame(go);setTimeout(go,120);}}
+jumpHall();addEventListener('hashchange',jumpHall);readScroll();
+const swEl=document.querySelector('.sw');const swBase=swEl.getAttribute('href');
 function onResize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',onResize);onResize();
 
@@ -185,6 +188,7 @@ function tick(){
  // wipe through doors
  const wv=Math.max(0,1-Math.abs(camera.position.z-(D1+.2))/1.4)*.6;wipe.style.opacity=wv.toFixed(3);
  {const dark=camera.position.z<D1+1;const r=document.documentElement.style;r.setProperty('--fg',dark?'#efe9dc':'#141a16');r.setProperty('--fg2',dark?'#ddd5c6':'#2f3a33');r.setProperty('--sh',dark?'0 2px 30px rgba(0,0,0,.7)':'none');document.querySelector('.hud').style.color=dark?'#cfc8ba':'#2f3a33';hint.style.color=dark?'#cfc8ba':'#2f3a33';}
+ swEl.setAttribute('href',swBase+(u>.85?'#hall':''));
  bar.style.width=(u*100).toFixed(2)+'%';hint.style.opacity=(1-clamp(u/.04)).toFixed(2);
  const zone=camera.position.z>S0-20?0:(camera.position.z>D1?1:2);camEl.textContent='CAM 0'+zone+' · '+HUD.zones[zone];
  const s=Math.floor(u*600);tcEl.textContent='00:'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
