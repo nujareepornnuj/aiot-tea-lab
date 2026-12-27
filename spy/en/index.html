@@ -33,6 +33,17 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .hint span{display:block;margin:10px auto 0;width:1px;height:34px;background:linear-gradient(#cfc8ba,transparent);animation:dr 1.8s ease-in-out infinite}
 @keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .sw{position:fixed;top:14px;right:18px;z-index:50;min-height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.7);border:1px solid #3a3b3f;border-radius:18px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none}
+.rooms{pointer-events:auto;display:grid;grid-template-columns:repeat(4,minmax(0,220px));gap:12px;margin-top:30px}
+.rooms a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:14px 16px;box-sizing:border-box;border:1px solid rgba(239,233,220,.45);background:rgba(5,6,10,.6);backdrop-filter:blur(4px);color:#efe9dc;text-decoration:none;text-align:left}
+.rooms a b{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#ff6b55;letter-spacing:.1em}
+.rooms a span{font-family:'Noto Serif Thai','Cormorant Garamond',serif;font-size:21px;line-height:1.2}
+.rooms a i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11.5px;opacity:.7}
+.rooms a.next{background:#d42d1c;border-color:#d42d1c}.rooms a.next b{color:#fff}
+.rooms a.next::after{content:'→';position:absolute;right:14px;top:12px;font-size:20px}
+.rooms a.done::after{content:'✓';position:absolute;right:14px;top:10px;font-size:20px;color:#7ee2a0}
+.rooms a:focus-visible,.reset:focus-visible{outline:2px solid #ff6b55;outline-offset:3px}
+.rnote{font-size:15px !important;margin-top:16px !important}
+.reset{pointer-events:auto;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;padding:0;min-height:24px}
 .wipe{position:fixed;inset:0;background:#05060a;pointer-events:none;opacity:0}
 @media (prefers-reduced-motion: reduce){.hud i,.hint span{animation:none}}
 </style>
@@ -47,7 +58,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <section class="ov " data-a="0.24" data-b="0.31"><h2>Every place has cameras.<br>Every camera has a watcher.</h2></section>
 <section class="ov " data-a="0.4" data-b="0.5"><p class="k">MY PLAN</p><h2>Read what you write<br>without seeing the paper.</h2><p>Using only the cameras around you and AI that anyone can use.</p></section>
 <section class="ov " data-a="0.56" data-b="0.66"><p class="k">THREE QUESTIONS TONIGHT</p><ol><li><b>01</b>Can AI really read handwriting from how a pen moves?</li><li><b>02</b>How much can we trust the viral clips on social media?</li><li><b>03</b>If anyone can do it, how do we protect ourselves?</li></ol></section>
-<section class="ov " data-a="0.88" data-b="1.03"><p class="k">CONTROL ROOM · 30 CAMERAS ACROSS THE CITY</p><h1>Every camera<br>is my eye.</h1><div class="cta"><a href="wall.html">Monitor wall · 30 cameras</a><a class="red" href="hwspy.html">Evidence A · HW-Spy</a><a class="red" href="offrecord.html">Evidence B · Off the Record</a></div><p style="font-size:15px;margin-top:16px">When you finish a room, press “Back to control room” to return here</p></section>
+<section class="ov " data-a="0.88" data-b="1.03"><p class="k">CONTROL ROOM · 30 CAMERAS ACROSS THE CITY</p><h1>Every camera<br>is my eye.</h1><div class="rooms"><a data-room="1" href="wall.html"><b>01</b><span>Monitor wall</span><i>demo · 30 cameras</i></a><a data-room="2" href="hwspy.html"><b>02</b><span>Evidence A</span><i>HW-Spy</i></a><a data-room="3" href="offrecord.html"><b>03</b><span>Evidence B</span><i>Off the Record</i></a><a data-room="4" href="summary.html"><b>04</b><span>Wrap-up</span><i>answers · defence</i></a></div><p class="rnote">Start at room 01, then press “Next room” in each room · visited rooms get a ✓ · <button type="button" class="reset">clear ✓</button></p></section>
 
 <div class="hint" id="hint">SCROLL TO WALK IN<span></span></div>
 <div class="bar" aria-hidden="true"><b id="bar"></b></div>
@@ -171,6 +182,12 @@ function readScroll(){const max=document.documentElement.scrollHeight-innerHeigh
 addEventListener('scroll',readScroll,{passive:true});
 function jumpHall(){if(location.hash==='#hall'){history.scrollRestoration='manual';const go=()=>{scrollTo(0,document.documentElement.scrollHeight);readScroll();cur=target;jumping=true;setTimeout(()=>{jumping=false;},400);};go();requestAnimationFrame(go);setTimeout(go,120);}}
 jumpHall();addEventListener('hashchange',jumpHall);readScroll();
+
+function markRooms(){let v=[];try{v=JSON.parse(localStorage.getItem('spyVisited')||'[]');}catch(e){}
+ const as=[...document.querySelectorAll('.rooms a')];let nextSet=false;
+ as.forEach(a=>{const d=v.indexOf(a.dataset.room)>=0;a.classList.toggle('done',d);a.classList.remove('next');if(!d&&!nextSet){a.classList.add('next');nextSet=true;}});}
+markRooms();addEventListener('pageshow',markRooms);
+document.querySelectorAll('.reset').forEach(b=>b.addEventListener('click',()=>{try{localStorage.removeItem('spyVisited');}catch(e){}markRooms();}));
 const swEl=document.querySelector('.sw');const swBase=swEl.getAttribute('href');
 function onResize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',onResize);onResize();
