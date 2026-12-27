@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Opening · The Scammer’s Planning Board</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'IBM Plex Mono',monospace}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.r1{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r2{animation:rise .6s .12s cubic-bezier(.2,.7,.2,1) both}
+.r3{animation:rise .6s .24s cubic-bezier(.2,.7,.2,1) both}
+.r4{animation:rise .6s .36s cubic-bezier(.2,.7,.2,1) both}
+.pop{animation:pop .8s .1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes blink{50%{opacity:.2}}
+.blink{animation:blink 1.4s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.r1,.r2,.r3,.r4,.pop,.blink{animation:none}}
+</style>
+
+</head>
+<body>
+<template id="tpl">
+
+<div style="position:relative;width:100%;height:100vh;min-height:720px;box-sizing:border-box;background:#efe6d2;color:#24211c;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;padding:88px 80px 120px;display:flex;align-items:center;gap:56px;isolation:isolate">
+
+<div class="mono" style="position:absolute;left:80px;top:32px;right:80px;display:flex;justify-content:space-between;font-size:13px;color:#70675a;letter-spacing:.1em">
+<span style="display:flex;align-items:center;gap:10px"><span class="blink" style="width:10px;height:10px;border-radius:50%;background:#d42d1c;display:inline-block" aria-hidden="true"></span>REC · CAM 00</span>
+<span>AIoT · Seminar · Dec 2026</span>
+</div>
+
+<div style="flex:1.15;display:flex;flex-direction:column;gap:22px;min-width:0">
+<p class="r1" style="margin:0;font-size:clamp(20px,1.6vw,30px);font-weight:300;color:#24211c">Today I am not here as a student.</p>
+<h1 class="r2" style="margin:0;font-size:clamp(56px,5vw,96px);line-height:1.1;font-weight:700;color:#141414;letter-spacing:-.02em">I am here as<br><span style="color:#d42d1c">a scammer.</span></h1>
+<p class="r3" style="margin:0;font-size:22px;line-height:1.6;color:#4d463c;max-width:760px">And this is my plan: read what you write by hand without ever seeing the paper, using only the cameras around you and AI that anyone can use.</p>
+<div class="r4" style="margin-top:18px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #c9bb9d;padding-top:18px;max-width:760px">
+<p style="margin:0;font-size:18px;color:#24211c"><span class="mono" style="color:#d42d1c;margin-right:12px">01</span>Can AI really read handwriting from how a pen moves?</p>
+<p style="margin:0;font-size:18px;color:#24211c"><span class="mono" style="color:#d42d1c;margin-right:12px">02</span>How much can we trust the viral clips on social media?</p>
+<p style="margin:0;font-size:18px;color:#24211c"><span class="mono" style="color:#d42d1c;margin-right:12px">03</span>If anyone can do it, how do we protect ourselves?</p>
+</div>
+</div>
+
+<div class="pop" style="flex:1;display:flex;justify-content:center;align-items:center;min-width:0">
+<div style="position:relative;width:min(40vw,640px);aspect-ratio:1/1">
+<div style="position:absolute;inset:0;border-radius:50%;background:#d42d1c"></div>
+<div style="position:absolute;inset:7%;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:#141414;filter:grayscale(1) contrast(1.2)">
+<video src="{{clip}}" autoPlay="{{auto}}" muted="{{true}}" loop="{{true}}" playsInline="{{true}}" aria-hidden="true" style="display:block;width:100%;height:100%;object-fit:cover"></video>
+</div>
+<p class="mono" style="position:absolute;right:-6px;bottom:6%;margin:0;background:#141414;color:#efe6d2;font-size:13px;padding:6px 10px;letter-spacing:.08em">CAM 06 · sees only the pen tail</p>
+</div>
+</div>
+
+<p style="position:absolute;left:80px;bottom:76px;margin:0;font-size:13px;color:#70675a">Main sources: Huang &amp; Shin, HW-Spy, ACM CCS 2025 · Liu et al., Off the Record, arXiv 2612.29847 (Dec 2026)</p>
+
+<nav class="mono" style="position:absolute;left:80px;right:80px;bottom:20px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#70675a">
+<span></span>
+<span>01 / 04 · Opening</span>
+<a href="wall.html" style="min-height:44px;display:flex;align-items:center;padding:0 16px;background:#141414;color:#efe6d2;text-decoration:none">Enter the control room →</a>
+</nav>
+</div>
+</template>
+<div id="root"></div>
+<a href="../opening.html" style="position:fixed;top:58px;right:22px;z-index:50;min-height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(20,20,22,.78);border:1px solid #3a3b3f;border-radius:18px;color:#e6e6e6;font:600 13px/1 'IBM Plex Mono',monospace;text-decoration:none"><span style="color:#9a9ea4">TH</span><span style="opacity:.5">/</span><span style="color:#ff6b55">EN</span></a>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);window.__dcRender();}}
+
+
+class Component extends DCLogic {
+renderVals() {
+let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+return { clip: '../v/cam06.mp4', auto: !reduce };
+}
+}
+
+(function(){
+function ev(e,s){try{return Function('s','with(s){return ('+e+')}')(s);}catch(err){return undefined;}}
+function ip(str,s){var m=str.match(/^\{\{([^}]+)\}\}$/);if(m)return ev(m[1],s);return str.replace(/\{\{([^}]+)\}\}/g,function(_,e){var v=ev(e,s);return v==null?'':v;});}
+var BOOL={autoplay:1,muted:1,loop:1,playsinline:1};
+function build(n,s,out){
+ if(n.nodeType===3){out.appendChild(document.createTextNode(ip(n.nodeValue,s)));return;}
+ if(n.nodeType!==1)return;
+ var tag=n.localName;
+ if(tag==='sc-for'){var list=ip(n.getAttribute('list'),s)||[],as=n.getAttribute('as');list.forEach(function(it){var c=Object.create(s);c[as]=it;n.childNodes.forEach(function(k){build(k,c,out);});});return;}
+ if(tag==='sc-if'){if(ip(n.getAttribute('value'),s))n.childNodes.forEach(function(k){build(k,s,out);});return;}
+ var el=n.namespaceURI&&n.namespaceURI!=='http://www.w3.org/1999/xhtml'?document.createElementNS(n.namespaceURI,n.localName):document.createElement(n.localName);
+ for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i],nm=a.name;if(nm.indexOf('hint-')===0)continue;var v=ip(a.value,s);
+  if(nm.indexOf('on')===0&&typeof v==='function'){el.addEventListener(nm.slice(2),v);continue;}
+  if(BOOL[nm]){if(v===true||v==='true'){el.setAttribute(nm,'');if(nm==='muted')el.muted=true;}continue;}
+  if(v===false||v==null)continue;el.setAttribute(nm,v===true?'':v);}
+ n.childNodes.forEach(function(k){build(k,s,el);});out.appendChild(el);}
+var tpl=document.getElementById('tpl'),root=document.getElementById('root'),C=new Component({});
+window.__dcRender=function(){var keep={};root.querySelectorAll('[id]').forEach(function(e){if(e.scrollTop)keep[e.id]=e.scrollTop;});
+ var frag=document.createDocumentFragment(),vals=C.renderVals();tpl.content.childNodes.forEach(function(k){build(k,vals,frag);});
+ root.replaceChildren(frag);for(var id in keep){var e=document.getElementById(id);if(e)e.scrollTop=keep[id];}};
+window.__dcRender();if(C.componentDidMount)C.componentDidMount();
+})();
+
+</script>
+</body>
+</html>
